@@ -1,0 +1,68 @@
+[
+  {
+    "file": "05_DSPIN_问题讲解与拓展.html",
+    "desktop": {
+      "title": "从扰动后的细胞变化，读出细胞的调控逻辑",
+      "math": 9,
+      "overflow": false,
+      "missing": [],
+      "rawMarkers": false,
+      "mathEmpty": false,
+      "figures": 1
+    },
+    "dark": {
+      "theme": "dark",
+      "bg": "rgb(20, 21, 19)"
+    },
+    "light": "light",
+    "mobile": {
+      "overflow": false,
+      "width": 390
+    },
+    "errors": []
+  },
+  {
+    "file": "08_神经网络随机矩阵_问题讲解与拓展.html",
+    "desktop": {
+      "title": "神经网络的连接，如何决定扰动的命运？",
+      "math": 24,
+      "overflow": false,
+      "missing": [],
+      "rawMarkers": false,
+      "mathEmpty": false,
+      "figures": 1
+    },
+    "dark": {
+      "theme": "dark",
+      "bg": "rgb(20, 21, 19)"
+    },
+    "light": "light",
+    "mobile": {
+      "overflow": false,
+      "width": 390
+    },
+    "errors": []
+  },
+  {
+    "file": "10_Bonsai_问题讲解与拓展.html",
+    "desktop": {
+      "title": "怎样把高维细胞关系画出来，同时知道图会在哪里失真？",
+      "math": 12,
+      "overflow": false,
+      "missing": [],
+      "rawMarkers": false,
+      "mathEmpty": false,
+      "figures": 1
+    },
+    "dark": {
+      "theme": "dark",
+      "bg": "rgb(20, 21, 19)"
+    },
+    "light": "light",
+    "mobile": {
+      "overflow": false,
+      "width": 390
+    },
+    "errors": []
+  }
+]

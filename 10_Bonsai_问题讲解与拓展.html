@@ -1,0 +1,1976 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>怎样把高维细胞关系画出来，同时知道图会在哪里失真？</title><meta name="description" content="10 · Bonsai：从问题、方法和证据出发，区分已有结论与可检验拓展。"><style>
+:root{
+  /* Sunset-Sky marks */
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+  /* Sunset-Sky fills */
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  /* neutrals */
+  --ink:#20201E; --gray:#877F77; --leader:#B8AEA5; --gridc:#EDE7E0;
+
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:var(--ink); --muted:#6E675F; --rule:#E3DCD3;
+  --shadow:0 1px 2px rgba(32,32,30,.05), 0 8px 28px rgba(32,32,30,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  --maxw:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+    --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+    --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+    --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+  --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+  --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+  --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+}
+:root[data-theme="light"]{
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:#20201E; --muted:#6E675F; --rule:#E3DCD3;
+  --gridc:#EDE7E0; --leader:#B8AEA5; --ink:#20201E; --gray:#877F77;
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--serif); font-size:18px; line-height:1.62;
+  font-kerning:normal; text-rendering:optimizeLegibility}
+.wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3rem}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr;gap:0}}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;
+  font-family:var(--sans);font-size:.8rem;line-height:1.45}
+nav.toc .brand{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);
+  font-weight:700;margin:0 0 1.1rem}
+nav.toc h2{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem;font-weight:600}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li{margin:0 0 .1rem}
+nav.toc a{display:block;padding:.26rem .55rem;color:var(--muted);text-decoration:none;
+  border-left:2px solid transparent;border-radius:0 4px 4px 0}
+nav.toc a:hover{color:var(--fg);background:var(--bg2)}
+nav.toc a.on{color:var(--fg);border-left-color:var(--rose);background:var(--bg2);font-weight:600}
+nav.toc .part{margin:1.1rem 0 .35rem;font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--leader);font-weight:700}
+@media (max-width:1000px){nav.toc{position:static;max-height:none;border-bottom:1px solid var(--rule);margin-bottom:1rem}}
+
+main{padding:2.5rem 0 6rem;min-width:0}
+main > *{max-width:var(--maxw)}
+main > figure, main > .wide, main > .demo, main > .tablewrap{max-width:56rem}
+
+/* ---------- type ---------- */
+h1{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;margin:.4rem 0 .8rem;font-weight:700;max-width:26ch}
+.sub{font-size:1.18rem;color:var(--muted);margin:0 0 1.6rem;line-height:1.5;max-width:38rem}
+.byline{font-family:var(--sans);font-size:.8rem;color:var(--muted);letter-spacing:.02em;
+  margin-bottom:2.6rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+h2{font-size:1.05rem;font-family:var(--sans);font-weight:700;letter-spacing:.02em;margin:3.6rem 0 .2rem;scroll-margin-top:1.5rem}
+h2 .n{color:var(--rose);font-variant-numeric:tabular-nums;margin-right:.5rem}
+h2 + .lede{color:var(--muted);font-size:1.02rem;margin:.1rem 0 1.1rem}
+h3{font-size:.95rem;font-family:var(--sans);font-weight:700;margin:2.1rem 0 .5rem;color:var(--fg)}
+.parthead{margin:4.5rem 0 1.2rem;padding-top:1.6rem;border-top:2px solid var(--fg)}
+.parthead .k{font-family:var(--sans);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rose);font-weight:700}
+.parthead h2{font-size:1.8rem;margin:.35rem 0 .3rem;letter-spacing:-.01em;font-family:var(--serif)}
+.parthead p{color:var(--muted);margin:0;font-size:1.02rem}
+p{margin:0 0 1.05rem}
+a{color:var(--fg);text-underline-offset:2px;text-decoration-color:var(--leader)}
+a:hover{text-decoration-color:var(--rose)}
+ul,ol{margin:0 0 1.05rem;padding-left:1.35rem}
+li{margin:.28rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:2.6rem 0}
+.small{font-size:.88rem;color:var(--muted)}
+
+/* ---------- math ---------- */
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif;font-size:1em}
+.m{white-space:nowrap}
+.eq{display:flex;align-items:center;gap:1rem;margin:1.3rem auto;padding:.85rem 1rem;text-align:center;
+    font-size:1.05rem;background:var(--bg2);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+.eq > math{flex:1;min-width:max-content;margin:0}
+.eq .tag{flex:none;color:var(--leader);font-family:var(--sans);font-size:.85em}
+.eq b{color:var(--rose);font-weight:700}
+code{font-family:var(--mono);font-size:.9em}
+sub,sup{font-size:.7em;line-height:0}
+
+/* ---------- callouts ---------- */
+.box{border:1px solid var(--rule);background:var(--bg2);border-radius:10px;padding:1rem 1.15rem;
+  margin:1.5rem 0;box-shadow:var(--shadow)}
+.box .lbl{font-family:var(--sans);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;margin-bottom:.45rem;display:block}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.key{border-left:3px solid var(--rose);background:linear-gradient(94deg,var(--blush),var(--bg2) 62%)}
+.box.key .lbl{color:var(--rose)}
+.box.def{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.def .lbl{color:var(--peri)}
+.box.thm{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.thm .lbl{color:var(--peri)}
+.box.note{border-left:3px solid var(--lime)}
+.box.note .lbl{color:var(--lime)}
+.box.caution{border-left:3px solid var(--coral);background:linear-gradient(94deg,var(--pinkf),var(--bg2) 62%)}
+.box.caution .lbl{color:var(--coral)}
+.box.hist{border-left:3px solid var(--leader)}
+.box.hist .lbl{color:var(--leader)}
+.box.sim{border-left:3px solid var(--teal);background:linear-gradient(94deg,var(--powder),var(--bg2) 62%)}
+.box.sim .lbl{color:var(--teal)}
+.box.open{border-left:3px solid var(--plum);background:linear-gradient(94deg,var(--lilac),var(--bg2) 62%)}
+.box.open .lbl{color:var(--plum)}
+
+/* ---------- pulled quotations ---------- */
+blockquote.quote{margin:1.4rem 0;padding:.15rem 0 .15rem 1.15rem;border-left:3px solid var(--leader);
+  color:var(--gray);font-style:italic;font-size:.96em;line-height:1.62}
+blockquote.quote cite{display:block;margin-top:.5rem;font-style:normal;font-family:var(--sans);
+  font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--leader)}
+blockquote.quote cite::before{content:"— "}
+
+/* ---------- figures ---------- */
+figure{margin:2rem 0;padding:0}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{min-width:620px}
+figcaption{font-family:var(--sans);font-size:.8rem;line-height:1.5;color:var(--muted);margin-top:.7rem;max-width:44rem}
+figcaption b{color:var(--fg);font-weight:700}
+.figbox{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:1.1rem;box-shadow:var(--shadow)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:1.6rem 0;border:1px solid var(--rule);border-radius:10px;
+  background:var(--bg2);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.83rem;line-height:1.45}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hl{color:var(--rose);font-weight:600}
+caption{caption-side:bottom;text-align:left;padding:.7rem .8rem;font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+
+/* ---------- demos ---------- */
+.demo{background:var(--bg2);border:1px solid var(--rule);border-radius:12px;padding:1.15rem;margin:2rem 0;box-shadow:var(--shadow)}
+.demo h4{font-family:var(--sans);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin:0 0 .1rem;font-weight:700}
+.demo .dsub{font-family:var(--sans);font-size:.83rem;color:var(--muted);margin:0 0 .9rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;align-items:center;font-family:var(--sans);font-size:.78rem;margin:.9rem 0 .2rem}
+.ctl label{display:flex;flex-direction:column;gap:.15rem;min-width:9.5rem;flex:1 1 9.5rem}
+.ctl .lv{display:flex;justify-content:space-between;gap:.6rem;color:var(--muted)}
+.ctl .lv b{color:var(--fg);font-family:var(--mono);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--rose);height:1.1rem}
+button{font-family:var(--sans);font-size:.78rem;font-weight:600;padding:.42rem .85rem;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--rose);color:var(--rose)}
+button.pri{background:var(--rose);border-color:var(--rose);color:#fff}
+.readout{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:.6rem;line-height:1.7}
+.readout b{color:var(--fg)}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+
+/* ---------- refs ---------- */
+.refs{font-size:.88rem;line-height:1.5}
+.refs ol{padding-left:1.8rem}
+.refs li{margin:.5rem 0}
+.refs .venue{color:var(--muted)}
+.pdf{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--teal);
+  border:1px solid var(--teal);border-radius:4px;padding:.02rem .3rem;text-decoration:none;margin-left:.3rem;white-space:nowrap}
+.pdf:hover{background:var(--teal);color:var(--bg2)}
+.pdf.no{color:var(--leader);border-color:var(--leader)}
+sup.c{font-size:.68em;color:var(--rose);font-weight:700}
+sup.c a{color:inherit;text-decoration:none}
+
+/* ---------- theme toggle ---------- */
+#tt{position:fixed;right:1rem;bottom:1rem;z-index:50;width:2.4rem;height:2.4rem;border-radius:50%;
+  display:grid;place-items:center;font-size:1rem;background:var(--bg2);box-shadow:var(--shadow);border:1px solid var(--rule)}
+@media print{#tt,nav.toc{display:none}.wrap{display:block}main>*{max-width:none}}
+
+body{font-family:"Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;line-height:1.95}
+main{padding-top:2.6rem;min-width:0} h1{font-size:2.1rem;line-height:1.4;letter-spacing:0}
+h2{font-size:1.16rem;line-height:1.65;text-transform:none;letter-spacing:0;margin-top:2.8rem}
+.byline,.sub,.toc,figcaption{font-family:"Microsoft YaHei",system-ui,sans-serif}
+p{overflow-wrap:anywhere} math{font-family:"Cambria Math","STIX Two Math",serif;font-size:1.06em;overflow-wrap:normal}
+.eq{overflow-x:auto;padding:1.1rem .7rem;border-radius:8px;background:var(--bg2);border:1px solid var(--rule);margin:1.3rem 0}
+.eq math{min-width:max-content;margin:auto;font-size:1.06em}.eq .tag{display:none}
+.crosslinks{font-family:var(--sans);font-size:.82rem;margin:1rem 0 1.5rem;line-height:1.8}
+.figbox svg{color:var(--fg)}.svgwrap svg{min-width:760px}.figbox{padding:.8rem}
+.refs{overflow-wrap:anywhere}.toc .brand{letter-spacing:.05em}.toc a{line-height:1.65}
+@media(max-width:650px){body{font-size:17px}.wrap{padding:0 1rem}nav.toc{position:static;max-height:none;padding:1rem 0}main{padding-top:.5rem}h1{font-size:1.65rem}.eq math{font-size:1em}.figbox{margin-left:0;margin-right:0}.svgwrap svg{min-width:760px}}
+@media print{body{font-size:11pt;background:white;color:black}.wrap{max-width:none}.crosslinks{display:none}.eq{break-inside:avoid}h2{break-after:avoid}.svgwrap{overflow:visible}.svgwrap svg{min-width:0}}
+</style></head><body><button id="tt" aria-label="切换明暗主题" title="切换明暗主题">◐</button><div class="wrap"><nav class="toc" id="toc"><div class="brand">定量生物学 · 选题阅读</div><h2>阅读导航</h2><ol><li><a href="#s1">1．单细胞数据为什么难以画成一张可信的图？</a></li><li><a href="#s2">2．为什么想到用树？</a></li><li><a href="#s3">3．模型区分“细胞的真实状态”和“我们测到的状态”</a></li><li><a href="#s4">4．“最可能的树”究竟在优化什么？</a></li><li><a href="#s5">5．高维为什么反而可能帮助树保存距离？</a></li><li><a href="#s6">6．作者怎样证明这棵树有用？</a></li><li><a href="#s7">7．已经完成的小演示：坐标增多与独立维度增多有什么不同？</a></li><li><a href="#s8">8．一个严格边界：树不能精确保留任意数据的全部距离</a></li><li><a href="#s9">9．推荐拓展：树表示的适用范围由什么决定？</a></li><li><a href="#refs">原文与延伸阅读</a></li></ol></nav><main><div class="crosslinks"><a href="index.html">三题比较</a> · <a href="05_DSPIN_问题讲解与拓展.html">5 · D-SPIN</a> · <a href="08_神经网络随机矩阵_问题讲解与拓展.html">8 · 神经网络随机矩阵</a> · <a href="10_Bonsai_问题讲解与拓展.html">10 · Bonsai</a></div><h1>怎样把高维细胞关系画出来，同时知道图会在哪里失真？</h1><p class="byline">中文科普报告 · 论文讲解、教学计算与研究展望 · 2026-11-07</p>
+<p>单细胞研究常把细胞画成二维散点。几个分开的团块很容易让人产生解释：它们是不同细胞类型，相邻团块可能存在过渡，距离很远可能意味着关系很远。但这些解释是否由原始数据支持，需要逐项检验。Bonsai 的核心问题是：能否换一种表示方式，在考虑测量噪声的同时，更准确地保存高维细胞之间的关系？它用一棵带有分支长度的树来回答这个问题。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>本报告从“图上的距离意味着什么”讲起，再解释树的概率模型、高维几何的作用以及论文的验证。拓展部分特别关注一个边界：坐标很多，并不一定意味着存在很多独立变化方向。</p>
+<h2 id="s1">1．单细胞数据为什么难以画成一张可信的图？</h2>
+<p>一个细胞可以由上万个基因的表达量描述。它在图中看似一个点，背后却是一个很长的数字向量。二维坐标只剩两个数，通常无法同时保留所有细胞间的关系。地图投影就是一个有限类比：某些局部关系可以保留，另一些距离和面积会改变。这里共同的数学问题是表示空间受到约束，但细胞数据没有地球表面那么明确的已知结构。</p>
+<p>RNA 测量还带有采样噪声。一个基因没有被读到，可能因为表达很低，也可能只是这次测量没有捕获。不同基因、不同细胞的误差大小也不相同。因此，两个观测向量相距很远，既可能是生物差异，也可能有相当部分来自噪声。</p>
+<p>二维可视化方法通常优化特定目标，例如保留邻近关系。它们在展示局部群体时有价值，但图中团块的间距、形状、空白和连线，不能自动解释为真实生物距离。Bonsai 作者从这个问题出发，希望获得一种带明确概率模型和距离语义的表示。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<h2 id="s2">2．为什么想到用树？</h2>
+<p>树由节点和分支组成，任意两个叶子之间只有一条路径。如果每个细胞放在一个叶子上，两个细胞的关系就可以由连接它们的分支和分支长度表达。这给树比平面散点更多自由度：它不必要求每个细胞都能用平面直线距离与所有其他细胞正确相对定位。</p>
+<p>树也有生物学上的启发。细胞分裂形成谱系，分化常有分支结构，但细胞表达状态树与真实细胞分裂树是两件需要比较的对象。相似的表达状态可能来自共同祖先，也可能来自不同细胞对同一种刺激的共同响应。论文最终构建的是表达状态之间的统计关系表示，其发育含义要用额外证据评估。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>读图时尤其需要注意：<strong>应读取分支所编码的路径关系，而不是任意两片叶子在屏幕上的直线间距。</strong> 树枝可以旋转，布局可以改变，关系本身不变。Bonsai-scout 甚至允许使用双曲盘布局，把边缘区域压缩以便探索大树。此时视觉长度还需要按布局比例理解。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>还需要单独确定“从哪里开始读”。论文方法部分指出，树的似然不依赖根节点的位置，默认根的选择带有约定性。因此，画面中的根不能自动当作最早祖先，分支方向也不能直接当作时间箭头。要赋予发育方向，应引入已知祖细胞、采样时间或谱系追踪证据。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<h2 id="s3">3．模型区分“细胞的真实状态”和“我们测到的状态”</h2>
+<p>把细胞 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math> 的潜在真实表达坐标记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub></mrow></math>，观测估计记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub></mrow></math>。在单细胞应用中，论文先使用 Sanity 等预处理，获得连续的表达估计及每个基因、每个细胞对应的误差，而不是直接把原始 RNA 计数当作各向同性的高斯点云。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>一个便于理解的写法是：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>y</mi><mrow><mi>g</mi><mi>i</mi></mrow></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>g</mi><mi>i</mi></mrow></msub><mo>,</mo><msup><msub><mi>σ</mi><mrow><mi>g</mi><mi>i</mi></mrow></msub><mrow><mn>2</mn></mrow></msup><mo stretchy="false">)</mo></mrow></math></div>
+
+<p>这表示观测值围绕真实值波动，不确定性由标准差描述。噪声较大的观测，对重建位置的约束较弱。多个邻近细胞可以通过共同的树结构互相约束，因此模型有机会减少噪声带来的距离误判。它仍然依赖输入误差估计合理，不能自动修复所有批次偏差。</p>
+<p>接着假设：沿一条短分支，基因表达的增量服从没有预设偏向的扩散。论文采用高斯转移分布，对每个基因可以写成：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mrow><mi>g</mi><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>g</mi><mi>parent</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mrow><mi>g</mi></mrow></msub><msub><mi>t</mi><mrow><mi>i</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+
+<p>父节点表示上一分支点，分支长度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math> 控制沿分支允许变化的尺度，<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mrow><mi>g</mi></mrow></msub></mrow></math> 是基因变化尺度参数。长分支允许更大的表达差异。它的单位首先是模型中的变化尺度，不能直接读成小时数。论文还假设局部变化足够平滑、采样足够密，使短分支上的欧氏近似有意义。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<h2 id="s4">4．“最可能的树”究竟在优化什么？</h2>
+<p>给定一棵候选树，模型需要同时解释两件事：叶子上的真实状态如何产生观测，以及相邻树节点之间如何产生表达变化。由于祖先节点和真实坐标没有全部观测到，模型把它们积分掉。简化写法是：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>D</mi><mo>|</mo><mi>T</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><munder><mo>∏</mo><mrow><mi>i</mi></mrow></munder><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>i</mi></mrow></msub><mo>|</mo><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><munder><mo>∏</mo><mrow><mi>b</mi></mrow></munder><mi>P</mi><mo stretchy="false">(</mo><mtext>分支变化</mtext><mo>|</mo><msub><mi>t</mi><mrow><mi>b</mi></mrow></msub><mo stretchy="false">)</mo><mi>d</mi><mi>X</mi></mrow></math></div>
+
+<p>这个式子的阅读顺序是：先给每条分支和每次观测一个概率，再把所有看不见的中间状态都考虑进去，得到这棵树对整份数据的解释能力。它并不是简单地把“看起来近的细胞”连起来。</p>
+<p>高斯分布在这里还有计算优势：多个分支上的概率可以递归合并，把一整个子树压缩成父节点的一组有效信息。论文将它联系到系统发育分析中的剪枝计算。穷举所有树仍然不可行，算法从星形树起步，逐步加入内部节点，再通过交换分支和剪下重接子树等操作改善似然。大数据版本先建一棵骨架树，再接入其余细胞。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>因此，“寻找最大似然树”是算法目标；启发式搜索并不等于对所有可能树给出全局最优证明。论文所说的无可调参数，也不意味着无假设或分析过程不存在选择。表达预处理、噪声模型、数据质量和搜索近似都值得检查。</p>
+<h2 id="s5">5．高维为什么反而可能帮助树保存距离？</h2>
+<p>论文最有启发性的解释是，高维空间中许多独立方向近似正交。先考虑从共同节点出发的两段变化向量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math>。它们端点之间的平方距离满足：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mo>‖</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo>‖</mo><mrow><mn>2</mn></mrow></msup><mo>=</mo><msup><mo>‖</mo><mi>a</mi><mo>‖</mo><mrow><mn>2</mn></mrow></msup><mo>+</mo><msup><mo>‖</mo><mi>b</mi><mo>‖</mo><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>2</mn><mi>a</mi><mo>⋅</mo><mi>b</mi></mrow></math></div>
+
+<p>如果两段变化几乎垂直，点积很小，平方距离就近似等于两段平方长度相加。沿一条较长树路径，多个独立、近似正交的变化也具有类似性质。在扩散模型里，独立增量的方差可以相加，这也连接了分支长度和表达差异。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>这里有一个很容易混淆的技术点：论文补充材料图 S13 明确比较<strong>高维平方欧氏距离</strong>与<strong>树上连接路径的分支长度之和</strong>。若希望对应通常的欧氏距离，需要对后者开平方，且要保持论文的归一化约定。不能把树上路径和、开方后的距离以及屏幕上的直线距离混为一谈。<sup class="c"><a href="#r-si">2</a></sup></p>
+<p>高维近似正交也不是普遍保证。如果上千个基因始终一起涨跌，它们可能只有几个独立的变化方向。一个真实只有二维的圆环，即使嵌入一千维坐标，它的内部几何仍然是圆环。论文也在讨论中承认基因之间存在相关结构，并提出把这种结构加入转移模型作为未来改进方向。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<h2 id="s6">6．作者怎样证明这棵树有用？</h2>
+<p>首先是具有已知真实状态的模拟。作者构建分支状表达数据，再加入类似单细胞计数测量的噪声，检查重建能否恢复轨迹和细胞间距离，并与 PCA、UMAP、PHATE、DTNE 等表示比较。重要的是评估基于已知真值，不能只凭哪张图更漂亮。作者还测试了非树生成的点云，发现高维条件下树也能良好近似距离。<sup class="c"><a href="#r-bonsai">1</a></sup><sup class="c">, <a href="#r-si">2</a></sup></p>
+<p>其次是邻近细胞识别与降噪。作者向相同潜在位置加入多个带噪观测，考察样本增加后能否更准确估计关系。结果支持树的共享结构可以改善距离估计。这个效果建立在模型和噪声条件上，不意味着低质量细胞越多越好。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>再次是已知发育结构和真实数据。论文考察混合发育阶段的线虫数据，以及含 7,509 个脐带血细胞的 CITE-seq 数据。CITE-seq 同时测部分表面蛋白，可为 RNA 推断的细胞类型提供补充验证。树恢复了多种已知血细胞关系，也有与常见发育认识不完全一致的分支，例如巨核细胞的位置，因此“恢复发育”应按具体结果逐项判断。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>最有生物学吸引力的发现是两类 NK 细胞。一类出现在淋巴分支，另一较小群体接近髓系分支。作者检查了 NK 和髓系表面标志、去除可能的双细胞混合，并在另一骨髓数据集中寻找类似群体。这些证据支持一个值得追踪的亚群与来源假说，但表达相似和标志共存本身不能替代直接谱系追踪。论文把功能差异的部分解释也明确作为推测。<sup class="c"><a href="#r-bonsai">1</a></sup></p>
+<p>最后是规模：作者展示了百万细胞级别图谱的骨架重建和交互探索。这说明方法具有扩展能力，运行成本仍会随样本、模式和硬件变化。课程项目宜从几百至几千个细胞或模拟点开始。</p>
+<h2 id="s7">7．已经完成的小演示：坐标增多与独立维度增多有什么不同？</h2>
+<p>为了检验“高维近似正交”这个机制，我们没有运行 Bonsai，而是使用一个可解析的星形树近似：把 40 个点放在随机方向，各自到中心的半径不同。用两个半径平方之和，近似两点的平方距离。维度越高，独立方向越接近正交，忽略点积带来的误差应下降。</p>
+<p>对照组把同一份二维数据等距嵌入更多坐标。坐标变多，但所有点对距离保持不变。它不应该凭空变得更适合星形树表示。</p>
+<figure class="figbox"><div class="svgwrap"><svg role="img" aria-label="左：星形树对平方距离的相对均方根误差（误差向量范数除以真实平方距离向量范数）。实线增加独立维度，每个维度点重复 30 次，误差棒为标准差。虚线仅把同一二维数据嵌入更多坐标。右：正方形提供无法精确表示为加性树距离的四点反例。这是机制演示，没有运行 Bonsai。" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 737.329687 275.722375" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-07T00:44:36.516429</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.5, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="bonsai-dimension-boundary-figure_1">
+  <g id="bonsai-dimension-boundary-patch_1">
+   <path d="M 0 275.722375 
+L 737.329687 275.722375 
+L 737.329687 0 
+L 0 0 
+z
+" style="fill: var(--bg2)"/>
+  </g>
+  <g id="bonsai-dimension-boundary-axes_1">
+   <g id="bonsai-dimension-boundary-patch_2">
+    <path d="M 43.78125 238.166125 
+L 419.43125 238.166125 
+L 419.43125 22.318125 
+L 43.78125 22.318125 
+z
+" style="fill: var(--bg2)"/>
+   </g>
+   <g id="bonsai-dimension-boundary-matplotlib.axis_1">
+    <g id="bonsai-dimension-boundary-xtick_1">
+     <g id="bonsai-dimension-boundary-line2d_1">
+      <defs>
+       <path id="bonsai-dimension-boundary-m90e0069dc4" d="M 0 0 
+L 0 3.5 
+" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m90e0069dc4" x="149.29675" y="238.166125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_1" style="fill: var(--fg)">
+      <!-- $\mathdefault{10^{1}}$ -->
+      <g transform="translate(140.49675 252.764563) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+        <path id="bonsai-dimension-boundary-DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-31" transform="translate(0 0.684375)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30" transform="translate(63.623047 0.684375)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-31" transform="translate(128.203125 38.965625) scale(0.7)"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_2">
+     <g id="bonsai-dimension-boundary-line2d_2">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m90e0069dc4" x="275.8265" y="238.166125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_2" style="fill: var(--fg)">
+      <!-- $\mathdefault{10^{2}}$ -->
+      <g transform="translate(267.0265 252.764563) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-31" transform="translate(0 0.765625)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30" transform="translate(63.623047 0.765625)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-32" transform="translate(128.203125 39.046875) scale(0.7)"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_3">
+     <g id="bonsai-dimension-boundary-line2d_3">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m90e0069dc4" x="402.35625" y="238.166125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_3" style="fill: var(--fg)">
+      <!-- $\mathdefault{10^{3}}$ -->
+      <g transform="translate(393.55625 252.764563) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-31" transform="translate(0 0.765625)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30" transform="translate(63.623047 0.765625)"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-33" transform="translate(128.203125 39.046875) scale(0.7)"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_4">
+     <g id="bonsai-dimension-boundary-line2d_4">
+      <defs>
+       <path id="bonsai-dimension-boundary-m65961c8be4" d="M 0 0 
+L 0 2 
+" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="60.85625" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_5">
+     <g id="bonsai-dimension-boundary-line2d_5">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="83.137033" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_6">
+     <g id="bonsai-dimension-boundary-line2d_6">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="98.9455" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_7">
+     <g id="bonsai-dimension-boundary-line2d_7">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="111.2075" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_8">
+     <g id="bonsai-dimension-boundary-line2d_8">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="121.226283" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_9">
+     <g id="bonsai-dimension-boundary-line2d_9">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="129.697044" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_10">
+     <g id="bonsai-dimension-boundary-line2d_10">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="137.03475" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_11">
+     <g id="bonsai-dimension-boundary-line2d_11">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="143.507066" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_12">
+     <g id="bonsai-dimension-boundary-line2d_12">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="187.386" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_13">
+     <g id="bonsai-dimension-boundary-line2d_13">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="209.666783" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_14">
+     <g id="bonsai-dimension-boundary-line2d_14">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="225.47525" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_15">
+     <g id="bonsai-dimension-boundary-line2d_15">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="237.73725" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_16">
+     <g id="bonsai-dimension-boundary-line2d_16">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="247.756033" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_17">
+     <g id="bonsai-dimension-boundary-line2d_17">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="256.226794" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_18">
+     <g id="bonsai-dimension-boundary-line2d_18">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="263.5645" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_19">
+     <g id="bonsai-dimension-boundary-line2d_19">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="270.036816" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_20">
+     <g id="bonsai-dimension-boundary-line2d_20">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="313.91575" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_21">
+     <g id="bonsai-dimension-boundary-line2d_21">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="336.196533" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_22">
+     <g id="bonsai-dimension-boundary-line2d_22">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="352.005" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_23">
+     <g id="bonsai-dimension-boundary-line2d_23">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="364.267" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_24">
+     <g id="bonsai-dimension-boundary-line2d_24">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="374.285783" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_25">
+     <g id="bonsai-dimension-boundary-line2d_25">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="382.756544" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_26">
+     <g id="bonsai-dimension-boundary-line2d_26">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="390.09425" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-xtick_27">
+     <g id="bonsai-dimension-boundary-line2d_27">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m65961c8be4" x="396.566566" y="238.166125" style="stroke: var(--fg); stroke-width: 0.6"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-text_4" style="fill: var(--fg)">
+     <!-- Number of coordinates -->
+     <g transform="translate(174.249219 266.442687) scale(0.1 -0.1)">
+      <defs>
+       <path id="bonsai-dimension-boundary-DejaVuSans-4e" d="M 628 4666 
+L 1478 4666 
+L 3547 763 
+L 3547 4666 
+L 4159 4666 
+L 4159 0 
+L 3309 0 
+L 1241 3903 
+L 1241 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-75" d="M 544 1381 
+L 544 3500 
+L 1119 3500 
+L 1119 1403 
+Q 1119 906 1312 657 
+Q 1506 409 1894 409 
+Q 2359 409 2629 706 
+Q 2900 1003 2900 1516 
+L 2900 3500 
+L 3475 3500 
+L 3475 0 
+L 2900 0 
+L 2900 538 
+Q 2691 219 2414 64 
+Q 2138 -91 1772 -91 
+Q 1169 -91 856 284 
+Q 544 659 544 1381 
+z
+M 1991 3584 
+L 1991 3584 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-6d" d="M 3328 2828 
+Q 3544 3216 3844 3400 
+Q 4144 3584 4550 3584 
+Q 5097 3584 5394 3201 
+Q 5691 2819 5691 2113 
+L 5691 0 
+L 5113 0 
+L 5113 2094 
+Q 5113 2597 4934 2840 
+Q 4756 3084 4391 3084 
+Q 3944 3084 3684 2787 
+Q 3425 2491 3425 1978 
+L 3425 0 
+L 2847 0 
+L 2847 2094 
+Q 2847 2600 2669 2842 
+Q 2491 3084 2119 3084 
+Q 1678 3084 1418 2786 
+Q 1159 2488 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1356 3278 1631 3431 
+Q 1906 3584 2284 3584 
+Q 2666 3584 2933 3390 
+Q 3200 3197 3328 2828 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-20" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-66" d="M 2375 4863 
+L 2375 4384 
+L 1825 4384 
+Q 1516 4384 1395 4259 
+Q 1275 4134 1275 3809 
+L 1275 3500 
+L 2222 3500 
+L 2222 3053 
+L 1275 3053 
+L 1275 0 
+L 697 0 
+L 697 3053 
+L 147 3053 
+L 147 3500 
+L 697 3500 
+L 697 3744 
+Q 697 4328 969 4595 
+Q 1241 4863 1831 4863 
+L 2375 4863 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-4e"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-75" x="74.804688"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="138.183594"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-62" x="235.595703"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="299.072266"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="360.595703"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="401.708984"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="433.496094"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-66" x="494.677734"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="529.882812"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="561.669922"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="616.650391"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="677.832031"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="739.013672"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="778.376953"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="841.853516"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="869.636719"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="933.015625"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="994.294922"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1033.503906"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1095.027344"/>
+     </g>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-matplotlib.axis_2">
+    <g id="bonsai-dimension-boundary-ytick_1">
+     <g id="bonsai-dimension-boundary-line2d_28">
+      <defs>
+       <path id="bonsai-dimension-boundary-m2cfaea2747" d="M 0 0 
+L -3.5 0 
+" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m2cfaea2747" x="43.78125" y="202.016792" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_5" style="fill: var(--fg)">
+      <!-- 0.1 -->
+      <g transform="translate(20.878125 205.816011) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-31" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-ytick_2">
+     <g id="bonsai-dimension-boundary-line2d_29">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m2cfaea2747" x="43.78125" y="165.179331" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_6" style="fill: var(--fg)">
+      <!-- 0.2 -->
+      <g transform="translate(20.878125 168.97855) scale(0.1 -0.1)">
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-32" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-ytick_3">
+     <g id="bonsai-dimension-boundary-line2d_30">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m2cfaea2747" x="43.78125" y="128.34187" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_7" style="fill: var(--fg)">
+      <!-- 0.3 -->
+      <g transform="translate(20.878125 132.141088) scale(0.1 -0.1)">
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-33" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-ytick_4">
+     <g id="bonsai-dimension-boundary-line2d_31">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m2cfaea2747" x="43.78125" y="91.504408" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_8" style="fill: var(--fg)">
+      <!-- 0.4 -->
+      <g transform="translate(20.878125 95.303627) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-34" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-ytick_5">
+     <g id="bonsai-dimension-boundary-line2d_32">
+      <g>
+       <use xlink:href="#bonsai-dimension-boundary-m2cfaea2747" x="43.78125" y="54.666947" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="bonsai-dimension-boundary-text_9" style="fill: var(--fg)">
+      <!-- 0.5 -->
+      <g transform="translate(20.878125 58.466166) scale(0.1 -0.1)">
+       <defs>
+        <path id="bonsai-dimension-boundary-DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-30"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-text_10" style="fill: var(--fg)">
+     <!-- Relative RMSE of squared distances -->
+     <g transform="translate(14.798437 219.700719) rotate(-90) scale(0.1 -0.1)">
+      <defs>
+       <path id="bonsai-dimension-boundary-DejaVuSans-52" d="M 2841 2188 
+Q 3044 2119 3236 1894 
+Q 3428 1669 3622 1275 
+L 4263 0 
+L 3584 0 
+L 2988 1197 
+Q 2756 1666 2539 1819 
+Q 2322 1972 1947 1972 
+L 1259 1972 
+L 1259 0 
+L 628 0 
+L 628 4666 
+L 2053 4666 
+Q 2853 4666 3247 4331 
+Q 3641 3997 3641 3322 
+Q 3641 2881 3436 2590 
+Q 3231 2300 2841 2188 
+z
+M 1259 4147 
+L 1259 2491 
+L 2053 2491 
+Q 2509 2491 2742 2702 
+Q 2975 2913 2975 3322 
+Q 2975 3731 2742 3939 
+Q 2509 4147 2053 4147 
+L 1259 4147 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-76" d="M 191 3500 
+L 800 3500 
+L 1894 563 
+L 2988 3500 
+L 3597 3500 
+L 2284 0 
+L 1503 0 
+L 191 3500 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-4d" d="M 628 4666 
+L 1569 4666 
+L 2759 1491 
+L 3956 4666 
+L 4897 4666 
+L 4897 0 
+L 4281 0 
+L 4281 4097 
+L 3078 897 
+L 2444 897 
+L 1241 4097 
+L 1241 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-53" d="M 3425 4513 
+L 3425 3897 
+Q 3066 4069 2747 4153 
+Q 2428 4238 2131 4238 
+Q 1616 4238 1336 4038 
+Q 1056 3838 1056 3469 
+Q 1056 3159 1242 3001 
+Q 1428 2844 1947 2747 
+L 2328 2669 
+Q 3034 2534 3370 2195 
+Q 3706 1856 3706 1288 
+Q 3706 609 3251 259 
+Q 2797 -91 1919 -91 
+Q 1588 -91 1214 -16 
+Q 841 59 441 206 
+L 441 856 
+Q 825 641 1194 531 
+Q 1563 422 1919 422 
+Q 2459 422 2753 634 
+Q 3047 847 3047 1241 
+Q 3047 1584 2836 1778 
+Q 2625 1972 2144 2069 
+L 1759 2144 
+Q 1053 2284 737 2584 
+Q 422 2884 422 3419 
+Q 422 4038 858 4394 
+Q 1294 4750 2059 4750 
+Q 2388 4750 2728 4690 
+Q 3069 4631 3425 4513 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-45" d="M 628 4666 
+L 3578 4666 
+L 3578 4134 
+L 1259 4134 
+L 1259 2753 
+L 3481 2753 
+L 3481 2222 
+L 1259 2222 
+L 1259 531 
+L 3634 531 
+L 3634 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-71" d="M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+M 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 -1331 
+L 2906 -1331 
+L 2906 525 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-52"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="64.982422"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6c" x="126.505859"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="154.289062"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="215.568359"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="254.777344"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-76" x="282.560547"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="341.740234"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="403.263672"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-52" x="435.050781"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-4d" x="504.533203"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-53" x="590.8125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-45" x="654.289062"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="717.472656"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="749.259766"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-66" x="810.441406"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="845.646484"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="877.433594"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-71" x="929.533203"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-75" x="993.009766"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="1056.388672"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1117.667969"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1156.53125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1218.054688"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1281.53125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1313.318359"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1376.794922"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1404.578125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1456.677734"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="1495.886719"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1557.166016"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="1620.544922"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1675.525391"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1737.048828"/>
+     </g>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-LineCollection_1">
+    <path d="M 60.85625 40.631955 
+L 60.85625 32.129398 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 111.2075 100.921865 
+L 111.2075 94.083863 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 149.29675 137.159886 
+L 149.29675 130.74005 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 209.666783 178.925249 
+L 209.666783 174.304562 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 275.8265 205.555987 
+L 275.8265 203.154084 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 336.196533 219.669914 
+L 336.196533 218.164626 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    <path d="M 402.35625 228.354852 
+L 402.35625 227.554734 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_33">
+    <path d="M 60.85625 56.867708 
+L 111.2075 56.867708 
+L 149.29675 56.867708 
+L 209.666783 56.867708 
+L 275.8265 56.867708 
+L 336.196533 56.867708 
+L 402.35625 56.867708 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #5a73ce; stroke-width: 1.5"/>
+    <defs>
+     <path id="bonsai-dimension-boundary-m7816d6b792" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
+z
+" style="stroke: #5a73ce; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#bonsai-dimension-boundary-p774b458ae6)">
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="60.85625" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="111.2075" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="149.29675" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="209.666783" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="275.8265" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="336.196533" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="402.35625" y="56.867708" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_34">
+    <path d="M 60.85625 36.380676 
+L 111.2075 97.502864 
+L 149.29675 133.949968 
+L 209.666783 176.614905 
+L 275.8265 204.355036 
+L 336.196533 218.91727 
+L 402.35625 227.954793 
+" clip-path="url(#bonsai-dimension-boundary-p774b458ae6)" style="fill: none; stroke: #d75567; stroke-width: 1.5; stroke-linecap: square"/>
+    <defs>
+     <path id="bonsai-dimension-boundary-me61dfeb31c" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #d75567"/>
+    </defs>
+    <g clip-path="url(#bonsai-dimension-boundary-p774b458ae6)">
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="60.85625" y="36.380676" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="111.2075" y="97.502864" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="149.29675" y="133.949968" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="209.666783" y="176.614905" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="275.8265" y="204.355036" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="336.196533" y="218.91727" style="fill: #d75567; stroke: #d75567"/>
+     <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="402.35625" y="227.954793" style="fill: #d75567; stroke: #d75567"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-patch_3">
+    <path d="M 43.78125 238.166125 
+L 43.78125 22.318125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-patch_4">
+    <path d="M 43.78125 238.166125 
+L 419.43125 238.166125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-text_11" style="fill: var(--fg)">
+    <!-- More independent directions help the star-tree approximation -->
+    <g transform="translate(46.316875 16.318125) scale(0.12 -0.12)">
+     <defs>
+      <path id="bonsai-dimension-boundary-DejaVuSans-70" d="M 1159 525 
+L 1159 -1331 
+L 581 -1331 
+L 581 3500 
+L 1159 3500 
+L 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+z
+M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+" transform="scale(0.015625)"/>
+      <path id="bonsai-dimension-boundary-DejaVuSans-68" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+      <path id="bonsai-dimension-boundary-DejaVuSans-2d" d="M 313 2009 
+L 1997 2009 
+L 1997 1497 
+L 313 1497 
+L 313 2009 
+z
+" transform="scale(0.015625)"/>
+      <path id="bonsai-dimension-boundary-DejaVuSans-78" d="M 3513 3500 
+L 2247 1797 
+L 3578 0 
+L 2900 0 
+L 1881 1375 
+L 863 0 
+L 184 0 
+L 1544 1831 
+L 300 3500 
+L 978 3500 
+L 1906 2253 
+L 2834 3500 
+L 3513 3500 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-4d"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="86.279297"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="147.460938"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="186.324219"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="247.847656"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="279.634766"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="307.417969"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="370.796875"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="434.273438"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-70" x="495.796875"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="559.273438"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="620.796875"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="684.175781"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="747.652344"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="809.175781"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="872.554688"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="911.763672"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="943.550781"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1007.027344"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1034.810547"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1073.673828"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="1135.197266"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1190.177734"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1229.386719"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1257.169922"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1318.351562"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1381.730469"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1433.830078"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-68" x="1465.617188"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1528.996094"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6c" x="1590.519531"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-70" x="1618.302734"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1681.779297"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1713.566406"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-68" x="1752.775391"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1816.154297"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1877.677734"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1909.464844"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1961.564453"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="2000.773438"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="2062.052734"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2d" x="2096.791016"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="2132.875"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="2172.083984"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="2210.947266"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="2272.470703"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="2333.994141"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="2365.78125"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-70" x="2427.060547"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-70" x="2490.537109"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="2554.013672"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="2592.876953"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-78" x="2650.933594"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="2710.113281"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="2737.896484"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="2835.308594"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="2896.587891"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="2935.796875"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="2963.580078"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="3024.761719"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-legend_1">
+    <g id="bonsai-dimension-boundary-patch_5">
+     <path d="M 197.1825 52.203125 
+L 413.83125 52.203125 
+Q 415.43125 52.203125 415.43125 50.603125 
+L 415.43125 27.918125 
+Q 415.43125 26.318125 413.83125 26.318125 
+L 197.1825 26.318125 
+Q 195.5825 26.318125 195.5825 27.918125 
+L 195.5825 50.603125 
+Q 195.5825 52.203125 197.1825 52.203125 
+z
+" style="fill: var(--bg2); opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
+    </g>
+    <g id="bonsai-dimension-boundary-line2d_35">
+     <path d="M 198.7825 32.796875 
+L 206.7825 32.796875 
+L 214.7825 32.796875 
+" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #5a73ce; stroke-width: 1.5"/>
+     <g>
+      <use xlink:href="#bonsai-dimension-boundary-m7816d6b792" x="206.7825" y="32.796875" style="fill: #5a73ce; stroke: #5a73ce; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-text_12" style="fill: var(--fg)">
+     <!-- Two dimensions embedded in more coordinates -->
+     <g transform="translate(221.1825 35.596875) scale(0.08 -0.08)">
+      <defs>
+       <path id="bonsai-dimension-boundary-DejaVuSans-54" d="M -19 4666 
+L 3928 4666 
+L 3928 4134 
+L 2272 4134 
+L 2272 0 
+L 1638 0 
+L 1638 4134 
+L -19 4134 
+L -19 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-77" d="M 269 3500 
+L 844 3500 
+L 1563 769 
+L 2278 3500 
+L 2956 3500 
+L 3675 769 
+L 4391 3500 
+L 4966 3500 
+L 4050 0 
+L 3372 0 
+L 2619 2869 
+L 1863 0 
+L 1184 0 
+L 269 3500 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-54"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-77" x="44.583984"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="126.371094"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="187.552734"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="219.339844"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="282.816406"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="310.599609"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="408.011719"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="469.535156"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="532.914062"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="585.013672"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="612.796875"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="673.978516"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="737.357422"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="789.457031"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="821.244141"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="882.767578"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-62" x="980.179688"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1043.65625"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1105.179688"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1168.65625"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1232.132812"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1293.65625"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1357.132812"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1388.919922"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1416.703125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1480.082031"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="1511.869141"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1609.28125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1670.462891"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1709.326172"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1770.849609"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="1802.636719"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1857.617188"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1918.798828"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1979.980469"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="2019.34375"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="2082.820312"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="2110.603516"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="2173.982422"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="2235.261719"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="2274.470703"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="2335.994141"/>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-LineCollection_2">
+     <path d="M 206.7825 48.539375 
+L 206.7825 40.539375 
+" style="fill: none; stroke: #d75567; stroke-width: 1.5"/>
+    </g>
+    <g id="bonsai-dimension-boundary-line2d_36">
+     <path d="M 198.7825 44.539375 
+L 214.7825 44.539375 
+" style="fill: none; stroke: #d75567; stroke-width: 1.5; stroke-linecap: square"/>
+    </g>
+    <g id="bonsai-dimension-boundary-line2d_37">
+     <g>
+      <use xlink:href="#bonsai-dimension-boundary-me61dfeb31c" x="206.7825" y="44.539375" style="fill: #d75567; stroke: #d75567"/>
+     </g>
+    </g>
+    <g id="bonsai-dimension-boundary-text_13" style="fill: var(--fg)">
+     <!-- Independent high-dimensional directions -->
+     <g transform="translate(221.1825 47.339375) scale(0.08 -0.08)">
+      <defs>
+       <path id="bonsai-dimension-boundary-DejaVuSans-49" d="M 628 4666 
+L 1259 4666 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="bonsai-dimension-boundary-DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-49"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="29.492188"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="92.871094"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="156.347656"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-70" x="217.871094"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="281.347656"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="342.871094"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="406.25"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="469.726562"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="531.25"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="594.628906"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="633.837891"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-68" x="665.625"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="729.003906"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-67" x="756.787109"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-68" x="820.263672"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-2d" x="883.642578"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="919.726562"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="983.203125"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6d" x="1010.986328"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1108.398438"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1169.921875"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1233.300781"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1285.400391"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1313.183594"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1374.365234"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="1437.744141"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6c" x="1499.023438"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1526.806641"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1558.59375"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1622.070312"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1649.853516"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1688.716797"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="1750.240234"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1805.220703"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1844.429688"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="1872.212891"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="1933.394531"/>
+      <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1996.773438"/>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g id="bonsai-dimension-boundary-axes_2">
+   <g id="bonsai-dimension-boundary-PathCollection_1">
+    <defs>
+     <path id="bonsai-dimension-boundary-m0e1d80c74f" d="M 0 3.162278 
+C 0.838646 3.162278 1.643056 2.82908 2.236068 2.236068 
+C 2.82908 1.643056 3.162278 0.838646 3.162278 0 
+C 3.162278 -0.838646 2.82908 -1.643056 2.236068 -2.236068 
+C 1.643056 -2.82908 0.838646 -3.162278 0 -3.162278 
+C -0.838646 -3.162278 -1.643056 -2.82908 -2.236068 -2.236068 
+C -2.82908 -1.643056 -3.162278 -0.838646 -3.162278 0 
+C -3.162278 0.838646 -2.82908 1.643056 -2.236068 2.236068 
+C -1.643056 2.82908 -0.838646 3.162278 0 3.162278 
+z
+" style="stroke: #d75567"/>
+    </defs>
+    <g clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)">
+     <use xlink:href="#bonsai-dimension-boundary-m0e1d80c74f" x="510.291983" y="209.386392" style="fill: #d75567; stroke: #d75567"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-PathCollection_2">
+    <g clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)">
+     <use xlink:href="#bonsai-dimension-boundary-m0e1d80c74f" x="654.19065" y="209.386392" style="fill: #d75567; stroke: #d75567"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-PathCollection_3">
+    <g clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)">
+     <use xlink:href="#bonsai-dimension-boundary-m0e1d80c74f" x="654.19065" y="65.487725" style="fill: #d75567; stroke: #d75567"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-PathCollection_4">
+    <g clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)">
+     <use xlink:href="#bonsai-dimension-boundary-m0e1d80c74f" x="510.291983" y="65.487725" style="fill: #d75567; stroke: #d75567"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_38">
+    <path d="M 510.291983 209.386392 
+L 654.19065 209.386392 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke: #5a73ce; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_39">
+    <path d="M 654.19065 209.386392 
+L 654.19065 65.487725 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke: #5a73ce; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_40">
+    <path d="M 654.19065 65.487725 
+L 510.291983 65.487725 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke: #5a73ce; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_41">
+    <path d="M 510.291983 65.487725 
+L 510.291983 209.386392 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke: #5a73ce; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_42">
+    <path d="M 510.291983 209.386392 
+L 654.19065 65.487725 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: var(--gray); stroke-width: 1.5"/>
+   </g>
+   <g id="bonsai-dimension-boundary-line2d_43">
+    <path d="M 654.19065 209.386392 
+L 510.291983 65.487725 
+" clip-path="url(#bonsai-dimension-boundary-pb6f57c2ace)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: var(--gray); stroke-width: 1.5"/>
+   </g>
+   <g id="bonsai-dimension-boundary-text_14" style="fill: var(--fg)">
+    <!-- A -->
+    <g transform="translate(518.291983 203.386392) scale(0.12 -0.12)">
+     <defs>
+      <path id="bonsai-dimension-boundary-DejaVuSans-41" d="M 2188 4044 
+L 1331 1722 
+L 3047 1722 
+L 2188 4044 
+z
+M 1831 4666 
+L 2547 4666 
+L 4325 0 
+L 3669 0 
+L 3244 1197 
+L 1141 1197 
+L 716 0 
+L 50 0 
+L 1831 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-41"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-text_15" style="fill: var(--fg)">
+    <!-- B -->
+    <g transform="translate(662.19065 203.386392) scale(0.12 -0.12)">
+     <defs>
+      <path id="bonsai-dimension-boundary-DejaVuSans-42" d="M 1259 2228 
+L 1259 519 
+L 2272 519 
+Q 2781 519 3026 730 
+Q 3272 941 3272 1375 
+Q 3272 1813 3026 2020 
+Q 2781 2228 2272 2228 
+L 1259 2228 
+z
+M 1259 4147 
+L 1259 2741 
+L 2194 2741 
+Q 2656 2741 2882 2914 
+Q 3109 3088 3109 3444 
+Q 3109 3797 2882 3972 
+Q 2656 4147 2194 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2241 4666 
+Q 2963 4666 3353 4366 
+Q 3744 4066 3744 3513 
+Q 3744 3084 3544 2831 
+Q 3344 2578 2956 2516 
+Q 3422 2416 3680 2098 
+Q 3938 1781 3938 1306 
+Q 3938 681 3513 340 
+Q 3088 0 2303 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-42"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-text_16" style="fill: var(--fg)">
+    <!-- C -->
+    <g transform="translate(662.19065 59.487725) scale(0.12 -0.12)">
+     <defs>
+      <path id="bonsai-dimension-boundary-DejaVuSans-43" d="M 4122 4306 
+L 4122 3641 
+Q 3803 3938 3442 4084 
+Q 3081 4231 2675 4231 
+Q 1875 4231 1450 3742 
+Q 1025 3253 1025 2328 
+Q 1025 1406 1450 917 
+Q 1875 428 2675 428 
+Q 3081 428 3442 575 
+Q 3803 722 4122 1019 
+L 4122 359 
+Q 3791 134 3420 21 
+Q 3050 -91 2638 -91 
+Q 1578 -91 968 557 
+Q 359 1206 359 2328 
+Q 359 3453 968 4101 
+Q 1578 4750 2638 4750 
+Q 3056 4750 3426 4639 
+Q 3797 4528 4122 4306 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-43"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-text_17" style="fill: var(--fg)">
+    <!-- D -->
+    <g transform="translate(518.291983 59.487725) scale(0.12 -0.12)">
+     <defs>
+      <path id="bonsai-dimension-boundary-DejaVuSans-44" d="M 1259 4147 
+L 1259 519 
+L 2022 519 
+Q 2988 519 3436 956 
+Q 3884 1394 3884 2338 
+Q 3884 3275 3436 3711 
+Q 2988 4147 2022 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 1925 4666 
+Q 3281 4666 3915 4102 
+Q 4550 3538 4550 2338 
+Q 4550 1131 3912 565 
+Q 3275 0 1925 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-44"/>
+    </g>
+   </g>
+   <g id="bonsai-dimension-boundary-text_18" style="fill: var(--fg)">
+    <!-- A square violates exact additive tree distances -->
+    <g transform="translate(448.742813 16.318125) scale(0.12 -0.12)">
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-41"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="68.408203"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="100.195312"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-71" x="152.294922"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-75" x="215.771484"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="279.150391"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="340.429688"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="379.292969"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="440.816406"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-76" x="472.603516"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="531.783203"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6f" x="559.566406"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6c" x="620.748047"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="648.53125"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="709.810547"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="749.019531"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="810.542969"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="862.642578"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="894.429688"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-78" x="954.203125"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="1013.382812"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="1074.662109"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1129.642578"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1168.851562"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="1200.638672"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1261.917969"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1325.394531"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1388.871094"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1416.654297"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1455.863281"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-76" x="1483.646484"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1542.826172"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1604.349609"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="1636.136719"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-72" x="1675.345703"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1714.208984"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="1775.732422"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-20" x="1837.255859"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-64" x="1869.042969"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-69" x="1932.519531"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="1960.302734"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-74" x="2012.402344"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-61" x="2051.611328"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-6e" x="2112.890625"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-63" x="2176.269531"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-65" x="2231.25"/>
+     <use xlink:href="#bonsai-dimension-boundary-DejaVuSans-73" x="2292.773438"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="bonsai-dimension-boundary-p774b458ae6">
+   <rect x="43.78125" y="22.318125" width="375.65" height="215.848"/>
+  </clipPath>
+  <clipPath id="bonsai-dimension-boundary-pb6f57c2ace">
+   <rect x="481.51225" y="22.318125" width="215.848" height="215.848"/>
+  </clipPath>
+ </defs>
+</svg>
+</div><figcaption><b>教学图 1。</b>左：星形树对平方距离的相对均方根误差（误差向量范数除以真实平方距离向量范数）。实线增加独立维度，每个维度点重复 30 次，误差棒为标准差。虚线仅把同一二维数据嵌入更多坐标。右：正方形提供无法精确表示为加性树距离的四点反例。这是机制演示，没有运行 Bonsai。</figcaption></figure>
+
+<div class="box sim"><span class="lbl">本项目的教学计算</span><p>独立随机方向从 2 维增至 1,000 维时，星形树近似的平均相对误差从 <b>0.550</b> 降至 <b>0.030</b>。仅增加二维数据的嵌入坐标时，误差维持在 <b>0.494</b>。该近似直接使用已知中心和半径，不是推断算法的性能基准。</p></div>
+
+<p>这说明帮助树近似的关键是独立变化方向，而不只是数据表列数。它没有评价 Bonsai 对低维流形的最佳拟合能力：完整算法可以优化复杂树，表现可能优于这个固定星形近似。这里的模拟只验证了一个几何机制和一个必要的对照。</p>
+<h2 id="s8">8．一个严格边界：树不能精确保留任意数据的全部距离</h2>
+<p>任何具有非负分支长度的加性树距离，都满足四点条件：取四个叶子，考虑三种两两配对距离和，其中最大的两个必须相等。这给出一个便于理解的反例。</p>
+<p>把 A、B、C、D 放在边长为一的正方形四角。按平方欧氏距离计算，三种配对和为：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>S</mi><mrow><mn>1</mn></mrow></msub><mo>=</mo><mn>2</mn><mo>,</mo><msub><mi>S</mi><mrow><mn>2</mn></mrow></msub><mo>=</mo><mn>4</mn><mo>,</mo><msub><mi>S</mi><mrow><mn>3</mn></mrow></msub><mo>=</mo><mn>2</mn></mrow></math></div>
+
+<p>最大的两个数不相等，因此不存在一棵加性树，精确保留这四个点的全部平方距离。普通欧氏距离也存在相同类型的障碍。树仍能近似这些数据，但至少某些关系必须改变。</p>
+<p>这不否定论文在测试数据上的良好结果，而是限定标题中“无失真”的适用范围：它不能被提升为任意有限维数据上的普遍精确保证。对于明显的环、回流或低维曲面，应该主动检查距离和拓扑误差。</p>
+<h2 id="s9">9．推荐拓展：树表示的适用范围由什么决定？</h2>
+<p>课程问题可以定为：<strong>在相同样本量与噪声水平下，Bonsai 的准确性更受坐标维数、有效维数，还是环状结构影响？</strong> 先构造三类数据：独立高维分支过程、多个相关基因模块，以及含细胞周期式环状变化的数据。对照中，把同一低维数据等距嵌入更多坐标，防止把坐标增多误当作信息增多。</p>
+<p>正式实验再运行 Bonsai、小维度 PCA 和 UMAP。所有方法尽量使用相同输入特征和同一批细胞。先给各方法干净坐标，评估表示几何本身；再加入单细胞式采样噪声，并比较预处理流程。否则，把 Bonsai 的降噪预处理和别的方法的原始计数输入放在一起，会难以区分改善来自哪个步骤。</p>
+<p>评估至少包含全局距离的归一化误差、近邻召回，以及已知环结构是否被保留。距离相关系数也可报告，但需要配合误差：即便相关性很高，距离仍可能整体缩放或局部严重偏离。树距离要使用论文约定的路径长度或开方后的量，UMAP 和 PCA 则使用对应平面距离，明确比较对象。</p>
+<p>如果加入强相关、降低有效维度或引入环后，Bonsai 的误差没有按预期增加，就需要修改“高维近似正交主导误差”的解释，进一步考察复杂树拓扑和采样密度是否补偿了几何限制。若距离误差仍低、环却被割开，则说明距离保存与拓扑保存是两个任务。两种结果都具有科学价值。</p>
+<p>最可控的课程成果是：近似正交的推导、星形树教学模拟、少量完整算法基准，以及对“高维”“距离”“谱系”三种概念的清晰区分。这个方向很适合希望继续研究单细胞方法评价的人。下一步应先确认原软件的小数据示例可运行，再决定是否加入真实血细胞数据。</p>
+<h2 id="refs">原文与延伸阅读</h2>
+<div class="refs"><ol><li id="r-bonsai">de Groot DH, Morillo Leonardo SX, Pachkov M, van Nimwegen E. Bonsai reconstructs tree representations for distortion-free visualization and exploration of high-dimensional data. Nature Biotechnology, 2026. DOI: 10.1038/s41587-026-03220-2. <a href="https://doi.org/10.1038/s41587-026-03220-2">原文链接</a> <a class="pdf" href="literature/bonsai.txt">本地全文</a></li><li id="r-si">de Groot DH, et al. Bonsai Supplementary Information. 尤其参见图 S13、扩散模型和似然推导。 <a href="https://static-content.springer.com/esm/art%3A10.1038%2Fs41587-026-03220-2/MediaObjects/41587_2026_3220_MOESM1_ESM.pdf">原文链接</a> <a class="pdf" href="literature/bonsai-SI.pdf">本地全文</a></li></ol><p>全文获取与核对日期：2026-11-07。文献身份、版本、来源与文件校验值记录于 <a href="literature/INDEX.md">文献索引</a>。讲解中的教学计算和拓展方案由本项目生成，原论文结果均在对应段落引用。</p></div></main></div><script>(function(){const root=document.documentElement;document.getElementById('tt').addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark'});const links=[...document.querySelectorAll('#toc a[href^="#"]')];function spy(){let best=0;links.forEach((a,i)=>{const s=document.querySelector(a.getAttribute('href'));if(s&&s.getBoundingClientRect().top<150)best=i});links.forEach((a,i)=>a.classList.toggle('on',i===best))}window.addEventListener('scroll',spy,{passive:true});spy()})();</script></body></html>

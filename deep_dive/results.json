@@ -1,0 +1,160 @@
+{
+  "seed": 20261124,
+  "scope": "Numerical model experiments, not biological measurements.",
+  "transient": [
+    {
+      "a": 0,
+      "peak": 0.9999999999999999,
+      "peak_time": 0.0,
+      "jacobian_eigenvalues": [
+        -1,
+        -1
+      ],
+      "largest_symmetric_part_eigenvalue": -1.0
+    },
+    {
+      "a": 1,
+      "peak": 0.9999999999999999,
+      "peak_time": 0.0,
+      "jacobian_eigenvalues": [
+        -1,
+        -1
+      ],
+      "largest_symmetric_part_eigenvalue": 0.0
+    },
+    {
+      "a": 3,
+      "peak": 2.2385936697462463,
+      "peak_time": 0.97,
+      "jacobian_eigenvalues": [
+        -1,
+        -1
+      ],
+      "largest_symmetric_part_eigenvalue": 2.0
+    }
+  ],
+  "spectral_radius": [
+    {
+      "alpha": 1.0,
+      "n": 400,
+      "repeats": 6,
+      "unscaled_outer_R": 1.0,
+      "common_scaled_R": 0.8,
+      "inner_over_outer_approx": 1.0,
+      "fraction_inside_approx_inner": 0.9853801169590644,
+      "fraction_with_real_part_above_0_6": 0.07351712614870509,
+      "empirical_radius_99_percentile_over_R": 1.0027484454236606,
+      "cdf_mean_absolute_error": 0.0026371484265942774
+    },
+    {
+      "alpha": 0.25,
+      "n": 400,
+      "repeats": 6,
+      "unscaled_outer_R": 1.5811388300841898,
+      "common_scaled_R": 0.8,
+      "inner_over_outer_approx": 0.6324555320336758,
+      "fraction_inside_approx_inner": 0.49832915622389307,
+      "fraction_with_real_part_above_0_6": 0.05847953216374269,
+      "empirical_radius_99_percentile_over_R": 1.0015382173170329,
+      "cdf_mean_absolute_error": 0.0034693913672046795
+    },
+    {
+      "alpha": 0.06,
+      "n": 400,
+      "repeats": 6,
+      "unscaled_outer_R": 2.972092416687835,
+      "common_scaled_R": 0.8,
+      "inner_over_outer_approx": 0.3364632924552265,
+      "fraction_inside_approx_inner": 0.3437761069340017,
+      "fraction_with_real_part_above_0_6": 0.042606516290726815,
+      "empirical_radius_99_percentile_over_R": 1.013994986130334,
+      "cdf_mean_absolute_error": 0.003475737504988265
+    }
+  ],
+  "noise": {
+    "a": 3.0,
+    "diffusion_D": 0.02,
+    "conditions": [
+      {
+        "input": "independent",
+        "input_covariance_trace": 0.08,
+        "stationary_activity_variance_trace_exact": 0.4,
+        "sampled_trace_40000_stationary_draws": 0.40219483750352036
+      },
+      {
+        "input": "common",
+        "input_covariance_trace": 0.07999999999999999,
+        "stationary_activity_variance_trace_exact": 0.040000000000000015,
+        "sampled_trace_40000_stationary_draws": 0.040099473572787335
+      },
+      {
+        "input": "opposite",
+        "input_covariance_trace": 0.07999999999999999,
+        "stationary_activity_variance_trace_exact": 0.7599999999999999,
+        "sampled_trace_40000_stationary_draws": 0.7573410379816365
+      }
+    ],
+    "common_to_opposite_variance_ratio": 18.99999999999999
+  },
+  "memory": {
+    "model": "dE=-E+tanh(2.4E-I+u), dI=2(-I+tanh(E))",
+    "positive_fixed_point": [
+      0.8909171299674569,
+      0.7118464242153588
+    ],
+    "fixed_point_jacobian_eigenvalues": [
+      -0.6564146435518978,
+      -1.8485453543747832
+    ],
+    "origin_jacobian_eigenvalues": [
+      0.6433981132056603,
+      -1.2433981132056604
+    ],
+    "negative_cue_final_state": [
+      -0.8909171299627887,
+      -0.7118464242119311
+    ],
+    "dt": 0.005,
+    "noise_starts_at": 5,
+    "conditions": [
+      {
+        "D": 0.0,
+        "trials": 600,
+        "positive_choice_fraction_by_time": {
+          "5": 1.0,
+          "10": 1.0,
+          "20": 1.0,
+          "40": 1.0
+        },
+        "final_E_mean": 0.8909171299627887,
+        "final_E_std": 0.0
+      },
+      {
+        "D": 0.002,
+        "trials": 600,
+        "positive_choice_fraction_by_time": {
+          "5": 1.0,
+          "10": 1.0,
+          "20": 1.0,
+          "40": 1.0
+        },
+        "final_E_mean": 0.8863554405621634,
+        "final_E_std": 0.05978208515958087
+      },
+      {
+        "D": 0.08,
+        "trials": 600,
+        "positive_choice_fraction_by_time": {
+          "5": 1.0,
+          "10": 0.7783333333333333,
+          "20": 0.5683333333333334,
+          "40": 0.49833333333333335
+        },
+        "final_E_mean": -0.009874980769762844,
+        "final_E_std": 0.8689124517083938
+      }
+    ],
+    "deterministic_cue_end_refinement_error": 0.0003554295802077334,
+    "deterministic_endpoint_refinement_error": 1.0413891970983968e-13
+  }
+}

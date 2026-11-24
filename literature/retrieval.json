@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "dspin-published",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13387596/",
+    "file": "dspin-published.html",
+    "sha256": "83373162e3fa33acc0105e0de79e7a3fc8f2b81a6a38c31430402bada1113ca9",
+    "chars": 289577,
+    "verified_phrase": "D-SPIN constructs regulatory network models",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "dspin-course-preprint",
+    "url": "https://www.biorxiv.org/content/10.1101/2023.04.19.537364v4.full",
+    "file": "dspin-course-preprint.html",
+    "sha256": "97ed74607bd2572fbf05ffd87a014b9f771b7a63fc715e95f9793db8154f883e",
+    "chars": 282914,
+    "verified_phrase": "D-SPIN",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "bonsai",
+    "url": "https://www.nature.com/articles/s41587-026-03220-2",
+    "file": "bonsai.html",
+    "sha256": "2c6c1bbe155c207478338565f6f53fadb777529469dc2fade04a5e7e8af04449",
+    "chars": 114883,
+    "verified_phrase": "Bonsai reconstructs tree representations",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "rajan-abbott-2006",
+    "url": "https://columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf",
+    "file": "rajan-abbott-2006.pdf",
+    "sha256": "ccadcd8afee4c5cb95a11c10fbd1cf8855118d74b981be6d5c2fbfa3f487073e",
+    "chars": 23958,
+    "verified_phrase": "Eigenvalue Spectra of Random Matrices",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "bonsai-SI",
+    "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41587-026-03220-2/MediaObjects/41587_2026_3220_MOESM1_ESM.pdf",
+    "file": "bonsai-SI.pdf",
+    "sha256": "fee44537629d238a0b22268b3c2759f2cf85004a094d78b8f6aa9185ce681771",
+    "chars": 126333,
+    "verified_phrase": "Bonsai",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "murphy-miller-2009",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667957/",
+    "file": "murphy-miller-2009.html",
+    "sha256": "205ef4aac111bd9eab2d4b425f5a9cc69686ca962d183de46a23dd6fa6d3eae6",
+    "chars": 86523,
+    "verified_phrase": "Balanced amplification",
+    "date": "2026-11-07"
+  },
+  {
+    "slug": "hennequin-2012",
+    "url": "https://arxiv.org/pdf/1204.2945",
+    "file": "hennequin-2012.pdf",
+    "sha256": "e6a23dfd1c207acc67c8be15b182bc0b7a3ef58e5c5972760e2ec3d34d605315",
+    "chars": 60495,
+    "verified_phrase": "amplification",
+    "date": "2026-11-07"
+  }
+]

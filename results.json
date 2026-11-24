@@ -1,0 +1,102 @@
+{
+  "seed": 20261107,
+  "scope": "Pedagogical models; no real data and no original software reproduction.",
+  "spin": {
+    "states": 81,
+    "training_conditions": 9,
+    "cells_per_training_condition": 600,
+    "calibration_cells": 1000,
+    "coupling_rmse": 0.024937573229381158,
+    "same_network_js_bits": 0.0012523537407677506,
+    "rewired_network_js_bits": 0.09086704443693681,
+    "note": "J frozen at learned value; biases calibrated with new-condition cells. This is not zero-shot prediction."
+  },
+  "neural": {
+    "n": 240,
+    "bulk_radius": 0.8,
+    "two_population_a": [
+      0,
+      1,
+      3
+    ],
+    "max_singular_gains_on_grid": [
+      1.0,
+      1.0,
+      2.2703542407043744
+    ],
+    "a3_fixed_input_peak": 2.238581802493707,
+    "time_grid": [
+      0,
+      6,
+      401
+    ],
+    "note": "Random matrices use Gaussian population means, not strictly signed entries. The 2x2 example obeys excitatory/inhibitory column signs exactly."
+  },
+  "geometry": {
+    "n": 40,
+    "repeats": 30,
+    "dimensions": [
+      2,
+      5,
+      10,
+      30,
+      100,
+      300,
+      1000
+    ],
+    "squared_distance_relative_rmse_mean_sd": [
+      [
+        0.5496404212684122,
+        0.0115406389594967
+      ],
+      [
+        0.3837164249337322,
+        0.00928131551981765
+      ],
+      [
+        0.2847760999699575,
+        0.008713732455430619
+      ],
+      [
+        0.1689566707620721,
+        0.006271721915088445
+      ],
+      [
+        0.09365253962814789,
+        0.003260135517442557
+      ],
+      [
+        0.05412149265383888,
+        0.002043147836137993
+      ],
+      [
+        0.029587979337320432,
+        0.0010860113819028963
+      ]
+    ],
+    "correlation_mean": [
+      0.46379352060614193,
+      0.6365462111357786,
+      0.7598923430659307,
+      0.8919941403461829,
+      0.9612658482511987,
+      0.9879484014879829,
+      0.9963854712265512
+    ],
+    "fixed_intrinsic_dimension_errors": [
+      0.49402575435134427,
+      0.49402575435134427,
+      0.49402575435134427,
+      0.49402575435134427,
+      0.49402575435134427,
+      0.49402575435134416,
+      0.49402575435134416
+    ],
+    "square_four_point_sums": [
+      2,
+      4,
+      2
+    ],
+    "note": "Analytic star-tree proxy, not Bonsai. Illustrates one mechanism and a boundary, not a benchmark of the software."
+  }
+}

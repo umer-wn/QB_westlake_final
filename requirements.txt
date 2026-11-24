@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+markdown
+requests
+beautifulsoup4
+pypdf
+latex2mathml

@@ -1,0 +1,2161 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>从扰动后的细胞变化，读出细胞的调控逻辑</title><meta name="description" content="5 · D-SPIN：从问题、方法和证据出发，区分已有结论与可检验拓展。"><style>
+:root{
+  /* Sunset-Sky marks */
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+  /* Sunset-Sky fills */
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  /* neutrals */
+  --ink:#20201E; --gray:#877F77; --leader:#B8AEA5; --gridc:#EDE7E0;
+
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:var(--ink); --muted:#6E675F; --rule:#E3DCD3;
+  --shadow:0 1px 2px rgba(32,32,30,.05), 0 8px 28px rgba(32,32,30,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  --maxw:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+    --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+    --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+    --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+  --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+  --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+  --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+}
+:root[data-theme="light"]{
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:#20201E; --muted:#6E675F; --rule:#E3DCD3;
+  --gridc:#EDE7E0; --leader:#B8AEA5; --ink:#20201E; --gray:#877F77;
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--serif); font-size:18px; line-height:1.62;
+  font-kerning:normal; text-rendering:optimizeLegibility}
+.wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3rem}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr;gap:0}}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;
+  font-family:var(--sans);font-size:.8rem;line-height:1.45}
+nav.toc .brand{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);
+  font-weight:700;margin:0 0 1.1rem}
+nav.toc h2{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem;font-weight:600}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li{margin:0 0 .1rem}
+nav.toc a{display:block;padding:.26rem .55rem;color:var(--muted);text-decoration:none;
+  border-left:2px solid transparent;border-radius:0 4px 4px 0}
+nav.toc a:hover{color:var(--fg);background:var(--bg2)}
+nav.toc a.on{color:var(--fg);border-left-color:var(--rose);background:var(--bg2);font-weight:600}
+nav.toc .part{margin:1.1rem 0 .35rem;font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--leader);font-weight:700}
+@media (max-width:1000px){nav.toc{position:static;max-height:none;border-bottom:1px solid var(--rule);margin-bottom:1rem}}
+
+main{padding:2.5rem 0 6rem;min-width:0}
+main > *{max-width:var(--maxw)}
+main > figure, main > .wide, main > .demo, main > .tablewrap{max-width:56rem}
+
+/* ---------- type ---------- */
+h1{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;margin:.4rem 0 .8rem;font-weight:700;max-width:26ch}
+.sub{font-size:1.18rem;color:var(--muted);margin:0 0 1.6rem;line-height:1.5;max-width:38rem}
+.byline{font-family:var(--sans);font-size:.8rem;color:var(--muted);letter-spacing:.02em;
+  margin-bottom:2.6rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+h2{font-size:1.05rem;font-family:var(--sans);font-weight:700;letter-spacing:.02em;margin:3.6rem 0 .2rem;scroll-margin-top:1.5rem}
+h2 .n{color:var(--rose);font-variant-numeric:tabular-nums;margin-right:.5rem}
+h2 + .lede{color:var(--muted);font-size:1.02rem;margin:.1rem 0 1.1rem}
+h3{font-size:.95rem;font-family:var(--sans);font-weight:700;margin:2.1rem 0 .5rem;color:var(--fg)}
+.parthead{margin:4.5rem 0 1.2rem;padding-top:1.6rem;border-top:2px solid var(--fg)}
+.parthead .k{font-family:var(--sans);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rose);font-weight:700}
+.parthead h2{font-size:1.8rem;margin:.35rem 0 .3rem;letter-spacing:-.01em;font-family:var(--serif)}
+.parthead p{color:var(--muted);margin:0;font-size:1.02rem}
+p{margin:0 0 1.05rem}
+a{color:var(--fg);text-underline-offset:2px;text-decoration-color:var(--leader)}
+a:hover{text-decoration-color:var(--rose)}
+ul,ol{margin:0 0 1.05rem;padding-left:1.35rem}
+li{margin:.28rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:2.6rem 0}
+.small{font-size:.88rem;color:var(--muted)}
+
+/* ---------- math ---------- */
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif;font-size:1em}
+.m{white-space:nowrap}
+.eq{display:flex;align-items:center;gap:1rem;margin:1.3rem auto;padding:.85rem 1rem;text-align:center;
+    font-size:1.05rem;background:var(--bg2);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+.eq > math{flex:1;min-width:max-content;margin:0}
+.eq .tag{flex:none;color:var(--leader);font-family:var(--sans);font-size:.85em}
+.eq b{color:var(--rose);font-weight:700}
+code{font-family:var(--mono);font-size:.9em}
+sub,sup{font-size:.7em;line-height:0}
+
+/* ---------- callouts ---------- */
+.box{border:1px solid var(--rule);background:var(--bg2);border-radius:10px;padding:1rem 1.15rem;
+  margin:1.5rem 0;box-shadow:var(--shadow)}
+.box .lbl{font-family:var(--sans);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;margin-bottom:.45rem;display:block}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.key{border-left:3px solid var(--rose);background:linear-gradient(94deg,var(--blush),var(--bg2) 62%)}
+.box.key .lbl{color:var(--rose)}
+.box.def{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.def .lbl{color:var(--peri)}
+.box.thm{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.thm .lbl{color:var(--peri)}
+.box.note{border-left:3px solid var(--lime)}
+.box.note .lbl{color:var(--lime)}
+.box.caution{border-left:3px solid var(--coral);background:linear-gradient(94deg,var(--pinkf),var(--bg2) 62%)}
+.box.caution .lbl{color:var(--coral)}
+.box.hist{border-left:3px solid var(--leader)}
+.box.hist .lbl{color:var(--leader)}
+.box.sim{border-left:3px solid var(--teal);background:linear-gradient(94deg,var(--powder),var(--bg2) 62%)}
+.box.sim .lbl{color:var(--teal)}
+.box.open{border-left:3px solid var(--plum);background:linear-gradient(94deg,var(--lilac),var(--bg2) 62%)}
+.box.open .lbl{color:var(--plum)}
+
+/* ---------- pulled quotations ---------- */
+blockquote.quote{margin:1.4rem 0;padding:.15rem 0 .15rem 1.15rem;border-left:3px solid var(--leader);
+  color:var(--gray);font-style:italic;font-size:.96em;line-height:1.62}
+blockquote.quote cite{display:block;margin-top:.5rem;font-style:normal;font-family:var(--sans);
+  font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--leader)}
+blockquote.quote cite::before{content:"— "}
+
+/* ---------- figures ---------- */
+figure{margin:2rem 0;padding:0}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{min-width:620px}
+figcaption{font-family:var(--sans);font-size:.8rem;line-height:1.5;color:var(--muted);margin-top:.7rem;max-width:44rem}
+figcaption b{color:var(--fg);font-weight:700}
+.figbox{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:1.1rem;box-shadow:var(--shadow)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:1.6rem 0;border:1px solid var(--rule);border-radius:10px;
+  background:var(--bg2);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.83rem;line-height:1.45}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hl{color:var(--rose);font-weight:600}
+caption{caption-side:bottom;text-align:left;padding:.7rem .8rem;font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+
+/* ---------- demos ---------- */
+.demo{background:var(--bg2);border:1px solid var(--rule);border-radius:12px;padding:1.15rem;margin:2rem 0;box-shadow:var(--shadow)}
+.demo h4{font-family:var(--sans);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin:0 0 .1rem;font-weight:700}
+.demo .dsub{font-family:var(--sans);font-size:.83rem;color:var(--muted);margin:0 0 .9rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;align-items:center;font-family:var(--sans);font-size:.78rem;margin:.9rem 0 .2rem}
+.ctl label{display:flex;flex-direction:column;gap:.15rem;min-width:9.5rem;flex:1 1 9.5rem}
+.ctl .lv{display:flex;justify-content:space-between;gap:.6rem;color:var(--muted)}
+.ctl .lv b{color:var(--fg);font-family:var(--mono);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--rose);height:1.1rem}
+button{font-family:var(--sans);font-size:.78rem;font-weight:600;padding:.42rem .85rem;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--rose);color:var(--rose)}
+button.pri{background:var(--rose);border-color:var(--rose);color:#fff}
+.readout{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:.6rem;line-height:1.7}
+.readout b{color:var(--fg)}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+
+/* ---------- refs ---------- */
+.refs{font-size:.88rem;line-height:1.5}
+.refs ol{padding-left:1.8rem}
+.refs li{margin:.5rem 0}
+.refs .venue{color:var(--muted)}
+.pdf{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--teal);
+  border:1px solid var(--teal);border-radius:4px;padding:.02rem .3rem;text-decoration:none;margin-left:.3rem;white-space:nowrap}
+.pdf:hover{background:var(--teal);color:var(--bg2)}
+.pdf.no{color:var(--leader);border-color:var(--leader)}
+sup.c{font-size:.68em;color:var(--rose);font-weight:700}
+sup.c a{color:inherit;text-decoration:none}
+
+/* ---------- theme toggle ---------- */
+#tt{position:fixed;right:1rem;bottom:1rem;z-index:50;width:2.4rem;height:2.4rem;border-radius:50%;
+  display:grid;place-items:center;font-size:1rem;background:var(--bg2);box-shadow:var(--shadow);border:1px solid var(--rule)}
+@media print{#tt,nav.toc{display:none}.wrap{display:block}main>*{max-width:none}}
+
+body{font-family:"Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;line-height:1.95}
+main{padding-top:2.6rem;min-width:0} h1{font-size:2.1rem;line-height:1.4;letter-spacing:0}
+h2{font-size:1.16rem;line-height:1.65;text-transform:none;letter-spacing:0;margin-top:2.8rem}
+.byline,.sub,.toc,figcaption{font-family:"Microsoft YaHei",system-ui,sans-serif}
+p{overflow-wrap:anywhere} math{font-family:"Cambria Math","STIX Two Math",serif;font-size:1.06em;overflow-wrap:normal}
+.eq{overflow-x:auto;padding:1.1rem .7rem;border-radius:8px;background:var(--bg2);border:1px solid var(--rule);margin:1.3rem 0}
+.eq math{min-width:max-content;margin:auto;font-size:1.06em}.eq .tag{display:none}
+.crosslinks{font-family:var(--sans);font-size:.82rem;margin:1rem 0 1.5rem;line-height:1.8}
+.figbox svg{color:var(--fg)}.svgwrap svg{min-width:760px}.figbox{padding:.8rem}
+.refs{overflow-wrap:anywhere}.toc .brand{letter-spacing:.05em}.toc a{line-height:1.65}
+@media(max-width:650px){body{font-size:17px}.wrap{padding:0 1rem}nav.toc{position:static;max-height:none;padding:1rem 0}main{padding-top:.5rem}h1{font-size:1.65rem}.eq math{font-size:1em}.figbox{margin-left:0;margin-right:0}.svgwrap svg{min-width:760px}}
+@media print{body{font-size:11pt;background:white;color:black}.wrap{max-width:none}.crosslinks{display:none}.eq{break-inside:avoid}h2{break-after:avoid}.svgwrap{overflow:visible}.svgwrap svg{min-width:0}}
+</style></head><body><button id="tt" aria-label="切换明暗主题" title="切换明暗主题">◐</button><div class="wrap"><nav class="toc" id="toc"><div class="brand">定量生物学 · 选题阅读</div><h2>阅读导航</h2><ol><li><a href="#s1">1．为什么“找出差异表达基因”还不够？</a></li><li><a href="#s2">2．把几千个基因整理成几十个功能程序</a></li><li><a href="#s3">3．核心模型：相互作用规定偏好，扰动改变偏向</a></li><li><a href="#s4">4．模型如何从数据里学到这些关系？</a></li><li><a href="#s5">5．论文实际用什么证据支持它？</a></li><li><a href="#s6">6．它的解释力到哪里为止？</a></li><li><a href="#s7">7．一个已经完成的小演示：什么时候只改输入会失效？</a></li><li><a href="#s8">8．推荐拓展：给“共享网络”做一次可失败的检验</a></li><li><a href="#refs">原文与延伸阅读</a></li></ol></nav><main><div class="crosslinks"><a href="index.html">三题比较</a> · <a href="05_DSPIN_问题讲解与拓展.html">5 · D-SPIN</a> · <a href="08_神经网络随机矩阵_问题讲解与拓展.html">8 · 神经网络随机矩阵</a> · <a href="10_Bonsai_问题讲解与拓展.html">10 · Bonsai</a></div><h1>从扰动后的细胞变化，读出细胞的调控逻辑</h1><p class="byline">中文科普报告 · 论文讲解、教学计算与研究展望 · 2026-11-07</p>
+<p>一群细胞在药物处理后改变了状态。我们能测到哪些基因表达升高、哪些降低，却仍然想知道：药物首先影响了什么？变化如何沿网络传递？能否把不同处理条件放进同一个模型，解释整个细胞群体的变化？D-SPIN 提供的思路是，用一套共享的相互作用关系，加上每种处理特有的输入，描述细胞状态的概率分布。</p>
+<p>本报告以课程指定的 bioRxiv v4 为起点，结合 2026 年 Cell 正式发表版。两版的基本建模思想一致，正式版扩充了网络推断和药物组合分析。涉及正式版新增证据时会明确标注，数值也不在版本之间混用。<sup class="c"><a href="#r-preprint">1</a></sup><sup class="c">, <a href="#r-published">2</a></sup></p>
+<h2 id="s1">1．为什么“找出差异表达基因”还不够？</h2>
+<p>设想我们给免疫细胞施加一种药物。处理后，炎症相关基因整体下降。这可能有两种原因：每个细胞都稍微减少了炎症活动，或者高度活化的细胞变少了。两者可以产生相似的群体平均值，却对应不同的生物学过程。</p>
+<p>单细胞 RNA 测序能逐个读取细胞中各基因的 RNA 数量，因此既能看到单个细胞的状态，也能看到不同状态的细胞各占多少。但这些测量通常来自被破坏的细胞，提供的是许多快照。它不会自动告诉我们调控关系，也不会把同一个细胞处理前后的经历连接起来。</p>
+<p>更困难的是，相关性可能掩盖调控。例如，程序 A 和 C 都抑制程序 B；当 C 已经把 B 压得很低时，A 的变化对 B 几乎没有可见影响。观察普通状态，会误以为 A 与 B 没有关系。暂时减弱 C 的作用，A 对 B 的影响才可能显现。论文用带有这种“隐藏关系”的合成网络说明：需要把不同扰动条件联合起来，才有机会识别在单一条件下看不到的依赖。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>因此，问题从“哪些基因变了”推进为“用怎样一套关系，能够同时解释许多不同处理后的细胞群体”。这里的生物学价值，是寻找控制分化、应激和免疫状态的共同组织原则，并提出值得进一步做实验的调控候选。</p>
+<h2 id="s2">2．把几千个基因整理成几十个功能程序</h2>
+<p>如果每个基因都作为一个节点，网络可能有成千上万个节点，难以解释。D-SPIN 支持直接分析单基因，也提供另一条路径：将共同变化的基因概括为“基因程序”。例如，一批与 DNA 复制相关的基因可以组成一个程序，一批炎症相关基因组成另一个。</p>
+<p>论文用正交非负矩阵分解等步骤寻找这些程序，再通过功能富集和已知标志基因解释其含义。非负矩阵分解可以理解为：每个细胞的表达图谱由几组常见模式按不同比例组合而成。程序数目是代表能力与解释难度之间的选择，需要评估，不能把“30 个程序”当作所有细胞系统的固定答案。<sup class="c"><a href="#r-preprint">1</a></sup><sup class="c">, <a href="#r-published">2</a></sup></p>
+<p>随后，每个基因或程序的活动被简化成低、中、高三个状态：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mrow><mi>i</mi></mrow></msub><mo>∈</mo><mo stretchy="false">{</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">}</mo></mrow></math></div>
+
+<p>这里的数字是编码。低表达用负一表示，并不意味着 RNA 数量为负。三个状态比精确 RNA 计数更粗糙，却有助于降低计数噪声，并保留“关闭、部分活跃、充分活跃”的区别。具体阈值和程序定义会影响结果，因此也是需要检查的建模选择。</p>
+<h2 id="s3">3．核心模型：相互作用规定偏好，扰动改变偏向</h2>
+<p>用 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math> 表示一个细胞的全部程序状态。D-SPIN 为每种可能的组合赋予一个“有效能量”，再把它转成出现概率：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>≤</mo><mi>j</mi></mrow></munder><msub><mi>J</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>s</mi><mrow><mi>i</mi></mrow></msub><msub><mi>s</mi><mrow><mi>j</mi></mrow></msub><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi></mrow></munder><msup><msub><mi>h</mi><mrow><mi>i</mi></mrow></msub><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup><msub><mi>s</mi><mrow><mi>i</mi></mrow></msub></mrow></math></div>
+
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>s</mi><mo>|</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></msup></mrow><mrow><msup><mi>Z</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup></mrow></mfrac></mrow></math></div>
+
+<p>这两个式子可以拆成三层理解。交互矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math> 编码程序之间的搭配偏好，扰动输入 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>h</mi><mrow><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></msup></mrow></math> 描述第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math> 个条件对各程序的偏向，归一化常数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Z</mi></mrow></math> 保证所有状态的概率加起来等于一。能量较低的组合出现得更频繁。这里的有效能量是统计评分，不是细胞的 ATP 消耗，也不是直接测得的物理自由能。</p>
+<p>对两个不同程序，正的交互系数偏好同向状态，例如都高或都低；负的系数偏好相反状态。三状态模型还包含对角项，它能调节一个程序更偏好中间状态，还是偏好两个极端。输入为正，会提高高活动状态的概率，输入为负则偏向低活动。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>举一个教学例子：A 是增殖程序，B 是应激程序，两者存在负耦合。药物提高 B 的输入后，B 更容易活跃，A 也可能通过耦合间接受到抑制。这样，模型区分了“药物对程序施加的有效输入”和“通过其他程序传递后的总体表达变化”。它提供了比一张差异表达名单更紧凑的解释，但仍然需要分子实验去确认具体中介机制。</p>
+<h2 id="s4">4．模型如何从数据里学到这些关系？</h2>
+<p>训练目标是让模型生成的细胞状态分布尽量接近观察分布。最大似然的意思是：调整参数，使真实观察到的状态在模型里获得更高的整体概率。</p>
+<p>它的学习规则有一个很好理解的形式。对某一对程序，交互系数的更新由“数据中的共同变化”与“模型目前预测的共同变化”之差决定：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mo>∂</mo><mi>log</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><mrow><mo>∂</mo><msub><mi>J</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mfrac><mo>∝</mo><msub><mrow><mo>⟨</mo><msub><mi>s</mi><mrow><mi>i</mi></mrow></msub><msub><mi>s</mi><mrow><mi>j</mi></mrow></msub><mo>⟩</mo></mrow><mrow><mtext>data</mtext></mrow></msub><mo>−</mo><msub><mrow><mo>⟨</mo><msub><mi>s</mi><mrow><mi>i</mi></mrow></msub><msub><mi>s</mi><mrow><mi>j</mi></mrow></msub><mo>⟩</mo></mrow><mrow><mtext>model</mtext></mrow></msub></mrow></math></div>
+
+<p>角括号表示对细胞取平均。如果数据里两个程序比模型预测的更常同向，训练就会倾向于增大它们的耦合。输入项类似地根据单个程序的平均活动差进行更新。所有条件共同约束共享网络，各条件又保留自己的输入，因此扰动条件能互相提供信息。<sup class="c"><a href="#r-preprint">1</a></sup><sup class="c">, <a href="#r-published">2</a></sup></p>
+<p>计算困难在于，程序增加后，所有组合的数目增长很快。30 个三状态程序已经有约 206 万亿种组合，无法逐个枚举。论文使用采样，并在较大网络中使用伪似然等计算策略。伪似然将复杂的联合分布学习转成“知道其他程序时，这个程序处于什么状态”的条件预测问题。本报告后面的四程序模型只需枚举 81 种状态，采用精确概率计算，因此是教学模型，不是原软件的性能复现。</p>
+<h2 id="s5">5．论文实际用什么证据支持它？</h2>
+<p>第一层证据来自已知答案的模拟。作者用造血干细胞分化调控网络生成扰动数据，再检查 D-SPIN 能否找回相互作用，并重现扰动后的细胞类型比例。这个设计的重要性是，可以把“看起来合理”与“确实接近生成网络”区分开。正式版还考察了不同结构和规模的网络，显示联合使用扰动信息能改善网络恢复。优势范围应限于论文测试的模拟及对照设置。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>第二层证据来自 K562 白血病细胞的 Perturb-seq 数据。Perturb-seq 将基因敲低与单细胞表达测量结合起来，既知道每个细胞受了哪种扰动，也知道其表达状态。正式版在筛选出的 3,136 种敲低条件上构建 30 程序模型，得到包括转录、翻译、蛋白降解和细胞周期在内的功能模块。模型还识别出与红系、髓系状态相关的候选调控因子，例如 GATA1 与 SPI1。这里的“模块”反映数据支持的协调变化关系，并不是重新独立证明了所有已知生化通路。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>第三层证据来自人外周血免疫细胞的药物扰动。论文通过扰动输入比较药物，即使它们化学结构不同，也可以因细胞程序响应相似而被归在一起。正式版详细分析了 dasatinib 与 halcinonide 的组合：两者对多个免疫程序作用方向相似、强度不同，组合可以形成单药中不明显的巨噬细胞状态。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>这引出一个细节：输入相加，并不意味着最终基因表达或细胞比例也线性相加。概率要经过指数与归一化，相互作用还会改变不同程序的组合。因此，组合处理能出现看似新的群体状态。正式版对剂量组合的插值还引入了非加性项，并使用单药数据加至少一个组合条件校准。它没有证明仅凭单药数据就能普遍预测任意组合药物。<sup class="c"><a href="#r-published">2</a></sup></p>
+<h2 id="s6">6．它的解释力到哪里为止？</h2>
+<p>首先，论文主干使用共享的、无向的概率网络。作者也研究利用非对称条件预测推断方向，但方向推断是额外步骤。程序之间的有效耦合不等于直接的转录因子结合，也不能仅凭一条边断言谁在时间上先驱动谁。<sup class="c"><a href="#r-published">2</a></sup></p>
+<p>其次，描述状态分布不等于描述变化路径。模型可以重现某时刻“有多少细胞处于 A 或 B”，却没有自动给出从 A 到 B 的速度、过渡顺序或不可逆性。不同动力学系统也可能拥有相同的稳态分布。生物细胞持续消耗能量，使用平衡形式成功拟合分布，不代表细胞处于热力学平衡。</p>
+<p>最后，模型假设所有条件共享同一交互矩阵。这个假设使模型简洁，却可能在分化、长期药物适应或疾病进程中失效，因为染色质状态与调控搭配本身可能改变。论文将条件依赖网络、更高阶作用及时间动力学明确列为拓展方向。<sup class="c"><a href="#r-preprint">1</a></sup><sup class="c">, <a href="#r-published">2</a></sup></p>
+<h2 id="s7">7．一个已经完成的小演示：什么时候只改输入会失效？</h2>
+<p>我们构造了四个三状态程序，给定一套已知网络。在 9 个输入条件下，每个条件采样 600 个模拟细胞，用精确最大似然学习共享网络。然后设置两个新的条件：一个沿用原网络，另一个把 A 与 B 的一条正耦合改成负耦合。</p>
+<p>为了给模型充分机会，两种新条件都提供 1,000 个细胞校准输入，但冻结已学到的网络。这样检验的是“允许输入调整后，共享网络是否仍足够”，并不是完全不看新条件的预测。误差通过模型分布与已知生成分布之间的 Jensen–Shannon 散度衡量，单位为 bit，越小越好。</p>
+<figure class="figbox"><div class="svgwrap"><svg role="img" aria-label="左：生成网络。中：从模拟细胞学到的共享网络，红色为正耦合，蓝色为负耦合。右：在新条件中只校准输入时，同一网络与重连网络的分布误差。新条件提供了校准细胞，因此不是零样本预测。数据均为教学模拟。" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 859.595804 236.23625" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-07T00:44:33.207089</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.5, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="dspin-shared-network-figure_1">
+  <g id="dspin-shared-network-patch_1">
+   <path d="M 0 236.23625 
+L 859.595804 236.23625 
+L 859.595804 0 
+L 0 0 
+z
+" style="fill: var(--bg2)"/>
+  </g>
+  <g id="dspin-shared-network-axes_1">
+   <g id="dspin-shared-network-patch_2">
+    <path d="M 21.9 212.358125 
+L 211.94 212.358125 
+L 211.94 22.318125 
+L 21.9 22.318125 
+z
+" style="fill: var(--bg2)"/>
+   </g>
+   <g clip-path="url(#dspin-shared-network-pcc2afed114)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAYAAACj9mr/AAADiklEQVR4nO3WITIEYBjH4V2zV3ACiSC6wV5gsytwAVcwI7iAIEvadoW0xQjMyDpBoKg/9fvC85zgH975zbv8+vz8WcCfp/V69IQpnNzdjp4whb3RA4B5CQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIK1GD5jF4fn96AlTeL25HD1hCg+b09ETpuCDAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQDS6nr/ePSGKby8bUdPmMLBxePoCVN43rqHxcIHAfxDIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAAafn9vvsZPWIGV0eb0ROmcPaxGz2BifgggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIID0CzapG3tizy7kAAAAAElFTkSuQmCC" id="dspin-shared-network-image56045e695f" transform="scale(1 -1) translate(0 -190.08)" x="21.9" y="-22.278125" width="190.08" height="190.08"/>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_1">
+    <g id="dspin-shared-network-xtick_1">
+     <g id="dspin-shared-network-line2d_1">
+      <defs>
+       <path id="dspin-shared-network-mcd75dc0de4" d="M 0 0 
+L 0 3.5 
+" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="45.655" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_1" style="fill: var(--fg)">
+      <!-- A -->
+      <g transform="translate(42.234687 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-41" d="M 2188 4044 
+L 1331 1722 
+L 3047 1722 
+L 2188 4044 
+z
+M 1831 4666 
+L 2547 4666 
+L 4325 0 
+L 3669 0 
+L 3244 1197 
+L 1141 1197 
+L 716 0 
+L 50 0 
+L 1831 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-41"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_2">
+     <g id="dspin-shared-network-line2d_2">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="93.165" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_2" style="fill: var(--fg)">
+      <!-- B -->
+      <g transform="translate(89.734531 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-42" d="M 1259 2228 
+L 1259 519 
+L 2272 519 
+Q 2781 519 3026 730 
+Q 3272 941 3272 1375 
+Q 3272 1813 3026 2020 
+Q 2781 2228 2272 2228 
+L 1259 2228 
+z
+M 1259 4147 
+L 1259 2741 
+L 2194 2741 
+Q 2656 2741 2882 2914 
+Q 3109 3088 3109 3444 
+Q 3109 3797 2882 3972 
+Q 2656 4147 2194 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2241 4666 
+Q 2963 4666 3353 4366 
+Q 3744 4066 3744 3513 
+Q 3744 3084 3544 2831 
+Q 3344 2578 2956 2516 
+Q 3422 2416 3680 2098 
+Q 3938 1781 3938 1306 
+Q 3938 681 3513 340 
+Q 3088 0 2303 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-42"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_3">
+     <g id="dspin-shared-network-line2d_3">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="140.675" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_3" style="fill: var(--fg)">
+      <!-- C -->
+      <g transform="translate(137.183594 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-43" d="M 4122 4306 
+L 4122 3641 
+Q 3803 3938 3442 4084 
+Q 3081 4231 2675 4231 
+Q 1875 4231 1450 3742 
+Q 1025 3253 1025 2328 
+Q 1025 1406 1450 917 
+Q 1875 428 2675 428 
+Q 3081 428 3442 575 
+Q 3803 722 4122 1019 
+L 4122 359 
+Q 3791 134 3420 21 
+Q 3050 -91 2638 -91 
+Q 1578 -91 968 557 
+Q 359 1206 359 2328 
+Q 359 3453 968 4101 
+Q 1578 4750 2638 4750 
+Q 3056 4750 3426 4639 
+Q 3797 4528 4122 4306 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-43"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_4">
+     <g id="dspin-shared-network-line2d_4">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="188.185" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_4" style="fill: var(--fg)">
+      <!-- D -->
+      <g transform="translate(184.335 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-44" d="M 1259 4147 
+L 1259 519 
+L 2022 519 
+Q 2988 519 3436 956 
+Q 3884 1394 3884 2338 
+Q 3884 3275 3436 3711 
+Q 2988 4147 2022 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 1925 4666 
+Q 3281 4666 3915 4102 
+Q 4550 3538 4550 2338 
+Q 4550 1131 3912 565 
+Q 3275 0 1925 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-44"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_2">
+    <g id="dspin-shared-network-ytick_1">
+     <g id="dspin-shared-network-line2d_5">
+      <defs>
+       <path id="dspin-shared-network-mdd09f762b3" d="M 0 0 
+L -3.5 0 
+" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="21.9" y="46.073125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_5" style="fill: var(--fg)">
+      <!-- A -->
+      <g transform="translate(8.059375 49.872344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-41"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_2">
+     <g id="dspin-shared-network-line2d_6">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="21.9" y="93.583125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_6" style="fill: var(--fg)">
+      <!-- B -->
+      <g transform="translate(8.039063 97.382344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-42"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_3">
+     <g id="dspin-shared-network-line2d_7">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="21.9" y="141.093125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_7" style="fill: var(--fg)">
+      <!-- C -->
+      <g transform="translate(7.917188 144.892344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-43"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_4">
+     <g id="dspin-shared-network-line2d_8">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="21.9" y="188.603125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_8" style="fill: var(--fg)">
+      <!-- D -->
+      <g transform="translate(7.2 192.402344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-44"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-patch_3">
+    <path d="M 21.9 212.358125 
+L 21.9 22.318125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-patch_4">
+    <path d="M 21.9 212.358125 
+L 211.94 212.358125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-text_9" style="fill: #20201e">
+    <!-- 0.15 -->
+    <g transform="translate(35.635469 48.556562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-35" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_10" style="fill: #20201e">
+    <!-- 0.90 -->
+    <g transform="translate(83.145469 48.556562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-39" d="M 703 97 
+L 703 672 
+Q 941 559 1184 500 
+Q 1428 441 1663 441 
+Q 2288 441 2617 861 
+Q 2947 1281 2994 2138 
+Q 2813 1869 2534 1725 
+Q 2256 1581 1919 1581 
+Q 1219 1581 811 2004 
+Q 403 2428 403 3163 
+Q 403 3881 828 4315 
+Q 1253 4750 1959 4750 
+Q 2769 4750 3195 4129 
+Q 3622 3509 3622 2328 
+Q 3622 1225 3098 567 
+Q 2575 -91 1691 -91 
+Q 1453 -91 1209 -44 
+Q 966 3 703 97 
+z
+M 1959 2075 
+Q 2384 2075 2632 2365 
+Q 2881 2656 2881 3163 
+Q 2881 3666 2632 3958 
+Q 2384 4250 1959 4250 
+Q 1534 4250 1286 3958 
+Q 1038 3666 1038 3163 
+Q 1038 2656 1286 2365 
+Q 1534 2075 1959 2075 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_11" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(130.655469 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_12" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(178.165469 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_13" style="fill: #20201e">
+    <!-- 0.90 -->
+    <g transform="translate(35.635469 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_14" style="fill: #20201e">
+    <!-- 0.10 -->
+    <g transform="translate(83.145469 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_15" style="fill: #20201e">
+    <!-- -0.80 -->
+    <g transform="translate(129.031953 96.066562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-2d" d="M 313 2009 
+L 1997 2009 
+L 1997 1497 
+L 313 1497 
+L 313 2009 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-38" d="M 2034 2216 
+Q 1584 2216 1326 1975 
+Q 1069 1734 1069 1313 
+Q 1069 891 1326 650 
+Q 1584 409 2034 409 
+Q 2484 409 2743 651 
+Q 3003 894 3003 1313 
+Q 3003 1734 2745 1975 
+Q 2488 2216 2034 2216 
+z
+M 1403 2484 
+Q 997 2584 770 2862 
+Q 544 3141 544 3541 
+Q 544 4100 942 4425 
+Q 1341 4750 2034 4750 
+Q 2731 4750 3128 4425 
+Q 3525 4100 3525 3541 
+Q 3525 3141 3298 2862 
+Q 3072 2584 2669 2484 
+Q 3125 2378 3379 2068 
+Q 3634 1759 3634 1313 
+Q 3634 634 3220 271 
+Q 2806 -91 2034 -91 
+Q 1263 -91 848 271 
+Q 434 634 434 1313 
+Q 434 1759 690 2068 
+Q 947 2378 1403 2484 
+z
+M 1172 3481 
+Q 1172 3119 1398 2916 
+Q 1625 2713 2034 2713 
+Q 2441 2713 2670 2916 
+Q 2900 3119 2900 3481 
+Q 2900 3844 2670 4047 
+Q 2441 4250 2034 4250 
+Q 1625 4250 1398 4047 
+Q 1172 3844 1172 3481 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-38" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_16" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(178.165469 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_17" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(35.635469 143.576562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_18" style="fill: #20201e">
+    <!-- -0.80 -->
+    <g transform="translate(81.521953 143.576562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-38" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_19" style="fill: #20201e">
+    <!-- 0.20 -->
+    <g transform="translate(130.655469 143.576562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-32" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_20" style="fill: #20201e">
+    <!-- 0.70 -->
+    <g transform="translate(178.165469 143.576562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-37" d="M 525 4666 
+L 3525 4666 
+L 3525 4397 
+L 1831 0 
+L 1172 0 
+L 2766 4134 
+L 525 4134 
+L 525 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-37" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_21" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(35.635469 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_22" style="fill: #20201e">
+    <!-- 0.00 -->
+    <g transform="translate(83.145469 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_23" style="fill: #20201e">
+    <!-- 0.70 -->
+    <g transform="translate(130.655469 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-37" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_24" style="fill: #20201e">
+    <!-- 0.10 -->
+    <g transform="translate(178.165469 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_25" style="fill: var(--fg)">
+    <!-- Generating interactions -->
+    <g transform="translate(45.829375 16.318125) scale(0.12 -0.12)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-47" d="M 3809 666 
+L 3809 1919 
+L 2778 1919 
+L 2778 2438 
+L 4434 2438 
+L 4434 434 
+Q 4069 175 3628 42 
+Q 3188 -91 2688 -91 
+Q 1594 -91 976 548 
+Q 359 1188 359 2328 
+Q 359 3472 976 4111 
+Q 1594 4750 2688 4750 
+Q 3144 4750 3555 4637 
+Q 3966 4525 4313 4306 
+L 4313 3634 
+Q 3963 3931 3569 4081 
+Q 3175 4231 2741 4231 
+Q 1884 4231 1454 3753 
+Q 1025 3275 1025 2328 
+Q 1025 1384 1454 906 
+Q 1884 428 2741 428 
+Q 3075 428 3337 486 
+Q 3600 544 3809 666 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-20" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-47"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="77.490234"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="139.013672"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="202.392578"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="263.916016"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="305.029297"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="366.308594"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="405.517578"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="433.300781"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-67" x="496.679688"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="560.15625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="591.943359"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="619.726562"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="683.105469"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="722.314453"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="783.837891"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="824.951172"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-63" x="886.230469"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="941.210938"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="980.419922"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="1008.203125"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="1069.384766"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="1132.763672"/>
+    </g>
+   </g>
+  </g>
+  <g id="dspin-shared-network-axes_2">
+   <g id="dspin-shared-network-patch_5">
+    <path d="M 325.393333 212.358125 
+L 515.433333 212.358125 
+L 515.433333 22.318125 
+L 325.393333 22.318125 
+z
+" style="fill: var(--bg2)"/>
+   </g>
+   <g clip-path="url(#dspin-shared-network-p2c7cb9a893)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAYAAACj9mr/AAADnklEQVR4nO3WsUleYRiG4XOCA9hkBRvByiVCIJNIyAYBJ7Cwsc8EFjqENrH7xdbKVk9AiH8muNN+X3FdEzzFy827/nl73S8s29919IQp7L59GT1hCqe/rkZPmMKn0QOAeQkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCCt27btR4+YwfGPm9ETpvB4djh6whTuvp+PnjAFHwSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkA4uP5+M3jCF3dPt6AlTOPr5e/SEKdxfu4dl8UEA/yEQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIC0vj/v9qNHzODi6OvoCVM4e3kYPWEK6/5j9IQp+CCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggCQQQBIIIAkEkAQCSAIBJIEAkkAASSCAJBBAEgggCQSQBAJIAgEkgQCSQABJIIAkEEASCCAJBJAEAkgCASSBAJJAAEkggPQPnrEi1HbOC4sAAAAASUVORK5CYII=" id="dspin-shared-network-image56722e1e18" transform="scale(1 -1) translate(0 -190.08)" x="325.393333" y="-22.278125" width="190.08" height="190.08"/>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_3">
+    <g id="dspin-shared-network-xtick_5">
+     <g id="dspin-shared-network-line2d_9">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="349.148333" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_26" style="fill: var(--fg)">
+      <!-- A -->
+      <g transform="translate(345.728021 226.956562) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-41"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_6">
+     <g id="dspin-shared-network-line2d_10">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="396.658333" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_27" style="fill: var(--fg)">
+      <!-- B -->
+      <g transform="translate(393.227865 226.956562) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-42"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_7">
+     <g id="dspin-shared-network-line2d_11">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="444.168333" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_28" style="fill: var(--fg)">
+      <!-- C -->
+      <g transform="translate(440.676927 226.956562) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-43"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_8">
+     <g id="dspin-shared-network-line2d_12">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="491.678333" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_29" style="fill: var(--fg)">
+      <!-- D -->
+      <g transform="translate(487.828333 226.956562) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-44"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_4">
+    <g id="dspin-shared-network-ytick_5">
+     <g id="dspin-shared-network-line2d_13">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="325.393333" y="46.073125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_30" style="fill: var(--fg)">
+      <!-- A -->
+      <g transform="translate(311.552708 49.872344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-41"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_6">
+     <g id="dspin-shared-network-line2d_14">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="325.393333" y="93.583125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_31" style="fill: var(--fg)">
+      <!-- B -->
+      <g transform="translate(311.532396 97.382344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-42"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_7">
+     <g id="dspin-shared-network-line2d_15">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="325.393333" y="141.093125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_32" style="fill: var(--fg)">
+      <!-- C -->
+      <g transform="translate(311.410521 144.892344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-43"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_8">
+     <g id="dspin-shared-network-line2d_16">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="325.393333" y="188.603125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_33" style="fill: var(--fg)">
+      <!-- D -->
+      <g transform="translate(310.693333 192.402344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-44"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-patch_6">
+    <path d="M 325.393333 212.358125 
+L 325.393333 22.318125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-patch_7">
+    <path d="M 325.393333 212.358125 
+L 515.433333 212.358125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-text_34" style="fill: #20201e">
+    <!-- 0.12 -->
+    <g transform="translate(339.128802 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-32" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_35" style="fill: #20201e">
+    <!-- 0.91 -->
+    <g transform="translate(386.638802 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_36" style="fill: #20201e">
+    <!-- -0.01 -->
+    <g transform="translate(432.525286 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_37" style="fill: #20201e">
+    <!-- 0.01 -->
+    <g transform="translate(481.658802 48.556562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_38" style="fill: #20201e">
+    <!-- 0.91 -->
+    <g transform="translate(339.128802 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_39" style="fill: #20201e">
+    <!-- 0.11 -->
+    <g transform="translate(386.638802 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_40" style="fill: #20201e">
+    <!-- -0.79 -->
+    <g transform="translate(432.525286 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-37" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_41" style="fill: #20201e">
+    <!-- -0.05 -->
+    <g transform="translate(480.035286 96.066562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-35" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_42" style="fill: #20201e">
+    <!-- -0.01 -->
+    <g transform="translate(337.505286 143.576562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_43" style="fill: #20201e">
+    <!-- -0.79 -->
+    <g transform="translate(385.015286 143.576562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-37" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_44" style="fill: #20201e">
+    <!-- 0.23 -->
+    <g transform="translate(434.148802 143.576562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-32" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-33" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_45" style="fill: #20201e">
+    <!-- 0.68 -->
+    <g transform="translate(481.658802 143.576562) scale(0.09 -0.09)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-36" d="M 2113 2584 
+Q 1688 2584 1439 2293 
+Q 1191 2003 1191 1497 
+Q 1191 994 1439 701 
+Q 1688 409 2113 409 
+Q 2538 409 2786 701 
+Q 3034 994 3034 1497 
+Q 3034 2003 2786 2293 
+Q 2538 2584 2113 2584 
+z
+M 3366 4563 
+L 3366 3988 
+Q 3128 4100 2886 4159 
+Q 2644 4219 2406 4219 
+Q 1781 4219 1451 3797 
+Q 1122 3375 1075 2522 
+Q 1259 2794 1537 2939 
+Q 1816 3084 2150 3084 
+Q 2853 3084 3261 2657 
+Q 3669 2231 3669 1497 
+Q 3669 778 3244 343 
+Q 2819 -91 2113 -91 
+Q 1303 -91 875 529 
+Q 447 1150 447 2328 
+Q 447 3434 972 4092 
+Q 1497 4750 2381 4750 
+Q 2619 4750 2861 4703 
+Q 3103 4656 3366 4563 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-36" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-38" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_46" style="fill: #20201e">
+    <!-- 0.01 -->
+    <g transform="translate(339.128802 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_47" style="fill: #20201e">
+    <!-- -0.05 -->
+    <g transform="translate(385.015286 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2d"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="36.083984"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="99.707031"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="131.494141"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-35" x="195.117188"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_48" style="fill: #20201e">
+    <!-- 0.68 -->
+    <g transform="translate(434.148802 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-36" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-38" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_49" style="fill: #20201e">
+    <!-- 0.13 -->
+    <g transform="translate(481.658802 191.086562) scale(0.09 -0.09)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-33" x="159.033203"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_50" style="fill: var(--fg)">
+    <!-- Learned shared interactions -->
+    <g transform="translate(336.315833 16.318125) scale(0.12 -0.12)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-4c" d="M 628 4666 
+L 1259 4666 
+L 1259 531 
+L 3531 531 
+L 3531 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-68" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-4c"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="53.962891"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="115.486328"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="176.765625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="216.128906"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="279.507812"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="341.03125"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="404.507812"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="436.294922"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-68" x="488.394531"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="551.773438"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="613.052734"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="651.916016"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="713.439453"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="776.916016"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="808.703125"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="836.486328"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="899.865234"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="939.074219"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="1000.597656"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="1041.710938"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-63" x="1102.990234"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="1157.970703"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="1197.179688"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="1224.962891"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="1286.144531"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="1349.523438"/>
+    </g>
+   </g>
+  </g>
+  <g id="dspin-shared-network-axes_3">
+   <g id="dspin-shared-network-patch_8">
+    <path d="M 595.417529 212.358125 
+L 852.395804 212.358125 
+L 852.395804 22.318125 
+L 595.417529 22.318125 
+z
+" style="fill: var(--bg2)"/>
+   </g>
+   <g id="dspin-shared-network-patch_9">
+    <path d="M 607.09836 212.358125 
+L 710.927966 212.358125 
+L 710.927966 210.351128 
+L 607.09836 210.351128 
+z
+" clip-path="url(#dspin-shared-network-pac540a02c0)" style="fill: #5a73ce"/>
+   </g>
+   <g id="dspin-shared-network-patch_10">
+    <path d="M 736.885367 212.358125 
+L 840.714973 212.358125 
+L 840.714973 66.736444 
+L 736.885367 66.736444 
+z
+" clip-path="url(#dspin-shared-network-pac540a02c0)" style="fill: #d75567"/>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_5">
+    <g id="dspin-shared-network-xtick_9">
+     <g id="dspin-shared-network-line2d_17">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="659.013163" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_51" style="fill: var(--fg)">
+      <!-- Same network -->
+      <g transform="translate(622.934257 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-53" d="M 3425 4513 
+L 3425 3897 
+Q 3066 4069 2747 4153 
+Q 2428 4238 2131 4238 
+Q 1616 4238 1336 4038 
+Q 1056 3838 1056 3469 
+Q 1056 3159 1242 3001 
+Q 1428 2844 1947 2747 
+L 2328 2669 
+Q 3034 2534 3370 2195 
+Q 3706 1856 3706 1288 
+Q 3706 609 3251 259 
+Q 2797 -91 1919 -91 
+Q 1588 -91 1214 -16 
+Q 841 59 441 206 
+L 441 856 
+Q 825 641 1194 531 
+Q 1563 422 1919 422 
+Q 2459 422 2753 634 
+Q 3047 847 3047 1241 
+Q 3047 1584 2836 1778 
+Q 2625 1972 2144 2069 
+L 1759 2144 
+Q 1053 2284 737 2584 
+Q 422 2884 422 3419 
+Q 422 4038 858 4394 
+Q 1294 4750 2059 4750 
+Q 2388 4750 2728 4690 
+Q 3069 4631 3425 4513 
+z
+" transform="scale(0.015625)"/>
+        <path id="dspin-shared-network-DejaVuSans-6d" d="M 3328 2828 
+Q 3544 3216 3844 3400 
+Q 4144 3584 4550 3584 
+Q 5097 3584 5394 3201 
+Q 5691 2819 5691 2113 
+L 5691 0 
+L 5113 0 
+L 5113 2094 
+Q 5113 2597 4934 2840 
+Q 4756 3084 4391 3084 
+Q 3944 3084 3684 2787 
+Q 3425 2491 3425 1978 
+L 3425 0 
+L 2847 0 
+L 2847 2094 
+Q 2847 2600 2669 2842 
+Q 2491 3084 2119 3084 
+Q 1678 3084 1418 2786 
+Q 1159 2488 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1356 3278 1631 3431 
+Q 1906 3584 2284 3584 
+Q 2666 3584 2933 3390 
+Q 3200 3197 3328 2828 
+z
+" transform="scale(0.015625)"/>
+        <path id="dspin-shared-network-DejaVuSans-77" d="M 269 3500 
+L 844 3500 
+L 1563 769 
+L 2278 3500 
+L 2956 3500 
+L 3675 769 
+L 4391 3500 
+L 4966 3500 
+L 4050 0 
+L 3372 0 
+L 2619 2869 
+L 1863 0 
+L 1184 0 
+L 269 3500 
+z
+" transform="scale(0.015625)"/>
+        <path id="dspin-shared-network-DejaVuSans-6b" d="M 581 4863 
+L 1159 4863 
+L 1159 1991 
+L 2875 3500 
+L 3609 3500 
+L 1753 1863 
+L 3688 0 
+L 2938 0 
+L 1159 1709 
+L 1159 0 
+L 581 0 
+L 581 4863 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-53"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="63.476562"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-6d" x="124.755859"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="222.167969"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="283.691406"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="315.478516"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="378.857422"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="440.380859"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-77" x="479.589844"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="561.376953"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="622.558594"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-6b" x="663.671875"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-xtick_10">
+     <g id="dspin-shared-network-line2d_18">
+      <g>
+       <use xlink:href="#dspin-shared-network-mcd75dc0de4" x="788.80017" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_52" style="fill: var(--fg)">
+      <!-- One edge rewired -->
+      <g transform="translate(744.247827 226.956562) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-4f" d="M 2522 4238 
+Q 1834 4238 1429 3725 
+Q 1025 3213 1025 2328 
+Q 1025 1447 1429 934 
+Q 1834 422 2522 422 
+Q 3209 422 3611 934 
+Q 4013 1447 4013 2328 
+Q 4013 3213 3611 3725 
+Q 3209 4238 2522 4238 
+z
+M 2522 4750 
+Q 3503 4750 4090 4092 
+Q 4678 3434 4678 2328 
+Q 4678 1225 4090 567 
+Q 3503 -91 2522 -91 
+Q 1538 -91 948 565 
+Q 359 1222 359 2328 
+Q 359 3434 948 4092 
+Q 1538 4750 2522 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-4f"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="78.710938"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="142.089844"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="203.613281"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="235.400391"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="296.923828"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-67" x="360.400391"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="423.876953"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="485.400391"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="517.1875"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="556.050781"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-77" x="617.574219"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="699.361328"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="727.144531"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="766.007812"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="827.53125"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-matplotlib.axis_6">
+    <g id="dspin-shared-network-ytick_9">
+     <g id="dspin-shared-network-line2d_19">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="212.358125" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_53" style="fill: var(--fg)">
+      <!-- 0.00 -->
+      <g transform="translate(566.151904 216.157344) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_10">
+     <g id="dspin-shared-network-line2d_20">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="180.306531" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_54" style="fill: var(--fg)">
+      <!-- 0.02 -->
+      <g transform="translate(566.151904 184.10575) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-32" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_11">
+     <g id="dspin-shared-network-line2d_21">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="148.254937" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_55" style="fill: var(--fg)">
+      <!-- 0.04 -->
+      <g transform="translate(566.151904 152.054156) scale(0.1 -0.1)">
+       <defs>
+        <path id="dspin-shared-network-DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-34" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_12">
+     <g id="dspin-shared-network-line2d_22">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="116.203343" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_56" style="fill: var(--fg)">
+      <!-- 0.06 -->
+      <g transform="translate(566.151904 120.002562) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-36" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_13">
+     <g id="dspin-shared-network-line2d_23">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="84.151749" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_57" style="fill: var(--fg)">
+      <!-- 0.08 -->
+      <g transform="translate(566.151904 87.950967) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-38" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-ytick_14">
+     <g id="dspin-shared-network-line2d_24">
+      <g>
+       <use xlink:href="#dspin-shared-network-mdd09f762b3" x="595.417529" y="52.100155" style="stroke: var(--fg); stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="dspin-shared-network-text_58" style="fill: var(--fg)">
+      <!-- 0.10 -->
+      <g transform="translate(566.151904 55.899373) scale(0.1 -0.1)">
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="95.410156"/>
+       <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+      </g>
+     </g>
+    </g>
+    <g id="dspin-shared-network-text_59" style="fill: var(--fg)">
+     <!-- Jensen-Shannon divergence (bits) -->
+     <g transform="translate(560.072217 201.705312) rotate(-90) scale(0.1 -0.1)">
+      <defs>
+       <path id="dspin-shared-network-DejaVuSans-4a" d="M 628 4666 
+L 1259 4666 
+L 1259 325 
+Q 1259 -519 939 -900 
+Q 619 -1281 -91 -1281 
+L -331 -1281 
+L -331 -750 
+L -134 -750 
+Q 284 -750 456 -515 
+Q 628 -281 628 325 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="dspin-shared-network-DejaVuSans-76" d="M 191 3500 
+L 800 3500 
+L 1894 563 
+L 2988 3500 
+L 3597 3500 
+L 2284 0 
+L 1503 0 
+L 191 3500 
+z
+" transform="scale(0.015625)"/>
+       <path id="dspin-shared-network-DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+       <path id="dspin-shared-network-DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+       <path id="dspin-shared-network-DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-4a"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="29.492188"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="91.015625"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="154.394531"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="206.494141"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="268.017578"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-2d" x="331.396484"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-53" x="367.480469"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-68" x="430.957031"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="494.335938"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="555.615234"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="618.994141"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="682.373047"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="743.554688"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="806.933594"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="838.720703"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="902.197266"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-76" x="929.980469"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="989.160156"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-72" x="1050.683594"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-67" x="1090.046875"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="1153.523438"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="1215.046875"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-63" x="1278.425781"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="1333.40625"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="1394.929688"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-28" x="1426.716797"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-62" x="1465.730469"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="1529.207031"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="1556.990234"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="1596.199219"/>
+      <use xlink:href="#dspin-shared-network-DejaVuSans-29" x="1648.298828"/>
+     </g>
+    </g>
+   </g>
+   <g id="dspin-shared-network-patch_11">
+    <path d="M 595.417529 212.358125 
+L 595.417529 22.318125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-patch_12">
+    <path d="M 595.417529 212.358125 
+L 852.395804 212.358125 
+" style="fill: none; stroke: var(--fg); stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="dspin-shared-network-text_60" style="fill: var(--fg)">
+    <!-- 0.0013 -->
+    <g transform="translate(641.517851 207.145969) scale(0.1 -0.1)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="159.033203"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-31" x="222.65625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-33" x="286.279297"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_61" style="fill: var(--fg)">
+    <!-- 0.0909 -->
+    <g transform="translate(771.304858 63.531284) scale(0.1 -0.1)">
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-2e" x="63.623047"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="95.410156"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="159.033203"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-30" x="222.65625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-39" x="286.279297"/>
+    </g>
+   </g>
+   <g id="dspin-shared-network-text_62" style="fill: var(--fg)">
+    <!-- New condition: fit only the biases -->
+    <g transform="translate(623.756354 16.318125) scale(0.12 -0.12)">
+     <defs>
+      <path id="dspin-shared-network-DejaVuSans-4e" d="M 628 4666 
+L 1478 4666 
+L 3547 763 
+L 3547 4666 
+L 4159 4666 
+L 4159 0 
+L 3309 0 
+L 1241 3903 
+L 1241 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-3a" d="M 750 794 
+L 1409 794 
+L 1409 0 
+L 750 0 
+L 750 794 
+z
+M 750 3309 
+L 1409 3309 
+L 1409 2516 
+L 750 2516 
+L 750 3309 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-66" d="M 2375 4863 
+L 2375 4384 
+L 1825 4384 
+Q 1516 4384 1395 4259 
+Q 1275 4134 1275 3809 
+L 1275 3500 
+L 2222 3500 
+L 2222 3053 
+L 1275 3053 
+L 1275 0 
+L 697 0 
+L 697 3053 
+L 147 3053 
+L 147 3500 
+L 697 3500 
+L 697 3744 
+Q 697 4328 969 4595 
+Q 1241 4863 1831 4863 
+L 2375 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="dspin-shared-network-DejaVuSans-79" d="M 2059 -325 
+Q 1816 -950 1584 -1140 
+Q 1353 -1331 966 -1331 
+L 506 -1331 
+L 506 -850 
+L 844 -850 
+Q 1081 -850 1212 -737 
+Q 1344 -625 1503 -206 
+L 1606 56 
+L 191 3500 
+L 800 3500 
+L 1894 763 
+L 2988 3500 
+L 3597 3500 
+L 2059 -325 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-4e"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="74.804688"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-77" x="136.328125"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="218.115234"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-63" x="249.902344"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="304.882812"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="366.064453"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-64" x="429.443359"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="492.919922"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="520.703125"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="559.912109"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="587.695312"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="648.876953"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-3a" x="712.255859"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="745.947266"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-66" x="777.734375"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="812.939453"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="840.722656"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="879.931641"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6f" x="911.71875"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6e" x="972.900391"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-6c" x="1036.279297"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-79" x="1064.0625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="1123.242188"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-74" x="1155.029297"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-68" x="1194.238281"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="1257.617188"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-20" x="1319.140625"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-62" x="1350.927734"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-69" x="1414.404297"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-61" x="1442.1875"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="1503.466797"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-65" x="1555.566406"/>
+     <use xlink:href="#dspin-shared-network-DejaVuSans-73" x="1617.089844"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="dspin-shared-network-pcc2afed114">
+   <rect x="21.9" y="22.318125" width="190.04" height="190.04"/>
+  </clipPath>
+  <clipPath id="dspin-shared-network-p2c7cb9a893">
+   <rect x="325.393333" y="22.318125" width="190.04" height="190.04"/>
+  </clipPath>
+  <clipPath id="dspin-shared-network-pac540a02c0">
+   <rect x="595.417529" y="22.318125" width="256.978275" height="190.04"/>
+  </clipPath>
+ </defs>
+</svg>
+</div><figcaption><b>教学图 1。</b>左：生成网络。中：从模拟细胞学到的共享网络，红色为正耦合，蓝色为负耦合。右：在新条件中只校准输入时，同一网络与重连网络的分布误差。新条件提供了校准细胞，因此不是零样本预测。数据均为教学模拟。</figcaption></figure>
+
+<div class="box sim"><span class="lbl">本项目的教学计算</span><p>共享交互参数的均方根误差为 <b>0.0249</b>。新条件保留原网络时，分布散度为 <b>0.0013 bit</b>；翻转一条耦合后，散度为 <b>0.0909 bit</b>。这是单个固定随机种子的演示，未估计置信区间。</p></div>
+
+<p>这次有限模拟表明：当生成系统真的改了耦合时，仅调整输入可能无法挽救预测。它没有证明真实药物一定会改写网络，也不意味着所有网络变化都能被识别。样本不足、程序定义错误、三体作用或技术偏差同样可能导致失配。</p>
+<h2 id="s8">8．推荐拓展：给“共享网络”做一次可失败的检验</h2>
+<p>可以把研究问题定为：<strong>怎样区分输入改变与网络重连，而且不把额外参数带来的过拟合当作发现？</strong> 先在模拟中建立答案，再考虑一个小型公开扰动数据集。比较三个模型：各程序独立、共享交互加条件输入、共享交互加少量条件特异的边。第三种模型需要稀疏约束，避免给每个条件随意画一张新网络。</p>
+<p>模拟中逐步改变重连边的数量、强度和每个条件的细胞数。主要指标包括留出细胞的对数似然、状态分布误差，以及已知重连边是否被正确定位。必须保留“所有条件确实共享网络”的阴性对照，检验算法会不会凭空发现重连。对每个新条件，训练与评估细胞要分开，不能在同一批数据上拟合输入又报告拟合优度。</p>
+<p>如果条件特异模型在独立测试集上持续改善预测，而且在不重连的对照中很少误报，我们才有理由说数据支持增加网络变化。若只改善训练误差，或换一批细胞结果就消失，拓展假设就没有得到支持。即便真实数据通过这个检验，结论也应是“存在难以由共享模型解释的条件依赖”，还需要染色质、结合或功能实验去确认生物机制。</p>
+<p>在课程规模内，最可控的成品是：一张 D-SPIN 思想图、一张网络恢复图、一张展示重连强度与测试误差关系的曲线，以及一段讨论解释力与因果性的区别。这个方向适合希望继续做单细胞扰动和可解释网络建模的人。下一步最有价值的工作，是加入独立程序模型作为基线，并检查失配是否真的只在发生重连时出现。</p>
+<h2 id="refs">原文与延伸阅读</h2>
+<div class="refs"><ol><li id="r-preprint">Jiang J, Chen S, et al. D-SPIN constructs gene regulatory network models from multiplexed scRNA-seq data revealing organizing principles of cellular perturbation response. bioRxiv v4, 2024-06-04. <a href="https://www.biorxiv.org/content/10.1101/2023.04.19.537364v4">原文链接</a> <a class="pdf" href="literature/dspin-course-preprint.txt">本地全文</a></li><li id="r-published">Jiang J, Chen S, et al. D-SPIN constructs regulatory network models from scRNA-seq revealing organizing principles of perturbation response. Cell 189, 4159–4184.e35, 2026. DOI: 10.1016/j.cell.2026.04.028. <a href="https://doi.org/10.1016/j.cell.2026.04.028">原文链接</a> <a class="pdf" href="literature/dspin-published.txt">本地全文</a></li></ol><p>全文获取与核对日期：2026-11-07。文献身份、版本、来源与文件校验值记录于 <a href="literature/INDEX.md">文献索引</a>。讲解中的教学计算和拓展方案由本项目生成，原论文结果均在对应段落引用。</p></div></main></div><script>(function(){const root=document.documentElement;document.getElementById('tt').addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark'});const links=[...document.querySelectorAll('#toc a[href^="#"]')];function spy(){let best=0;links.forEach((a,i)=>{const s=document.querySelector(a.getAttribute('href'));if(s&&s.getBoundingClientRect().top<150)best=i});links.forEach((a,i)=>a.classList.toggle('on',i===best))}window.addEventListener('scroll',spy,{passive:true});spy()})();</script></body></html>

@@ -1,0 +1,34 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Project-local third-party packages
+/deep_dive/build_tools/
+
+# Downloaded literature: retain indexes, source metadata and retrieval code
+/literature/*.pdf
+/literature/*.html
+/literature/*.txt
+
+# Rendered source-paper pages and browser verification screenshots
+/qa/*.png
+/qa/topic8-checks.json
+/deep_dive/qa-*.png
+/deep_dive/figures/rajan-page-*.png
+
+# Local run logs
+*.log
+/deep_dive/run-log.txt
+
+# Local credentials and editor/OS files
+.env
+.env.*
+!.env.example
+key.txt
+*.pem
+*.key
+.DS_Store
+Thumbs.db

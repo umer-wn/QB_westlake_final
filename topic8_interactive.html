@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E / I 规模与暂态响应</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f6;--panel:#fff;--fg:#252a32;--line:#c9cdd2;--muted:#555f6b;--e:#bf4255;--i:#4667be;--gain:#168379}
+@media(prefers-color-scheme:dark){:root{--bg:#17191e;--panel:#22262d;--fg:#e9ebef;--line:#505761;--muted:#bbc2cd;--e:#f08798;--i:#91aafa;--gain:#57ccbc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:24px}h1{font-size:26px}h2{font-size:19px;margin:0 0 12px}p{margin:12px 0}
+.controls,.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block}input,select{width:100%;font:inherit}input[type=range]{accent-color:var(--gain)}select{padding:6px}
+.panel{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:10px;min-width:0}
+canvas{display:block;width:100%;height:300px}.matrixcanvas{height:260px}.math{overflow-x:auto;margin:16px 0}math{font-family:"Cambria Math",serif;font-size:21px}
+.muted{color:var(--muted)}.legend{display:flex;gap:20px;flex-wrap:wrap}.legend span::before{content:'━ ';color:var(--c)}
+output{font-variant-numeric:tabular-nums}.status{padding:10px 0;font-weight:600}a{color:var(--i)}
+@media(max-width:700px){main{padding:16px}.plots,.controls{grid-template-columns:1fr}canvas{height:270px}}
+</style>
+</head>
+<body><main>
+<h1>E / I 规模与暂态响应</h1>
+<p>全连接、同类神经元使用相同权重，包含自连接。每个 E 神经元初始偏离为 +0.707，每个 I 神经元为 −0.707。时间以共同的自然衰减时间为单位。</p>
+<div class="controls">
+<label>E 神经元数 <output id="ne-value"></output><input id="ne" type="range" min="1" max="100" step="1" value="1"></label>
+<label>I 神经元数 <output id="ni-value"></output><input id="ni" type="range" min="1" max="100" step="1" value="1"></label>
+<label>连接强度 a <output id="a-value"></output><input id="a" type="range" min="0" max="4" step="0.05" value="3"></label>
+</div>
+<label>连接如何随数量缩放
+<select id="scaling">
+<option value="population">每类总输入固定：单条 E 权重 a / N_E，单条 I 权重 −a / N_I</option>
+<option value="total">按总数缩放：单条 E 权重 a / N，单条 I 权重 −a / N</option>
+</select></label>
+<p id="scaling-note" class="muted"></p>
+<div id="status" class="status" aria-live="polite"></div>
+<div class="plots">
+<div class="panel"><h2>两个群体的平均活动偏离</h2><div class="legend"><span style="--c:var(--e)">E</span><span style="--c:var(--i)">I</span></div><canvas id="activity" aria-label="E 和 I 平均活动随时间变化"></canvas></div>
+<div class="panel"><h2>全体神经元的总体偏离</h2><p class="muted">纵轴为全网络活动范数 / 初始范数</p><canvas id="gain" aria-label="总体偏离随时间变化"></canvas></div>
+<div class="panel"><h2>动力学矩阵的特征值</h2><p class="muted">横轴实部，纵轴虚部，零是稳定边界</p><canvas id="spectrum" aria-label="动力学矩阵 J 的特征值，重合点标注重数"></canvas></div>
+<div class="panel"><h2>全网络矩阵</h2><label>显示 <select id="matrix-kind"><option value="W">W，连接权重</option><option value="J">J = W − 单位矩阵，动力学</option></select></label><canvas class="matrixcanvas" id="matrix" aria-label="权重矩阵热图，行为接收者，列为发送者"></canvas><p class="muted">红色为正，蓝色为负，颜色深浅按当前矩阵最大绝对值缩放。前几列是 E 输出，后几列是 I 输出。</p></div>
+</div>
+<div class="panel"><h2>当前群体平均值的方程</h2><p>下列 2 × 2 矩阵作用于 E、I 两群体的平均活动。上方热图显示全部神经元的 N × N 矩阵。</p><div id="equation" class="math"></div><div id="eigenvalues" class="math"></div></div>
+<p id="peak"></p>
+<p>每类总输入固定时，增加神经元数量会分摊单条连接的权重，因此群体平均方程保持相同。按总数缩放时，E/I 数量比例会改变净反馈。所有同类神经元从相同状态出发，因此保持同步；本演示使用确定性的全连接网络。</p>
+<p><a href="topic8_demo.py">原始 Python 演示</a> · <a href="08_神经网络随机矩阵_问题讲解与拓展.html">论文讲解</a></p>
+</main>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const color = key => getComputedStyle(document.documentElement).getPropertyValue(key).trim();
+  const number = value => Math.abs(value) < 1e-9 ? '0' : Number(value.toFixed(3)).toString();
+  const mathNumber = value => '<mn>' + number(value).replace('-', '−') + '</mn>';
+  const matrixMarkup = rows => '<mrow><mo>(</mo><mtable>' + rows.map(row => '<mtr>' + row.map(value => '<mtd>' + mathNumber(value) + '</mtd>').join('') + '</mtr>').join('') + '</mtable><mo>)</mo></mrow>';
+
+  function chart(id, series, options = {}) {
+    const canvas = get(id);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(ratio, ratio);
+    const pad = {left:58, right:24, top:24, bottom:40};
+    let low = Math.min(0, ...series.flatMap(s => s.values.map(p => p[1])));
+    let high = Math.max(1, ...series.flatMap(s => s.values.map(p => p[1])));
+    if (options.spectrum) {low = -0.6; high = 0.6;}
+    const extra = (high - low) * 0.08;
+    low -= extra;
+    high += extra;
+    const left = options.xmin ?? 0;
+    const right = options.xmax ?? 6;
+    const X = value => pad.left + (value-left)/(right-left)*(width-pad.left-pad.right);
+    const Y = value => pad.top + (high-value)/(high-low)*(height-pad.top-pad.bottom);
+    ctx.font = '12px system-ui';
+    ctx.textBaseline = 'middle';
+    for (let tick = 0; tick <= 4; tick++) {
+      const value = low + (high-low)*tick/4;
+      ctx.strokeStyle = color('--line');
+      ctx.beginPath();ctx.moveTo(pad.left,Y(value));ctx.lineTo(width-pad.right,Y(value));ctx.stroke();
+      ctx.fillStyle = color('--fg');ctx.textAlign = 'right';
+      ctx.fillText(Math.abs(value)>1000 ? value.toExponential(1) : value.toFixed(2),pad.left-7,Y(value));
+    }
+    for (let tick = 0; tick <= 4; tick++) {
+      const value = left + (right-left)*tick/4;
+      ctx.fillStyle = color('--fg');ctx.textAlign='center';ctx.fillText(number(value),X(value),height-24);
+    }
+    ctx.fillText(options.spectrum ? '实部' : '时间',width/2,height-7);
+    if (options.spectrum) {
+      ctx.strokeStyle=color('--muted');ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(0),pad.top);ctx.lineTo(X(0),height-pad.bottom);ctx.stroke();ctx.setLineDash([]);
+    }
+    for (const s of series) {
+      ctx.strokeStyle=color(s.color);ctx.fillStyle=color(s.color);ctx.lineWidth=2;
+      if (options.spectrum) {
+        for (const p of s.values) {ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);ctx.fill();}
+        ctx.fillStyle=color('--fg');ctx.fillText(s.label,X(s.values[0][0]),Y(0)-18);
+      } else {
+        ctx.beginPath();s.values.forEach((p,i) => i ? ctx.lineTo(X(p[0]),Y(p[1])) : ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();
+      }
+    }
+  }
+
+  function drawMatrix(ne, ni, we, wi) {
+    const canvas=get('matrix');const ctx=canvas.getContext('2d');const n=ne+ni;
+    canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;
+    const size=Math.min(canvas.width-70,canvas.height-90);const offset=35;
+    const dynamic=get('matrix-kind').value==='J';
+    const max=Math.max(Math.abs(we),Math.abs(wi),dynamic?Math.abs(we-1):0,dynamic?Math.abs(wi-1):0,1e-12);
+    const positive=color('--e'),negative=color('--i');
+    ctx.fillStyle=color('--panel');ctx.fillRect(0,0,canvas.width,canvas.height);
+    for (let i=0;i<n;i++) for(let j=0;j<n;j++) {
+      const value=(j<ne?we:wi)-(dynamic&&i===j?1:0);
+      ctx.fillStyle=value>=0?positive:negative;ctx.globalAlpha=Math.abs(value)/max;
+      ctx.fillRect(offset+j*size/n,offset+i*size/n,size/n+0.3,size/n+0.3);
+    }
+    ctx.globalAlpha=1;ctx.fillStyle=color('--fg');ctx.font='22px system-ui';
+    ctx.fillText('列 → 发送者',offset,23);ctx.fillText('行 ↓ 接收者',offset,size+offset+28);
+  }
+
+  function update() {
+    const ne=+get('ne').value,ni=+get('ni').value,a=+get('a').value,n=ne+ni;
+    const balanced=get('scaling').value==='population';
+    const we=a/(balanced?ne:n),wi=-a/(balanced?ni:n);
+    const alpha=ne*we,beta=ni*wi,k=alpha+beta;
+    get('ne-value').textContent=ne;get('ni-value').textContent=ni;get('a-value').textContent=a.toFixed(2);
+    get('scaling-note').textContent=balanced ? 'E 与 I 的总反馈分别为 +a 和 −a，数量改变时单条连接会调整。N_E = N_I = 1 时，与原图使用同一矩阵。' : '每条连接按全网络总数 N 缩放，E/I 数量比例改变时，两类总反馈会改变。';
+    const e0=1/Math.sqrt(2),i0=-e0,z0=alpha*e0+beta*i0;
+    const ePoints=[],iPoints=[],gainPoints=[];
+    for(let step=0;step<=600;step++) {
+      const time=step/100;
+      const factor=Math.abs(k)<1e-10?time:Math.expm1(k*time)/k;
+      const e=Math.exp(-time)*(e0+factor*z0),i=Math.exp(-time)*(i0+factor*z0);
+      ePoints.push([time,e]);iPoints.push([time,i]);
+      gainPoints.push([time,Math.sqrt((ne*e*e+ni*i*i)/(ne*e0*e0+ni*i0*i0))]);
+    }
+    chart('activity',[{values:ePoints,color:'--e'},{values:iPoints,color:'--i'}]);
+    chart('gain',[{values:gainPoints,color:'--gain'}]);
+    const eigen=-1+k;
+    const spectrum=Math.abs(k)<1e-9 ? [{values:[[-1,0]],color:'--i',label:'重数 '+n}] : [{values:[[-1,0]],color:'--i',label:'重数 '+(n-1)},{values:[[eigen,0]],color:'--e',label:'重数 1'}];
+    chart('spectrum',spectrum,{spectrum:true,xmin:Math.min(-1.6,eigen-0.6),xmax:Math.max(0.6,eigen+0.6)});
+    drawMatrix(ne,ni,we,wi);
+    const ns=' xmlns="http://www.w3.org/1998/Math/MathML"';
+    get('equation').innerHTML='<math'+ns+'><mrow><mtext>群体平均动力学矩阵</mtext><mo>=</mo>'+matrixMarkup([[alpha-1,beta],[alpha,beta-1]])+'</mrow></math>';
+    get('eigenvalues').innerHTML='<math'+ns+'><mrow><mtext>全网络 J 的特征值</mtext><mo>:</mo><mo>−</mo><mn>1</mn><mtext>（'+(n-1)+' 个），</mtext>'+mathNumber(eigen)+'<mtext>（1 个）</mtext></mrow></math>';
+    get('status').textContent='N = '+n+'；最大特征值实部 = '+number(Math.max(-1,eigen))+'；'+(eigen < -1e-9 ? '长期稳定' : eigen > 1e-9 ? '线性不稳定' : '存在零特征值，不能全部衰减到零');
+    const peak=gainPoints.reduce((best,p)=>p[1]>best[1]?p:best,gainPoints[0]);
+    get('peak').textContent='当前 0–6 时间窗口内，总体偏离峰值为 '+number(peak[1])+' 倍，出现在 t = '+number(peak[0])+'。';
+    window.demoState={ne,ni,a,balanced,we,wi,eigenvalues:[...Array(n-1).fill(-1),eigen],peak:peak[1],ePoints,iPoints,gainPoints};
+  }
+  ['ne','ni','a','scaling','matrix-kind'].forEach(id=>get(id).addEventListener('input',update));
+  window.addEventListener('resize',update);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',update);
+  update();
+})();
+</script></body></html>

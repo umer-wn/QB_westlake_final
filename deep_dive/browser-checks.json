@@ -1,0 +1,24 @@
+{
+  "light": {
+    "mathCount": 44,
+    "emptyMath": 0,
+    "missing": 0,
+    "overflow": false,
+    "rawMarkers": false
+  },
+  "dark": {
+    "mathCount": 44,
+    "emptyMath": 0,
+    "missing": 0,
+    "overflow": false,
+    "rawMarkers": false
+  },
+  "mobile": {
+    "mathCount": 44,
+    "emptyMath": 0,
+    "missing": 0,
+    "overflow": false,
+    "rawMarkers": false
+  },
+  "errors": []
+}
