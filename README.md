@@ -1,47 +1,71 @@
-# 定量生物学选题与神经网络实验
+# E/I 神经网络与定量生物学
 
-本仓库保存 reports 目录中的代码、计算结果、图形和可离线阅读的报告。
+从 [项目导航](docs/index.html) 开始阅读。当前包含选题报告、最小 E/I 网络、交互演示，以及谱、噪声和记忆的四组实验。已有实验使用合成数据；真实数据研究尚未实施。用户原有问题保存在 notes。
 
-## 阅读与实验入口
+## 常用入口
 
-- `index.html`：最初的 5 / 8 / 10 选题比较。
-- `topic8_demo.py`：简单随机矩阵谱与两群体暂态放大实验。
-- `topic8_interactive.html`：调整 E/I 规模、连接强度和权重缩放方式。
-- `deep_dive/neural-deep-dive.html`：雅可比、矩阵指数、谱半径、噪声与吸引子记忆的完整讲解。
-- `deep_dive/experiments.py`：完整讲解中的四组实验。
-- `deep_dive/report_source.md` 与 `deep_dive/build_report.py`：完整讲解的源稿和构建器。
-- `tbd.md`：研究问题笔记。
+| 目的 | 入口 |
+|---|---|
+| 调节 E/I 数量和连接强度 | [交互模型](apps/ei_explorer.html) |
+| 理解特征值、暂态放大、噪声和记忆 | [深入讲解](docs/deep_dive/neural-deep-dive.html) |
+| 运行最小实验 | `python experiments/spectrum_demo/run.py` |
+| 运行四组完整实验 | `python experiments/dynamics_noise_memory/run.py` |
+| 重建深入讲解报告 | `python docs/deep_dive/build_report.py` |
+| 阅读最初三个候选选题 | [选题材料](docs/selected_topics/index.html) |
+| 查看用户问题与笔记 | [研究笔记](notes/tbd.md) |
 
-## 运行
+HTML 页面可直接离线打开。Python 依赖见 requirements.txt：`python -m pip install -r requirements.txt`。
 
-在本仓库目录安装依赖并运行实验。
+## 目录
 
-```powershell
-python -m pip install -r requirements.txt
-python topic8_demo.py
-python deep_dive/experiments.py
+```text
+experiments/
+  spectrum_demo/           最小随机矩阵和两群体实验，run.py 与输出图
+  dynamics_noise_memory/   四组完整实验，run.py、results.json、figures/
+  overview/               最初选题计算，含 D-SPIN 和 Bonsai 示意
+apps/                     离线交互页面
+docs/
+  index.html              统一阅读导航
+  deep_dive/              深入讲解、报告源和构建脚本
+  selected_topics/        原始三个选题报告
+literature/               来源索引、获取脚本及本地全文
+notes/                    用户笔记和未实施问题
+validation/               验证脚本与记录，完整截图放 artifacts/
+tools/                    通用文献和文档检查工具
+archive/                  不完整的旧报告构建代码
+vendor/                   本机依赖与缓存，不进入 Git
 ```
 
-上述实验使用合成数据和教学参数。模型条件、验证范围、随机种子和输出见代码及对应报告。
+运行脚本时使用上面的入口。实验输出跟随各自实验目录，路径按脚本位置解析。
 
-## 归档与构建条件
+## 验证
 
-已生成的 HTML 报告可直接离线阅读。代码、生成图和结果 JSON 都纳入版本管理，修改实验后应一起检查并提交相应输出。
+```powershell
+python validation/check_links.py
+python tools/check.py docs/deep_dive/neural-deep-dive.html
+node validation/check_explorer.cjs
+node validation/check_deep_dive.cjs
+node validation/check_selected_reports.cjs
+```
 
-下载的论文全文保留在本地 literature 目录，Git 保存其索引、来源记录和获取脚本。论文内容及原文渲染页、浏览器截图、交互验证的完整轨迹快照、Python 缓存、deep_dive/build_tools 中的第三方包不纳入提交。
+浏览器检查使用本机 Chrome 和 Playwright，脚本开头保留当前机器的安装路径。截图及完整轨迹在 validation/artifacts，简洁结果在 validation/records。浏览器启动受系统权限限制时，应记录未完成的检查。
 
-`deep_dive/build_report.py` 构建时还需要来源索引中列出的本地全文文件，用于核对校验值。当前保留的早期 `build_reports.py` 依赖部分已不在目录中的源文件，例如 template.html，因此初始版本保存现有可阅读输出，并未声明早期三份报告可以从当前源文件全部重建。
+## 文献和旧构建
 
-## 本地版本管理
+`python literature/fetch_sources.py` 将文献下载到 literature。全文不进入 Git，来源索引与获取脚本进入版本管理。离线页面和实验可以直接使用；重建深入报告时需要已归档的全文来核验来源哈希。
 
-初始基线使用 main 分支和 v0.1.0 标签。Git 使用本机已有的提交身份。后续可先检查差异，再提交有意义的一组修改。
+最初三题的旧构建程序已放到 archive。原有 template.html 和部分报告源缺失，因此目前不能完整重建旧三题报告；保留现成 HTML 供阅读。
+
+## 版本管理
+
+**每次完成一个修改批次，相关检查后立即提交。** 具体约定见 [AGENTS.md](AGENTS.md)。本地 main 分支，v0.1.0 为整理前基线。
 
 ```powershell
 git status
 git diff
-git add <修改的文件>
-git commit -m "描述本次变更"
+git add <本次修改的文件>
+git commit -m "说明实际修改结果"
 git log --oneline --decorate
 ```
 
-依赖列表列出运行所需包，未锁定精确版本。仓库目前用于本地历史管理，远程仓库地址由后续需要决定。
+尚未配置远程仓库。后续代码、报告和图的修改均按上述约定提交。

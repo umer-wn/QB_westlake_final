@@ -8,7 +8,9 @@ import sys
 import markdown
 
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT/'build_tools'))
+PROJECT=ROOT.parents[1]
+FIGURES=PROJECT/'experiments'/'dynamics_noise_memory'/'figures'
+sys.path.insert(0,str(PROJECT/'vendor'/'build_tools'))
 from latex2mathml.converter import convert
 
 REFERENCES={
@@ -25,7 +27,7 @@ CAPTIONS={
 }
 
 def inline_figure(name):
-    svg=(ROOT/'figures'/(name+'.svg')).read_text(encoding='utf8')
+    svg=(FIGURES/(name+'.svg')).read_text(encoding='utf8')
     svg=svg[svg.index('<svg'):]
     svg=re.sub(r'\s(?:width|height)="[^\"]*pt"','',svg,count=2)
     svg=re.sub(r'\bid="([^\"]+)"',lambda m:f'id="{name}-{m[1]}"',svg)
@@ -50,7 +52,7 @@ def main():
     refs='<h2 id="refs">原文与出处</h2><div class="refs"><ol>'
     for key in reference_keys:
         title,url,local=REFERENCES[key]
-        refs+=f'<li id="r-{key}">{html.escape(title)} <a href="{url}">论文链接</a> <a href="../literature/{local}">本地全文</a></li>'
+        refs+=f'<li id="r-{key}">{html.escape(title)} <a href="{url}">论文链接</a> <a href="../../literature/{local}">本地全文</a></li>'
     refs+='</ol></div>'
     source=source.replace('[REFS]',refs)
     body=markdown.markdown(source,extensions=['tables','fenced_code'])
@@ -62,7 +64,7 @@ def main():
         toc.append(f'<li><a href="#{identity}">{match[1]}</a></li>')
         return f'<h2 id="{identity}">{match[1]}</h2>'
     body=re.sub(r'<h2>(.*?)</h2>',heading,body)
-    template=(ROOT.parent/'08_神经网络随机矩阵_问题讲解与拓展.html').read_text(encoding='utf8')
+    template=(ROOT.parent/'selected_topics'/'08_神经网络随机矩阵_问题讲解与拓展.html').read_text(encoding='utf8')
     css=re.search(r'<style>(.*?)</style>',template,re.S)[1]
     css+='\n.svgwrap svg{min-width:820px}code{overflow-wrap:anywhere}.eq math{padding:3px}h1{line-height:1.5}\n'
     page='''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>从实验理解特征值、谱半径、噪声与记忆</title><meta name="description" content="从数值实验出发，推导雅可比、矩阵指数、暂态放大与谱半径，并检验噪声和吸引子记忆。"><style>'''+css+'''</style></head><body><button id="tt" aria-label="切换明暗主题">◐</button><div class="wrap"><nav id="toc" class="toc"><div class="brand">定量生物学 · 实验与推导</div><ol>'''+''.join(toc)+'''<li><a href="#refs">原文与出处</a></li></ol></nav><main>'''+body+'''</main></div><script>document.getElementById('tt').addEventListener('click',()=>{const root=document.documentElement;const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark'});</script></body></html>'''
@@ -72,9 +74,9 @@ def main():
     # Record the full-text evidence actually consulted and its checksum.
     index=['# 来源核对','', '核对日期 2026-11-24。原文共用上级 literature 归档。Rajan 第3、4页另行渲染目视核对。Wang 2002 本次获取，其余全文沿用现有归档。','']
     for key,(title,url,local) in REFERENCES.items():
-        path=ROOT.parent/'literature'/local
-        index += [f'- {title}',f'  - 来源 {url}',f'  - 文件 ../literature/{local}',f'  - SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}','']
+        path=PROJECT/'literature'/local
+        index += [f'- {title}',f'  - 来源 {url}',f'  - 文件 {local}',f'  - SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}','']
     index += ['## 核对后限定','', '- 原论文 alpha 为方差比例，与两群体模型强度 a 分开。', '- 中心尺度是近似高密度范围，外半径是主体谱的大 N 边界。', '- 原始两群体模型一般不可对角化，直接用幂级数和 nilpotent 结构推导。', '- 记忆实验在时间5才加入噪声，以隔离编码与保留。', '- 真实场景由 V1 放大和猴视觉决策文献支持，当前参数为教学选择。']
-    (ROOT/'SOURCES.md').write_text('\n'.join(index),encoding='utf8')
+    (PROJECT/'literature'/'deep-dive-sources.md').write_text('\n'.join(index),encoding='utf8')
 
 if __name__=='__main__': main()

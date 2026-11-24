@@ -6,7 +6,7 @@ venv/
 .pytest_cache/
 
 # Project-local third-party packages
-/deep_dive/build_tools/
+/vendor/
 
 # Downloaded literature: retain indexes, source metadata and retrieval code
 /literature/*.pdf
@@ -14,14 +14,11 @@ venv/
 /literature/*.txt
 
 # Rendered source-paper pages and browser verification screenshots
-/qa/*.png
-/qa/topic8-checks.json
-/deep_dive/qa-*.png
-/deep_dive/figures/rajan-page-*.png
+/validation/artifacts/
+/experiments/dynamics_noise_memory/figures/rajan-page-*.png
 
 # Local run logs
 *.log
-/deep_dive/run-log.txt
 
 # Local credentials and editor/OS files
 .env

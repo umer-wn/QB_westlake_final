@@ -1,6 +1,6 @@
 """Experiments for Jacobians, spectral radii, noise and E/I memory.
 
-Run from the workspace: python reports/deep_dive/experiments.py
+Run from the repository root: python experiments/dynamics_noise_memory/run.py
 Dependencies: numpy, scipy, matplotlib. No experimental biological data are used.
 """
 from pathlib import Path

@@ -1,5 +1,5 @@
 """Pedagogical calculations, not reproductions of DSPIN/Bonsai software.
-Run: python reports/analysis.py. Dependencies: numpy scipy matplotlib.
+Run: python experiments/overview/run.py. Dependencies: numpy scipy matplotlib.
 """
 from pathlib import Path
 import itertools, json

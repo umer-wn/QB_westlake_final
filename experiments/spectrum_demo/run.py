@@ -1,4 +1,4 @@
-"""Run with Python, NumPy and Matplotlib: python reports/topic8_demo.py"""
+"""Run from the repository root: python experiments/spectrum_demo/run.py."""
 from pathlib import Path
 
 import matplotlib
@@ -49,7 +49,7 @@ def main():
     axes[2].set(xlabel="Time (in decay time units)", ylabel="Perturbation magnitude",
                 title="Same spectrum, different responses")
     axes[2].legend()
-    output = Path(__file__).with_suffix(".png")
+    output = Path(__file__).with_name("spectrum-demo.png")
     fig.savefig(output, dpi=160)
     plt.close(fig)
     print(output)

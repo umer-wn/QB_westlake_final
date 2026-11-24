@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-25",
+  "links": {
+    "pages": 8,
+    "missing": 0
+  },
+  "full_experiment_results_identical_to_baseline": true,
+  "browser_checks": {
+    "status": "not_run",
+    "reason": "Chrome spawn EPERM in sandbox; escalation approval timed out twice"
+  },
+  "baseline": "3eae1b5",
+  "note": "Other browser records are historical; not a verification of the new paths."
+}

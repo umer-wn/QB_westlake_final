@@ -266,7 +266,7 @@ $$\mathbf r_*\approx\pm\begin{pmatrix}0.891\\0.712\end{pmatrix}.$$
 
 ## 12．怎样复查这些结果？
 
-在项目根目录运行 `python reports/deep_dive/experiments.py` 重新生成全部实验，再运行 `python reports/deep_dive/build_report.py` 构建本文。构建器使用同目录 build_tools 中的 latex2mathml，将数学转换为离线原生 MathML。生成图和正文引用的结果都来自 results.json。
+在项目根目录运行 `python experiments/dynamics_noise_memory/run.py` 重新生成全部实验，再运行 `python docs/deep_dive/build_report.py` 构建本文。构建器使用同目录 build_tools 中的 latex2mathml，将数学转换为离线原生 MathML。生成图和正文引用的结果都来自 results.json。
 
 线性响应同时核对解析解与矩阵指数。随机谱使用每条件 6 个网络，并与大 N 径向累积分布比较。噪声协方差同时核对 Lyapunov 方程与 40,000 个稳态样本。非线性模型将时间步长由 0.005 减半，刺激结束状态的最大差约为 0.000355，最终稳定状态的最大差约为十的负十三次方。随机记忆曲线来自固定种子的 Euler–Maruyama 模拟，有限样本比例和参数取值限制了能作出的定量解释。
 
