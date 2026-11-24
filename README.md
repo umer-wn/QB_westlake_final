@@ -8,6 +8,7 @@
 |---|---|
 | 调节 E/I 数量和连接强度 | [交互模型](apps/ei_explorer.html) |
 | 理解特征值、暂态放大、噪声和记忆 | [深入讲解](docs/deep_dive/neural-deep-dive.html) |
+| 选择下一步定量生物学问题 | [视觉表征、学习与状态切换](docs/research_plan/index.html) |
 | 运行最小实验 | `python experiments/spectrum_demo/run.py` |
 | 运行四组完整实验 | `python experiments/dynamics_noise_memory/run.py` |
 | 重建深入讲解报告 | `python docs/deep_dive/build_report.py` |
@@ -28,6 +29,7 @@ docs/
   index.html              统一阅读导航
   deep_dive/              深入讲解、报告源和构建脚本
   selected_topics/        原始三个选题报告
+  research_plan/          后续研究问题、来源与离线报告构建
 literature/               来源索引、获取脚本及本地全文
 notes/                    用户笔记和未实施问题
 validation/               验证脚本与记录，完整截图放 artifacts/
@@ -43,6 +45,8 @@ vendor/                   本机依赖与缓存，不进入 Git
 ```powershell
 python validation/check_links.py
 python tools/check.py docs/deep_dive/neural-deep-dive.html
+python docs/research_plan/build.py
+python tools/check.py docs/research_plan/index.html
 node validation/check_explorer.cjs
 node validation/check_deep_dive.cjs
 node validation/check_selected_reports.cjs

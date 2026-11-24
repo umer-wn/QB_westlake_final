@@ -1,5 +1,13 @@
 # 文献索引
 
+## 2026-11-25：E/I 视觉状态切换研究方案
+
+新增来源及逐项 SHA-256、来源网址、阅读范围见 [research-plan-sources.json](research-plan-sources.json)。包括 Allen 官方 Visual Coding 与 optotagging 文档、用于区分项目的 Visual Behavior manifest、MICrONS 官方背景与 FAQ，以及 Vogels 2011 的机构仓储作者接受稿。接受稿题名与发表题名存在差异，正文身份和作者已核对。本轮重读 Murphy 2009 与 Wang 2002 的相关章节。
+
+文档已归档，真实活动与连接表尚未下载或分析；没有据此认定存在生物 Hebb 学习、吸引子或无标度拓扑。候选会话筛选和接口访问要求仍需后续实施时核验。
+
+以下保留最初报告的历史获取记录与日期。
+
 获取与身份核验日期：2026-11-07。HTML 保留完整来源响应，TXT 为可检索提取文本。PDF 同时以 pypdf 提取文字。关键模型、方法、结果和限制已在写作前逐段核对。
 
 ## dspin-published

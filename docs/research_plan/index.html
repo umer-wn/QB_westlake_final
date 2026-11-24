@@ -1,0 +1,307 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从现有 E/I 暂态放大出发，提出视觉表征、学习、噪声与连接拓扑的可检验问题及真实数据路线。"><title>视觉表征、E/I反馈与状态切换：研究问题</title><style>
+:root{
+  /* Sunset-Sky marks */
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+  /* Sunset-Sky fills */
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  /* neutrals */
+  --ink:#20201E; --gray:#877F77; --leader:#B8AEA5; --gridc:#EDE7E0;
+
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:var(--ink); --muted:#6E675F; --rule:#E3DCD3;
+  --shadow:0 1px 2px rgba(32,32,30,.05), 0 8px 28px rgba(32,32,30,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  --maxw:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+    --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+    --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+    --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141513; --bg2:#1C1D1A; --fg:#EDE9E2; --muted:#A9A197; --rule:#33352F;
+  --gridc:#2C2E28; --leader:#5C574F; --ink:#EDE9E2; --gray:#9A9289;
+  --blush:#33262B; --lavender:#262538; --powder:#1F2A33; --lilac:#2E2634; --pinkf:#3A2626; --cream:#332F20;
+  --coral:#F2937D; --peri:#8497E0; --lime:#A6C55C; --plum:#B183C6; --teal:#4FC0B3; --rose:#E8768A;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.4);
+}
+:root[data-theme="light"]{
+  --bg:#FCFAF7; --bg2:#FFFFFF; --fg:#20201E; --muted:#6E675F; --rule:#E3DCD3;
+  --gridc:#EDE7E0; --leader:#B8AEA5; --ink:#20201E; --gray:#877F77;
+  --blush:#F5E6EB; --lavender:#E6E4F1; --powder:#D0DAE4; --lilac:#D8CDDD; --pinkf:#F8CFCD; --cream:#FAF0D5;
+  --coral:#EE8168; --peri:#5A73CE; --lime:#8FB043; --plum:#77488C; --teal:#1F9A8E; --rose:#D75567;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--serif); font-size:18px; line-height:1.62;
+  font-kerning:normal; text-rendering:optimizeLegibility}
+.wrap{max-width:78rem;margin:0 auto;padding:0 1.25rem;display:grid;grid-template-columns:15rem minmax(0,1fr);gap:3rem}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr;gap:0}}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:2.5rem 0 3rem;
+  font-family:var(--sans);font-size:.8rem;line-height:1.45}
+nav.toc .brand{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);
+  font-weight:700;margin:0 0 1.1rem}
+nav.toc h2{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .9rem;font-weight:600}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc li{margin:0 0 .1rem}
+nav.toc a{display:block;padding:.26rem .55rem;color:var(--muted);text-decoration:none;
+  border-left:2px solid transparent;border-radius:0 4px 4px 0}
+nav.toc a:hover{color:var(--fg);background:var(--bg2)}
+nav.toc a.on{color:var(--fg);border-left-color:var(--rose);background:var(--bg2);font-weight:600}
+nav.toc .part{margin:1.1rem 0 .35rem;font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--leader);font-weight:700}
+@media (max-width:1000px){nav.toc{position:static;max-height:none;border-bottom:1px solid var(--rule);margin-bottom:1rem}}
+
+main{padding:2.5rem 0 6rem;min-width:0}
+main > *{max-width:var(--maxw)}
+main > figure, main > .wide, main > .demo, main > .tablewrap{max-width:56rem}
+
+/* ---------- type ---------- */
+h1{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;margin:.4rem 0 .8rem;font-weight:700;max-width:26ch}
+.sub{font-size:1.18rem;color:var(--muted);margin:0 0 1.6rem;line-height:1.5;max-width:38rem}
+.byline{font-family:var(--sans);font-size:.8rem;color:var(--muted);letter-spacing:.02em;
+  margin-bottom:2.6rem;padding-bottom:1.6rem;border-bottom:1px solid var(--rule)}
+h2{font-size:1.05rem;font-family:var(--sans);font-weight:700;letter-spacing:.02em;margin:3.6rem 0 .2rem;scroll-margin-top:1.5rem}
+h2 .n{color:var(--rose);font-variant-numeric:tabular-nums;margin-right:.5rem}
+h2 + .lede{color:var(--muted);font-size:1.02rem;margin:.1rem 0 1.1rem}
+h3{font-size:.95rem;font-family:var(--sans);font-weight:700;margin:2.1rem 0 .5rem;color:var(--fg)}
+.parthead{margin:4.5rem 0 1.2rem;padding-top:1.6rem;border-top:2px solid var(--fg)}
+.parthead .k{font-family:var(--sans);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rose);font-weight:700}
+.parthead h2{font-size:1.8rem;margin:.35rem 0 .3rem;letter-spacing:-.01em;font-family:var(--serif)}
+.parthead p{color:var(--muted);margin:0;font-size:1.02rem}
+p{margin:0 0 1.05rem}
+a{color:var(--fg);text-underline-offset:2px;text-decoration-color:var(--leader)}
+a:hover{text-decoration-color:var(--rose)}
+ul,ol{margin:0 0 1.05rem;padding-left:1.35rem}
+li{margin:.28rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:2.6rem 0}
+.small{font-size:.88rem;color:var(--muted)}
+
+/* ---------- math ---------- */
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif;font-size:1em}
+.m{white-space:nowrap}
+.eq{display:flex;align-items:center;gap:1rem;margin:1.3rem auto;padding:.85rem 1rem;text-align:center;
+    font-size:1.05rem;background:var(--bg2);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+.eq > math{flex:1;min-width:max-content;margin:0}
+.eq .tag{flex:none;color:var(--leader);font-family:var(--sans);font-size:.85em}
+.eq b{color:var(--rose);font-weight:700}
+code{font-family:var(--mono);font-size:.9em}
+sub,sup{font-size:.7em;line-height:0}
+
+/* ---------- callouts ---------- */
+.box{border:1px solid var(--rule);background:var(--bg2);border-radius:10px;padding:1rem 1.15rem;
+  margin:1.5rem 0;box-shadow:var(--shadow)}
+.box .lbl{font-family:var(--sans);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;margin-bottom:.45rem;display:block}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.key{border-left:3px solid var(--rose);background:linear-gradient(94deg,var(--blush),var(--bg2) 62%)}
+.box.key .lbl{color:var(--rose)}
+.box.def{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.def .lbl{color:var(--peri)}
+.box.thm{border-left:3px solid var(--peri);background:linear-gradient(94deg,var(--lavender),var(--bg2) 62%)}
+.box.thm .lbl{color:var(--peri)}
+.box.note{border-left:3px solid var(--lime)}
+.box.note .lbl{color:var(--lime)}
+.box.caution{border-left:3px solid var(--coral);background:linear-gradient(94deg,var(--pinkf),var(--bg2) 62%)}
+.box.caution .lbl{color:var(--coral)}
+.box.hist{border-left:3px solid var(--leader)}
+.box.hist .lbl{color:var(--leader)}
+.box.sim{border-left:3px solid var(--teal);background:linear-gradient(94deg,var(--powder),var(--bg2) 62%)}
+.box.sim .lbl{color:var(--teal)}
+.box.open{border-left:3px solid var(--plum);background:linear-gradient(94deg,var(--lilac),var(--bg2) 62%)}
+.box.open .lbl{color:var(--plum)}
+
+/* ---------- pulled quotations ---------- */
+blockquote.quote{margin:1.4rem 0;padding:.15rem 0 .15rem 1.15rem;border-left:3px solid var(--leader);
+  color:var(--gray);font-style:italic;font-size:.96em;line-height:1.62}
+blockquote.quote cite{display:block;margin-top:.5rem;font-style:normal;font-family:var(--sans);
+  font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--leader)}
+blockquote.quote cite::before{content:"— "}
+
+/* ---------- figures ---------- */
+figure{margin:2rem 0;padding:0}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{min-width:620px}
+figcaption{font-family:var(--sans);font-size:.8rem;line-height:1.5;color:var(--muted);margin-top:.7rem;max-width:44rem}
+figcaption b{color:var(--fg);font-weight:700}
+.figbox{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:1.1rem;box-shadow:var(--shadow)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:1.6rem 0;border:1px solid var(--rule);border-radius:10px;
+  background:var(--bg2);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.83rem;line-height:1.45}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hl{color:var(--rose);font-weight:600}
+caption{caption-side:bottom;text-align:left;padding:.7rem .8rem;font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+
+/* ---------- demos ---------- */
+.demo{background:var(--bg2);border:1px solid var(--rule);border-radius:12px;padding:1.15rem;margin:2rem 0;box-shadow:var(--shadow)}
+.demo h4{font-family:var(--sans);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin:0 0 .1rem;font-weight:700}
+.demo .dsub{font-family:var(--sans);font-size:.83rem;color:var(--muted);margin:0 0 .9rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;align-items:center;font-family:var(--sans);font-size:.78rem;margin:.9rem 0 .2rem}
+.ctl label{display:flex;flex-direction:column;gap:.15rem;min-width:9.5rem;flex:1 1 9.5rem}
+.ctl .lv{display:flex;justify-content:space-between;gap:.6rem;color:var(--muted)}
+.ctl .lv b{color:var(--fg);font-family:var(--mono);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--rose);height:1.1rem}
+button{font-family:var(--sans);font-size:.78rem;font-weight:600;padding:.42rem .85rem;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--rose);color:var(--rose)}
+button.pri{background:var(--rose);border-color:var(--rose);color:#fff}
+.readout{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:.6rem;line-height:1.7}
+.readout b{color:var(--fg)}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+
+/* ---------- refs ---------- */
+.refs{font-size:.88rem;line-height:1.5}
+.refs ol{padding-left:1.8rem}
+.refs li{margin:.5rem 0}
+.refs .venue{color:var(--muted)}
+.pdf{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--teal);
+  border:1px solid var(--teal);border-radius:4px;padding:.02rem .3rem;text-decoration:none;margin-left:.3rem;white-space:nowrap}
+.pdf:hover{background:var(--teal);color:var(--bg2)}
+.pdf.no{color:var(--leader);border-color:var(--leader)}
+sup.c{font-size:.68em;color:var(--rose);font-weight:700}
+sup.c a{color:inherit;text-decoration:none}
+
+/* ---------- theme toggle ---------- */
+#tt{position:fixed;right:1rem;bottom:1rem;z-index:50;width:2.4rem;height:2.4rem;border-radius:50%;
+  display:grid;place-items:center;font-size:1rem;background:var(--bg2);box-shadow:var(--shadow);border:1px solid var(--rule)}
+@media print{#tt,nav.toc{display:none}.wrap{display:block}main>*{max-width:none}}
+
+body{font-family:"Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif;line-height:1.95}
+main{padding-top:2.6rem;min-width:0} h1{font-size:2.1rem;line-height:1.4;letter-spacing:0}
+h2{font-size:1.16rem;line-height:1.65;text-transform:none;letter-spacing:0;margin-top:2.8rem}
+.byline,.sub,.toc,figcaption{font-family:"Microsoft YaHei",system-ui,sans-serif}
+p{overflow-wrap:anywhere} math{font-family:"Cambria Math","STIX Two Math",serif;font-size:1.06em;overflow-wrap:normal}
+.eq{overflow-x:auto;padding:1.1rem .7rem;border-radius:8px;background:var(--bg2);border:1px solid var(--rule);margin:1.3rem 0}
+.eq math{min-width:max-content;margin:auto;font-size:1.06em}.eq .tag{display:none}
+.crosslinks{font-family:var(--sans);font-size:.82rem;margin:1rem 0 1.5rem;line-height:1.8}
+.figbox svg{color:var(--fg)}.svgwrap svg{min-width:760px}.figbox{padding:.8rem}
+.refs{overflow-wrap:anywhere}.toc .brand{letter-spacing:.05em}.toc a{line-height:1.65}
+@media(max-width:650px){body{font-size:17px}.wrap{padding:0 1rem}nav.toc{position:static;max-height:none;padding:1rem 0}main{padding-top:.5rem}h1{font-size:1.65rem}.eq math{font-size:1em}.figbox{margin-left:0;margin-right:0}.svgwrap svg{min-width:760px}}
+@media print{body{font-size:11pt;background:white;color:black}.wrap{max-width:none}.crosslinks{display:none}.eq{break-inside:avoid}h2{break-after:avoid}.svgwrap{overflow:visible}.svgwrap svg{min-width:0}}
+
+.svgwrap svg{min-width:820px}code{overflow-wrap:anywhere}.eq math{padding:3px}h1{line-height:1.5}
+
+.eq{overflow-x:auto}table{display:block;overflow-x:auto}h3{margin-top:2em}p{overflow-wrap:anywhere}
+</style></head><body><button id="tt" aria-label="切换明暗主题">◐</button><div class="wrap"><nav class="toc"><div class="brand">定量生物学 · 下一步问什么</div><ol><li><a href="#section-1">1. 从当前项目出发，真正值得整合的是什么？</a></li><li><a href="#section-2">2. 文献给出的分歧：放大一定意味着变慢吗？</a></li><li><a href="#section-3">3. 四个候选定量问题</a></li><li><a href="#section-4">4. 一个共同模型，怎样容纳这些问题？</a></li><li><a href="#section-5">5. “状态转移”必须怎样定义，才不会只是一张漂亮图？</a></li><li><a href="#section-6">6. 真实数据怎么接入：先选时间信息，再选结构信息</a></li><li><a href="#section-7">7. 推荐的最小课题与停止条件</a></li><li><a href="#section-8">原文与数据入口</a></li></ol></nav><main><h1>视觉表征为什么既能被放大，又能迅速切换？</h1>
+<p>从 E/I 暂态放大出发的定量生物学选题方案 · 2026-11-25</p>
+<p><strong>最推荐的问题：视觉经验形成的兴奋性连接，是否必然使网络反应变慢？抑制性反馈能否让表征更清楚，同时让网络更快切换到下一个刺激？</strong></p>
+<p>本文提出待检验的问题与研究路线，没有新增真实数据分析或学习实验。已有四组实验仍是合成数据的教学模拟。<a href="../deep_dive/neural-deep-dive.html">已有实验讲解</a> · <a href="../index.html">项目导航</a></p>
+<h2 id="section-1">1. 从当前项目出发，真正值得整合的是什么？</h2>
+<p>当前项目已经有三个可以接起来的对象：连接矩阵决定扰动怎样传播；持续噪声决定活动怎样波动；非线性反馈决定某种活动模式是否能够保留。新增研究应围绕它们共同决定的“状态变化”展开，而不是仅仅把网络换成一个有生物学名称的网络。</p>
+<p>这里的状态可以先理解为“此刻群体活动更像哪一种视觉响应模式”。例如，让网络看两个方向的光栅：一些兴奋性细胞更偏好方向 A，另一些更偏好方向 B。刺激由 A 换成 B 时，群体表征需要迅速更新；刺激只有一点噪声时，表征又不应该随意改变。<strong>快速更新与稳定抗噪之间是否存在代价，是一个可以测量的生物学问题。</strong></p>
+<p>Hebb 学习描述连接怎样随共同活动改变；E/I 反馈描述这些连接上运行的活动怎样被增强、抑制与稳定；拓扑描述连接分配给谁。三者分别进入同一个动力系统的学习规则、反馈结构和连接掩码。因此可以整合，但应先建立能区分机制的对照，再增加复杂结构。</p>
+<p>需要保留一个区别：现有随机矩阵实验按列赋予 E/I 均值和方差，单条连接未必严格满足 E/I 符号。若要将新模型解释为有兴奋性和抑制性细胞的皮层回路，应另建满足符号约束的模型，保留原实验作为数学基线。</p>
+<h2 id="section-2">2. 文献给出的分歧：放大一定意味着变慢吗？</h2>
+<p>在一个只有相互兴奋的简化模式中，活动被反馈回来，每次衰减后又得到一点补充。反馈越强，输入越容易被放大，活动也越不容易消失。写成一个标量方程，令反馈强度小于一，有</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C4;</mi><mover><mi>x</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>u</mi><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>G</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">y</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mi>w</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003C4;</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003C4;</mi></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mi>w</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><mi>w</mi><mo>&#x0003C;</mo><mn>1</mn><mo>&#x0002E;</mo></mrow></math></div>
+<p>这里的增益是恒定输入下的稳态响应除以输入；恢复时间是撤掉输入后，活动衰减到原来的自然常数分之一所需的时间。在这个一维模型里，增益和恢复时间被同一个因子控制。因此，增强记忆式相互兴奋，也会增加旧表征消退的时间。</p>
+<p>但当前项目的两群体模型已经给出另一种可能性。把 E/I 连接与漏项分开，在无量纲时间下有</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>W</mi><mo>&#x0003D;</mo><mi>a</mi><mo>&#x00028;</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mo>&#x02212;</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mo>&#x02212;</mo><mn>1</mn></mtd></mtr></mtable><mo>&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>J</mi><mo>&#x0003D;</mo><mi>W</mi><mo>&#x02212;</mo><mi>I</mi><mo>&#x0002C;</mo><mspace width="2em" /><msup><mi>e</mi><mrow><mi>J</mi><mi>t</mi></mrow></msup><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>t</mi></mrow></msup><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><mi>t</mi><mi>W</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>两个动力学特征值始终为负一，改变强度却能改变暂态放大。其原因是不同活动方向之间存在传递：一个方向上的扰动先推动另一个方向，随后共同衰减。这说明，<strong>活动峰值大小与长期衰减速率可以部分分开控制</strong>。稳态增益与暂态峰值是两种指标，比较时要使用同样的输入协议，不能直接把两者的数值相等看作同一种机制。</p>
+<p>Murphy 与 Miller 的原始研究正是把“Hebbian assembly 式放大”和 E/I 的 balanced amplification 放在这个分歧上讨论：后者允许选择性放大而不依赖明显延长活动寿命，并用模型讨论猫初级视觉皮层中的自发与诱发模式。<sup class="c"><a href="#r-1">1</a></sup> 这为当前项目提供了直接的生物学连接，也提示新实验不要预先把放大解释为长期记忆。</p>
+<p>这不是说 Hebb 学习和 E/I 放大互斥。可以让 Hebb 式连接决定“放大哪一种模式”，让抑制性反馈决定“放大后多快恢复”。<strong>二者能否在同一回路中实现功能分工，才是值得检验的整合问题。</strong></p>
+<p>进一步的文献核对也限制了可以宣称的创新：Vogels 等人早已在模型中把增强的兴奋性细胞组与抑制性可塑性结合起来。抑制重新平衡后，连接中的记忆痕迹仍在，但活动可以回到背景；外部输入能够重新激活细胞组，输入撤除后又退回背景。<sup class="c"><a href="#r-5">5</a></sup> 因此，“把 Hebb 与 E/I 放在一起”本身不是新发现。当前项目更合适的切口是：<strong>在真实视觉响应统计的约束下，这类回路如何改变辨认、切换速度与误跳转之间的定量关系？这种关系对噪声方向和连接异质性是否稳健？</strong></p>
+<h2 id="section-3">3. 四个候选定量问题</h2>
+<h3>问题一：学习能否提高辨认能力，而不拖慢状态切换？（首选主线）</h3>
+<p><strong>生物学动机。</strong> 经常一起出现的视觉特征，可能对应更容易共同激活的细胞群。但是，视觉环境持续变化，如果旧模式越来越顽固，增强的表征反而会干扰下一次感知。</p>
+<p><strong>待检验假说。</strong> 在模型中，增强同偏好兴奋性细胞之间的连接，可以提高对弱刺激的响应；若同时调整抑制性反馈，则有机会在同等辨认表现下缩短恢复与切换时间。另一种可能是，抑制过强直接压低了信号，所有提速都以降低辨认能力为代价。两种结果都有意义。</p>
+<p><strong>怎么量化。</strong> 使用重复的 A、B 刺激和有控制的 A→B 序列。分别测量刺激辨认的留出准确率、切换延迟、刺激撤除后的恢复时间、固定刺激下的错误跳转率。切换延迟应先减去感觉输入传递的共同延迟，再在模型和数据中采用同一定义；若实际数据没有 A→B 连续刺激，则只能分析刺激起止后的进入与退出，不能编造切换实验。</p>
+<p><strong>关键对照。</strong> 比较未学习网络、仅兴奋性 Hebb 学习、相同兴奋性学习配固定抑制、相同学习配可调或自适应抑制。固定抑制组也要扫描强度，否则“自适应更好”可能只是碰巧选到了更合适的抑制强度。再比较打乱刺激关联的学习组，以及仅调平均发放率的稳态控制组。训练次数、输入功率和细胞数量保持可比。</p>
+<p><strong>什么结果会削弱假说。</strong> 如果匹配平均发放率、辨认准确率和输入后，带有学习规则的网络仍没有更好的速度与准确率权衡，或固定抑制就能完全重现结果，那么无需诉诸特殊的抑制性学习机制。先展示各模型的整条权衡曲线，而不是只挑一个最好看的参数。</p>
+<p><strong>真实数据能支持到哪一步。</strong> 重复视觉刺激下的群体记录可以约束增益、响应时序与波动，检验不同模型是否与这些统计量一致。只有训练后的一次记录，不能证明连接是由 Hebb 学习形成的。若要检验“学习前后改变”，需要额外确认有同动物、可追踪细胞且具有学习操控的纵向数据；当前尚未选定这样的数据。</p>
+<h3>问题二：噪声大小相同，为什么有些噪声更容易引发错误切换？（最贴近已有实验）</h3>
+<p><strong>生物学动机。</strong> 相同的总波动强度，可能是两群细胞一起增减，也可能是一群升高、另一群降低。对于竞争中的两个视觉表征，这两种扰动的作用未必相同。</p>
+<p><strong>待检验假说。</strong> 决定错误切换的关键不仅是总噪声功率，还包括噪声在状态分界方向上的投影，以及回路是否会把这个方向的扰动暂时放大。同方向的 E/I 波动也不能预先认定安全：要看它与具体输入、输出和动态放大方向是否重合。</p>
+<p><strong>怎么量化。</strong> 模型中固定噪声协方差的迹，分别改变 E/I 共同波动、E/I 差异波动和两个兴奋性表征群之间的波动。测量有限时间活动增益、错误切换风险、停留时间分布与辨认准确率。将噪声功率相同、单细胞方差相同、相关结构不同这几种匹配分开报告，不能把它们当成同一个对照。</p>
+<p><strong>从数据迁移。</strong> 先减去每个刺激条件的平均响应，再估计重复试次残差的协方差；跑动、瞳孔或其他可用行为变量作为条件或回归项。这样得到的是条件残差波动，仍包含未测共同输入与测量误差，不能直接命名为突触噪声。高维协方差用收缩估计，并在留出试次中检验稳定性。</p>
+<p><strong>什么结果有价值。</strong> 若总方差几乎不变，但与表征分界相关的残差方向可以预测错误或缓慢响应，就支持研究“噪声方向”；若控制行为和输入后这种关系消失，就提示原现象来自共同驱动。没有行为选择标签的被动观看数据，只能分析神经表征误分类，不能声称动物做错了决策。</p>
+<h3>问题三：少数连接很多的细胞，是放大枢纽还是噪声入口？（拓扑拓展）</h3>
+<p><strong>先定义结构。</strong> scale-free 通常指度分布在某个范围近似幂律。度是一个节点连了多少条边；突触强度分布描述每条边有多强；神经雪崩的幂律描述活动事件的大小或持续时间。三者对应不同对象，不能互相代替。这里首先研究“度异质性与枢纽”，只有数据支持幂律模型优于对数正态等替代模型后，才使用 scale-free 结论。</p>
+<p><strong>待检验假说。</strong> 出度很大的兴奋性细胞可能让一个模式迅速传播，同时也扩大扰动影响；连接到这些细胞的抑制性回路可能改变这项代价。因此要问：在相同连接预算下，枢纽的位置和 E/I 类型，是否改变快速切换与抗噪的关系？</p>
+<p><strong>怎么做对照。</strong> 固定细胞数、E/I 组成、总连接数、各 E/I 连接块的预算及权重尺度，比较近似均匀连接、重尾度分布与经验连接结构。另做保持入度和出度的重连，对比枢纽“有多少连接”和“连接到谁”的作用。空间距离与层次结构应尽量匹配，否则局部密度可能被误当成枢纽效应。删除枢纽时，要与同数量、同细胞类型、同活动水平的非枢纽删除比较。</p>
+<p><strong>两种公平比较。</strong> 第一种保留结构自然产生的稳定性差异，问它的总效果；第二种再匹配局部雅可比的稳定裕度，问相同稳定性下是否仍有差异。后一种匹配可能消除真实机制，因此应并列展示，不能只保留更支持假说的结果。</p>
+<p><strong>数据边界。</strong> 这一问题更需要解剖连接组，而不只是共同发放的相关网络。MICrONS 是候选结构来源。<sup class="c"><a href="#r-4">4</a></sup> 使用前必须核实细胞分类、连接完整性、采样体积边界以及功能匹配子集。截断体积会使实际连接很多的细胞看起来度很低；突触接触数量也不等于动力学权重，更不等于雅可比矩阵。</p>
+<h3>问题四：短暂视觉表征何时变成记忆，何时变成甩不掉的旧状态？（后续拓展）</h3>
+<p><strong>生物学动机。</strong> 暂时保留信息有助于连续感知，但保留太久可能干扰新输入。可以沿兴奋性反馈与抑制性恢复两个方向扫描，问短暂放大、长暂态和多稳态分别出现在什么区域。</p>
+<p><strong>怎么区分。</strong> 撤去刺激后仍能解码，不足以证明存在吸引子：缓慢衰减、未观察到的外部输入、钙信号卷积都可能造成残留。模型中需要检查无输入固定点及其稳定性、不同初始条件的收敛、扰动后的返回，以及噪声下的逃逸时间。数据中只能寻找对应证据，并比较慢连续动力学与离散状态模型的留出预测表现。</p>
+<p><strong>适用范围。</strong> Wang 的经典模型讨论的是决策相关皮层回路中的慢回响与竞争，不应直接当作 V1 的已知长期记忆机制。<sup class="c"><a href="#r-2">2</a></sup> 这一问题在理论上与当前记忆实验连续，但首个真实数据项目应先完成视觉响应的进入、退出与恢复分析，再决定是否有必要引入吸引子。</p>
+<h2 id="section-4">4. 一个共同模型，怎样容纳这些问题？</h2>
+<p>可以从少量有视觉偏好的兴奋性群和一个共享抑制性群开始，随后扩展为稀疏的细胞网络。每个细胞的变量是发放率，连接按突触前细胞的类型决定符号：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>W</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>j</mi></msub><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x02265;</mo><mn>0</mn><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>s</mi><mi>j</mi></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo></mtd><mtd columnalign="left"><mi>j</mi><mo>&#x02208;</mo><mi>E</mi><mo>&#x0002C;</mo></mtd></mtr><mtr><mtd columnalign="left"><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo></mtd><mtd columnalign="left"><mi>j</mi><mo>&#x02208;</mo><mi>I</mi><mo>&#x0002E;</mo></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>连接掩码决定有没有边，非负幅度决定边多强。拓扑实验改变掩码；学习改变已有边的幅度。先只对 E→E 幅度实行受限的相关性学习，抑制性幅度单独采用稳态调节或参数扫描。不能把同一个外积直接加到整个有符号连接矩阵上，否则会改变抑制性突触的符号。</p>
+<p>在噪声建模上，可以用发放率随机微分方程：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mi mathvariant="bold">r</mi><mo>&#x0003D;</mo><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x0007B;</mo><mo>&#x02212;</mo><mi mathvariant="bold">r</mi><mo>&#x0002B;</mo><mi>&#x003D5;</mi><mo stretchy="false">&#x00028;</mo><mi>W</mi><mi mathvariant="bold">r</mi><mo>&#x0002B;</mo><mi mathvariant="bold">u</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo><mspace width="0.167em" /><mi>d</mi><mi>t</mi><mo>&#x0002B;</mo><mi>B</mi><mspace width="0.167em" /><mi>d</mi><msub><mi mathvariant="bold">Z</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><mi>J</mi><mo>&#x0003D;</mo><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">&#x0007B;</mo><mo>&#x02212;</mo><mi>I</mi><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><msup><mi>&#x003D5;</mi><mi>&#x02032;</mi></msup></mrow></msub><mi>W</mi><mo stretchy="false">&#x0007D;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>时间常数矩阵决定 E/I 各自响应多快；非线性函数保证发放率响应有合理范围；最后一项表示随机驱动，协方差由噪声矩阵及其转置的乘积给出。雅可比取决于工作点处的非线性斜率。因此即使连接不变，刺激改变工作点后，局部稳定性和放大也可能变化。模拟中还需选择保证发放率非负的噪声或边界处理；上述加性形式可先用于工作点附近的小扰动。</p>
+<p>学习阶段的慢时间与试次内活动的快时间要分开。先让网络接收视觉模式，更新 E→E 连接并控制权重与发放率；测试时冻结连接，再测快速响应和状态切换。这样可以区分学习改变了回路与测试过程中回路仍在改变两种原因。这里提出的是新的简化学习方案，不冒充某篇论文原有的完整可塑性规则。</p>
+<p><strong>不能沿用原模型的一个强度参数解释全部生物现象。</strong> 新模型至少要区分四类连接块、E/I 时间常数、输入选择性、拓扑和噪声相关结构。原项目的强度参数仍是教学变量，原随机矩阵论文的方差比也保留独立含义。</p>
+<p>原项目中的线性工具仍然有用。在一个稳定工作点附近，活动协方差满足</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mi>&#x003A3;</mi><mo>&#x0002B;</mo><mi>&#x003A3;</mi><msup><mi>J</mi><mo>&#x022A4;</mo></msup><mo>&#x0002B;</mo><mi>Q</mi><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002C;</mo><mspace width="2em" /><mi>Q</mi><mo>&#x0003D;</mo><mi>B</mi><msup><mi>B</mi><mo>&#x022A4;</mo></msup><mo>&#x0002E;</mo></mrow></math></div>
+<p>这条关系把“输入噪声有什么空间结构”和“回路把波动变成什么样”连接起来，可以用于问题二的基线预测。但它只适用于局部线性、稳定且近似平稳的范围，不能单凭它计算跨吸引子的逃逸概率。问题一对应增益与恢复的响应分析，问题二对应波动传播，问题三对应结构扰动，问题四对应非线性稳定性与分岔；这样各类定量思路研究的是同一回路的不同方面。</p>
+<h2 id="section-5">5. “状态转移”必须怎样定义，才不会只是一张漂亮图？</h2>
+<p>先用训练试次估计不同视觉刺激对应的群体响应模板，再在留出试次中衡量当前活动更接近哪个模板。除了 A、B 两种响应，还应允许背景状态与无法确定的状态。若每个时刻强制二选一，即使纯噪声也会产生一连串看似明确的状态切换。</p>
+<p>若数据确实表现出离散停留，可以再估计条件转移概率：</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x00394;</mi><mo>&#x02223;</mo><mi>u</mi><mo>&#x0002C;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo movablelimits="true">Pr</mo><mo stretchy="false">&#x0007B;</mo><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x0002B;</mo><mi>&#x00394;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>b</mi><mo>&#x02223;</mo><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>a</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>u</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>z</mi><mo stretchy="false">&#x0007D;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>这里概率下标的字母表示状态，条件中的变量分别表示刺激输入和可观测行为。转移概率依赖时间间隔，也依赖输入。改变光栅方向引发的转移，与固定刺激下自发跳转，是两类不同事件。</p>
+<p>检验几种时间间隔下的预测，并比较是否还依赖更早状态。若明显依赖历史，简单一阶 Markov 模型不足；可改用带停留时间的模型或连续潜变量模型。状态数、平滑强度与时间窗都在训练集决定，不能看过测试集后挑选。</p>
+<p>细胞之间的相关性可以帮助定义群体表征，但不能据此直接恢复真实连接。少量 E/I 记录拟合出的有效网络也通常不唯一。我们应比较一组都能解释训练统计量的参数，在留出刺激、试次和会话上检验其预测，而不是将一个拟合矩阵称为真实皮层连接图。</p>
+<h2 id="section-6">6. 真实数据怎么接入：先选时间信息，再选结构信息</h2>
+<table>
+<thead>
+<tr>
+<th>候选来源</th>
+<th>适合回答的问题</th>
+<th>必须核实的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allen Visual Coding Neuropixels：官方数据与 optotagging 教程 <sup class="c"><a href="#r-3">3</a></sup></td>
+<td>视觉刺激起止响应、残差波动、E/I 亚群的时序差异</td>
+<td>逐会话核实刺激协议、有效记录区间、视觉区域、重复次数及光标记细胞；未光标记不等于兴奋性</td>
+</tr>
+<tr>
+<td>MICrONS：官方项目与数据教程 <sup class="c"><a href="#r-4">4</a></sup></td>
+<td>度异质性、E/I 连接块、空间位置与功能偏好的关系</td>
+<td>结构与功能并非所有细胞都完整匹配；体积截断、细胞分类和功能测量时间分辨率都需检查</td>
+</tr>
+<tr>
+<td>另行筛选的学习纵向记录</td>
+<td>学习前后响应与恢复是否共同变化</td>
+<td>当前没有选定数据，不能把一次被动观看记录解释为 Hebb 学习的实验证据</td>
+</tr>
+</tbody>
+</table>
+<p><strong>优先考虑脉冲记录来研究快慢。</strong> 若使用钙成像，需要把钙动力学作为观测模型的一部分，否则信号的慢衰减可能被当作神经网络的慢恢复。不同技术的数据也不能直接拼成同一个回路的结构和时间序列；跨数据集比较只能提供统计约束。</p>
+<p>Allen 的 Visual Coding 官方 optotagging 教程列出 Pvalb、Sst 和 Vip 等 Cre 系小鼠，并明确提醒光伪影导致假阳性、未响应导致假阴性的风险。<sup class="c"><a href="#r-3">3</a></sup> 因此可以先考虑较明确标记的某一抑制亚类，不能把所有未标记单位自动归入 E。Visual Coding 与 Visual Behavior 是不同项目，刺激、行为任务和细胞类型标签要分别核验。本方案优先核实前者的重复视觉刺激，不将后者的基因型或任务条件直接套用过来。光标记提供的身份线索也不自动构成“在视觉任务中操控抑制”的因果实验。</p>
+<p><strong>核验状态。</strong> 已下载并阅读 Allen 官方数据说明、optotagging 教程及 MICrONS 官方背景与常见问题；MICrONS 官方说明确认功能 NWB 与连接访问有各自入口，并建议固定数据版本。<sup class="c"><a href="#r-4">4</a></sup> 尚未下载和分析真实神经活动，也未筛选具体会话。结构数据的版本、完整性及具体接口访问要求同样需要在实施前检查。因此表格是有官方文档依据的数据选择路线，不是已完成的数据适用性审计；访问记录见文末索引。</p>
+<h2 id="section-7">7. 推荐的最小课题与停止条件</h2>
+<p>建议题目：<strong>E/I 反馈能否解除视觉表征增强与状态切换变慢之间的耦合？</strong></p>
+<p>第一步先核实少量公开视觉记录是否具有足够的重复试次和时序信息。先只定义刺激出现后的进入时间、撤除后的退出时间、辨认表现与条件残差波动。如果缺少可信 E/I 身份，就把数据用于总体动力学约束，不能把窄波形或未标记细胞直接当作准确 E/I 分类。</p>
+<p>第二步用已有暂态模型作基线，建立严格 E/I 符号的两种视觉表征模型。先比较单纯相互兴奋与平衡放大，再加入受限 Hebb 学习与抑制稳态调节。拟合哪些训练统计量应事先明确，例如平均响应与基线发放；切换时间、残差协方差与新刺激响应尽量留作独立预测，避免同时用于调参和验证。</p>
+<p>第三步画出辨认表现、切换延迟和错误跳转之间的关系，报告参数区间与随机种子间的不确定性。只有在基本机制清楚后，再把均匀随机拓扑换成重尾度结构或经验连接约束，问拓扑是否改变同一条权衡关系。</p>
+<p>如果网络没有离散停留，就保留连续群体轨迹分析，不硬造状态转移图。如果现有记录无法区分几种机制，就明确说明可辨识性不足，并提出最小新实验：例如在匹配视觉输入的条件下改变抑制性活动，检验响应幅度与恢复时间是否一起改变。这个操控是未来实验建议，当前公开记录未必包含。</p>
+<p>这条路线让每个新增元素都有明确位置：视觉数据规定要解释的现象，Hebb 学习规定连接怎样形成，E/I 反馈规定活动怎样快速演化，噪声检验稳定性，拓扑检验这种功能对连接分配是否敏感。</p>
+<h2 id="section-8">原文与数据入口</h2>
+<div class="refs"><ol>
+<li id="r-1">Murphy BK, Miller KD. <em>Balanced amplification: a new mechanism of selective amplification of neural activity patterns</em>. Neuron, 2009. <a href="https://doi.org/10.1016/j.neuron.2009.02.005">论文</a> · <a href="../../literature/murphy-miller-2009.txt">已归档全文</a>。本次核对其引言、Hebbian assembly 对照、V1 场景与放大机制；不把猫 V1 的空间组织直接移植为鼠 V1 的相同结构。</li>
+<li id="r-2">Wang XJ. <em>Probabilistic Decision Making by Slow Reverberation in Cortical Circuits</em>. Neuron, 2002. <a href="https://doi.org/10.1016/S0896-6273(02)01092-9">论文</a> · <a href="../../literature/wang-2002.pdf">已归档全文</a>。用于区分慢竞争吸引子与早期视觉响应，不作为 V1 长期记忆的证据。</li>
+<li id="r-3">Allen Institute. <a href="https://allensdk.readthedocs.io/en/v1.7.1/visual_coding_neuropixels.html">Visual Coding Neuropixels 官方说明</a> · <a href="https://allensdk.readthedocs.io/en/latest/_static/examples/nb/ecephys_optotagging.html">optotagging 教程</a>。官方文档已归档，具体会话可用性待核验。</li>
+<li id="r-4">MICrONS. <a href="https://tutorial.microns-explorer.org/background.html">官方背景与数据说明</a> · <a href="https://tutorial.microns-explorer.org/faq.html">常见问题</a>。官方文档已归档。本方案只将其作为候选结构来源，不据此认定网络无标度。</li>
+<li id="r-5">Vogels TP, Sprekeler H, Zenke F, Clopath C, Gerstner W. <em>Inhibitory Plasticity Balances Excitation and Inhibition in Sensory Pathways and Memory Networks</em>. Science, 2011. <a href="https://doi.org/10.1126/science.1211095">DOI</a> · <a href="https://spiral.imperial.ac.uk/handle/10044/1/21441">机构仓储</a> · <a href="../../literature/vogels-2011.pdf">本地作者接受稿</a>。已核对正文的学习机制与静默细胞组；归档稿标题为“sensory processing and Hebbian assemblies”，与发表题名不同。不据此认定真实 V1 已验证该规则，也不在本轮复现原始规则。</li>
+</ol>
+<p><a href="../../literature/research-plan-sources.json">来源检查与访问缺口</a></p></div></main></div><script>document.getElementById("tt").addEventListener("click",()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"});</script></body></html>

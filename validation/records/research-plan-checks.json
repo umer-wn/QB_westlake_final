@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-25",
+  "kind": "proposal_not_experiment",
+  "mathml_equations": 6,
+  "references": 5,
+  "local_links_missing": 0,
+  "anchor_and_id_checks": "passed",
+  "external_rendering_assets": 0,
+  "real_neural_data_analyzed": false,
+  "browser_validation": "not_run; Chrome permission escalation timed out; no visual QA claimed",
+  "scope_warnings": "Short proposal intentionally has 8 sections and no experimental figures."
+}

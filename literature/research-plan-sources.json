@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-25",
+  "status": "proposal_only_no_neural_data_analysis",
+  "sources": [
+    {
+      "file": "murphy-miller-2009.txt",
+      "source_url": "https://doi.org/10.1016/j.neuron.2009.02.005",
+      "sha256": "7d879fe64f89234d11a432831fa5314d4e3b853521708cce7f20c752b819720d",
+      "review_date": "2026-11-25",
+      "review_scope": "Previously archived full text; re-read introduction, assembly comparison, V1 and amplification/attractor distinction."
+    },
+    {
+      "file": "wang-2002.pdf",
+      "source_url": "https://doi.org/10.1016/S0896-6273(02)01092-9",
+      "sha256": "8f6dd817a9c18c4485e474ad8f8f638310fc5c77bb138c3d57cdd2afb6a1cba3",
+      "review_date": "2026-11-25",
+      "review_scope": "Previously archived full text; re-read competition, persistence, LIP and comparison with V1."
+    },
+    {
+      "file": "vogels-2011.pdf",
+      "source_url": "https://spiral.imperial.ac.uk/bitstreams/886f1704-b2ef-4caf-92ee-23a531442bf4/download",
+      "sha256": "b6223f9f16005174651d344b74c5e47a9932dbabf858f37567d022a98093b616",
+      "review_date": "2026-11-25",
+      "review_scope": "Author accepted manuscript from institutional repository. Read main text, plasticity mechanism, assembly stabilization and non-attractor recall. Manuscript title differs from published title. Exact STDP rule and erratum are not reproduced."
+    },
+    {
+      "file": "allen-visual-coding.html",
+      "source_url": "https://allensdk.readthedocs.io/en/v1.7.1/visual_coding_neuropixels.html",
+      "sha256": "3d2a47e70c42d90df12ac022bb5840f80fb7fc3fe7f52e52c646318c78fbd815",
+      "review_date": "2026-11-25",
+      "review_scope": "Official complete guide read: passive visual design, units/QC, stimulus sets, NWB and running/pupil metadata."
+    },
+    {
+      "file": "allen-optotagging.html",
+      "source_url": "https://allensdk.readthedocs.io/en/latest/_static/examples/nb/ecephys_optotagging.html",
+      "sha256": "c6f914f54e7c675875b1e6229256ae2f1c4bb9c38b5d50a3168599b3e8578575",
+      "review_date": "2026-11-25",
+      "review_scope": "Official tutorial inspected: genotypes, optical protocols, false-positive and false-negative caveats, evoked vs baseline example. No session downloaded."
+    },
+    {
+      "file": "allen-vb-manifest.html",
+      "source_url": "https://allensdk.readthedocs.io/en/v2.16.1/_static/examples/nb/visual_behavior_neuropixels_dataset_manifest.html",
+      "sha256": "b129e9c2fe67c8c4395acb889d875be052b79fb1ff0adf243e6a57c54e7f58ad",
+      "review_date": "2026-11-25",
+      "review_scope": "Official manifest read for dataset distinction and genotype subset; not used as Visual Coding session metadata."
+    },
+    {
+      "file": "microns-background.html",
+      "source_url": "https://tutorial.microns-explorer.org/background.html",
+      "sha256": "6a2d5322673edf1af80b9104bba9997dc145a5937bf8df9a94fba3f890adff75",
+      "review_date": "2026-11-25",
+      "review_scope": "Official background inspected: matched functional/EM acquisition, cell diversity and scope."
+    },
+    {
+      "file": "microns-faq.html",
+      "source_url": "https://tutorial.microns-explorer.org/faq.html",
+      "sha256": "1c86033df9742df272b46118507f3f52f08634498e58957433c4b899ed78c965",
+      "review_date": "2026-11-25",
+      "review_scope": "Official FAQ read: connectivity/annotation access, DANDI functional NWB, volume and segmentation errors, version locking and caution about old v117 bulk table."
+    }
+  ],
+  "access_notes": [
+    "Web search retrieval later failed; known official URLs were retrieved with approved shell network access.",
+    "Guessed MICrONS quickstart URL returned 404; use official FAQ links instead.",
+    "No authenticated dataset queries, session screening, neural recordings or connectome tables downloaded.",
+    "No claim of scale-free anatomy, biological Hebbian learning or observed attractors established."
+  ]
+}
