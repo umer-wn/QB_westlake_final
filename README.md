@@ -1,4 +1,4 @@
-# E/I 神经网络与定量生物学
+﻿# E/I 神经网络与定量生物学
 
 从 [项目导航](docs/index.html) 开始阅读。当前包含选题报告、最小 E/I 网络、交互演示，以及谱、噪声和记忆的四组实验。已有实验使用合成数据；真实数据研究尚未实施。用户原有问题保存在 notes。
 
@@ -6,7 +6,7 @@
 
 | 目的 | 入口 |
 |---|---|
-| 比较光栅切换与吸引子 | [两轮实验记录](experiments/grating_feedback/index.html) |
+| 比较光栅切换与吸引子 | [光栅实验记录](experiments/grating_feedback/index.html) |
 | 调节 E/I 数量和连接强度 | [交互模型](apps/ei_explorer.html) |
 | 理解特征值、暂态放大、噪声和记忆 | [深入讲解](docs/deep_dive/neural-deep-dive.html) |
 | 选择下一步定量生物学问题 | [视觉表征、学习与状态切换](docs/research_plan/index.html) |
