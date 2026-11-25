@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>条纹消失之后 · 一次视觉状态切换实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e34;background:#f8f8f2;font:17px/1.85 system-ui,"Microsoft YaHei",sans-serif}main{max-width:920px;margin:auto;padding:24px clamp(16px,5vw,64px) 60px;background:white}header{padding:18px 0;border-bottom:2px solid #276864}h1,h2,h3{line-height:1.4;text-wrap:balance}h1{font-size:clamp(32px,6vw,58px);margin:.2em 0}h2{margin:2em 0 .5em;color:#155451}strong{color:#143e47}aside,figure,pre{margin:18px 0;padding:16px;background:#edf4f0;border-radius:8px}aside{border-left:4px solid #43817c}figcaption{font-size:.92em;margin-top:10px}img{display:block;width:100%;height:auto}a{color:#155f83}nav{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px}.cards{display:flex;gap:16px;flex-wrap:wrap}.card{flex:1;min-width:110px;text-align:center}.stripe{height:70px;border:1px solid #777;background:repeating-linear-gradient(var(--angle),#193444 0 6px,#faf9eb 6px 12px)}pre{overflow:auto;font:15px/1.7 monospace}.equation{font:1.12em/1.9 Georgia,serif;padding-left:12px}table{border-collapse:collapse;width:100%}td,th{padding:7px;text-align:left;border-bottom:1px solid #ccd8d6}small{color:#435952}@media print{main{max-width:none;padding:0}nav{display:none}figure,aside{break-inside:avoid}}
+</style><main><header><small>计算机本科生实验讲义 · 群体动力学</small><h1>条纹消失之后</h1><p><strong>一句话概括</strong>　为了弄清视觉网络怎样更新已经稳定的取向偏好，我们在模型里短暂换上反向光栅，发现即使撤图时兴奋性群体仍偏好旧取向，随后也可能翻转到新取向，说明判断这次刺激是否改写了状态，需要同时知道兴奋和抑制两个群体的活动。</p></header>
+<nav aria-label="讲义目录"><a href="#input">输入与模型</a><a href="#switch">换图</a><a href="#blank">撤图</a><a href="#pulse">寻找阈值</a><a href="#phase">解释翻转</a><a href="#code">复现实验</a></nav>
+<h2 id="input">屏幕上一幅图，程序里两个数</h2>
+<p>想象屏幕上先出现一组水平条纹，过一会儿换成竖直条纹。你可以问网络“现在更像看到了哪一种”，也可以关掉屏幕，等它安静下来，再问“刚才那一下有没有留下影响”。三轮实验分别用换图、关屏和短暂闪现来回答这两个问题。</p>
+<figure><div class="cards"><div class="card"><div class="stripe" style="--angle:0deg"></div>0° 水平<br><b>u = +0.65</b></div><div class="card"><div class="stripe" style="--angle:45deg"></div>斜向 45°<br><b>u = 0</b></div><div class="card"><div class="stripe" style="--angle:90deg"></div>90° 竖直<br><b>u = −0.65</b></div></div><figcaption>图 1　取向编码示意。模型接收两种取向通道的输入差 u = A cos(2θ)。条纹转 180° 后取向相同，所以角度要乘二。斜纹和空白都能给出零差值，这个简化模型区分不了它们。</figcaption></figure>
+<aside><b>生物插页 · E 和 I</b>　兴奋性细胞的输出倾向于推动下游细胞活动，抑制性细胞的输出倾向于压低下游活动。我们在每一类细胞内部比较两群细胞，一群偏好水平，一群偏好竖直。假如它们的平均活动分别为 0.3 和 0.7，差值就是 −0.4，表示竖直通道占优。两个群体本身都有正的活动。</aside>
+<p>程序用 e 记录兴奋性群体的取向差，用 i 记录抑制性群体的取向差。只看 e 的符号就能读出当前偏好，但要算出下一刻的 e，程序还要读 i。模型继承了项目中非线性记忆实验的两个状态变量，并给外部输入加上了取向含义。</p>
+<div class="equation">de/dt = −e + tanh(2.4e − gi + u)<br>di/dt = 2[−i + tanh(e)]</div>
+<p>把第一行读成一次更新。原有活动会因 −e 衰减，同取向群体的自激项 2.4e 帮助保留旧偏好，−gi 提供反向反馈，u 带来屏幕上的新信息。第二行让 i 追随 e，并以有限速度更新。g 是本次实验调节的抑制反馈强度，g = 1 对应原记忆实验的设置。</p>
+<aside><b>数学插页 · 把导数看作更新速度</b>　de/dt 为正，e 下一刻增大。为负，e 下一刻减小。把它乘一个很短的时间步 Δt，就能近似得到这一步的改变量。tanh 把很大的正负输入压到接近 +1 或 −1，给反馈加上饱和效应。时间以 E 的时间常数计，一个单位究竟对应多少毫秒需要实验校准。</aside>
+<pre>读取同一时刻的 e、i 和输入 u
+用第一行方程求 e 的速度，用第二行求 i 的速度
+同时更新两个变量，保存 (时间, e, i)
+到达换图或撤图时刻后，改变 u，继续积分</pre>
+<h2 id="switch">第一轮　换图以后，旧偏好多久让位？</h2>
+<p>从 e = i = 0 开始，水平光栅呈现 8 个单位，再换上等强的竖直光栅并保持 16 个单位。每次只改 g。计时从换图开始，到 e 首次小于零结束，这测量的是兴奋性群体何时第一次偏向新取向。</p>
+<figure><img src="{{FEEDBACK}}" alt="三列反馈强度的换图和撤图轨迹"><figcaption>图 2　先横读上排。三列的 g 依次为 0、1、1.8，蓝实线是 e，橙虚线是 i，竖线表示换图。再读下排，时间轴改从撤图开始，两种颜色代表两种提示历史，竖线表示施加小扰动。上下排颜色的含义不同。</figcaption></figure>
+<table><tr><th>反馈强度 g</th><th>首次翻转用时</th><th>撤图后保留的偏好</th></tr><tr><td>0</td><td>16 单位内未翻转</td><td>约 ±0.982</td></tr><tr><td>1</td><td>2.18</td><td>约 ±0.891</td></tr><tr><td>1.8</td><td>0.98</td><td>约 0</td></tr></table>
+<p>换图瞬间，e 和 i 都还偏正。新的 u 已经是负的，−gi 也为负，两项都推动 e 离开旧状态。在测试的三种设置中，增强抑制反馈加快了切换。只看这个结果容易选最大的 g，但如果任务也要求记住刚看见的取向，就需要看下排。</p>
+<h2 id="blank">第二轮　怎么证明网络真的能记住两种状态？</h2>
+<p>让网络分别看水平和竖直光栅，然后都改为空白。等 30 个单位，给 e 一个相同的小推力 +0.15，再观察 30 个单位。图 2 下排中间的两条线很有意思。屏幕一直空白，一条回到 +0.891，另一条回到 −0.891。此时决定最终结果的是先前的视觉经历。</p>
+<aside><b>数学插页 · 固定点与吸引子</b>　把某个 (e, i) 代入方程，如果两行的速度都为零，这就是固定点。若从旁边出发也会逐渐回到它，这个点就是局部吸引子。可以想象用手推一下小球再松开，观察它是否回到原处。实验中那一下 +0.15 的作用就是测试返回。</aside>
+<p>程序还在固定点附近计算了雅可比矩阵。它记录“把一个变量改一点，会怎样改变两条方程的速度”。在 g = 1 时，两侧固定点的特征值中最大实部约为 −0.656，小扰动最终衰减。中间零点的最大实部为 +0.643，某些方向上的微小偏离会增长。因此这组方程确实有两个局部吸引子。g 增到 1.8 后，两种提示的轨迹都回到零附近，换图虽快，这两种历史在空白期也逐渐失去了区别。</p>
+<h2 id="pulse">第三轮　新条纹只闪一下，多久足以改写记忆？</h2>
+<p>这次让每个试次都从同一个水平偏好的稳定点出发，固定 g = 1，只改变竖直光栅的幅度 A 和呈现时长。撤图后再等待 50 个单位，按最终到达哪个吸引子打标签。程序一共测试 61 种强度和 121 种时长，得到 7,381 个独立条件。</p>
+<figure><img src="{{SCAN}}" alt="反向光栅幅度与时长的改写区域，以及两次临界附近的撤图轨迹"><figcaption>图 3　左图每一格是一次实验。横轴是呈现时长，纵轴是幅度，红色保留旧状态，蓝色进入新状态。固定纵轴高度向右读，第一次遇到蓝色就是这个强度下测得的最短成功时长。右图把撤图时刻对齐为零，跟踪两个接近阈值的例子。</figcaption></figure>
+<p>幅度 0.20 时，测到时长 12 仍没有改写。幅度升到 0.30、0.40、0.80，首个成功的网格时长分别降到 7.3、3.9、1.3。左图虚线约为 0.213，它来自持续施加反向输入时旧固定点消失的条件。红蓝边界则回答有限时长的脉冲撤除后，系统会落到哪里。两者描述的刺激协议不同。</p>
+<aside><b>算法插页 · 为什么 1.661 比表格更精细？</b>　网格时长相隔 0.1。针对 A = 0.65，程序另外取一个失败时长和一个成功时长，模拟中点，再用中点替换同类端点。重复二分后，临界时长落在约 1.6607 至 1.6615 之间。精度描述这个确定性模型的数值边界。</aside>
+<h2 id="phase">最容易漏看的瞬间　条纹撤掉了，活动还在走</h2>
+<p>同样用幅度 0.65，呈现 1.611 个单位后撤图，e 约为 +0.185，最终回到 +0.891。只把时长延到 1.711，撤图时 e 仍为 +0.111，最终却到了 −0.891。两次撤图的一瞬间，若只读 e 的正负，你会给出完全相同的判断。</p>
+<figure><img src="{{PHASE}}" alt="以 e 和 i 为双轴，两条撤图轨迹从正象限走向两个不同的稳定点"><figcaption>图 4　把图 3 右边的两次撤图换一种画法。横轴 e，纵轴 i，每个点同时记录两个变量。方块为撤图瞬间，箭头给出前进方向，星号为最终状态。两条曲线的起点都在右上方，终点却分居零点两侧。</figcaption></figure>
+<p>可以亲手算一次较长脉冲刚结束时的速度。此时 u = 0、e ≈ 0.111、i ≈ 0.367，所以 2.4e − i ≈ −0.101。再代入第一行，de/dt ≈ −0.111 + tanh(−0.101) ≈ −0.212。关掉屏幕后，网络内部仍能推动 e 下降。负速度只说明下一瞬间的方向；确认最终发生改写，还需要沿轨迹积分，图中的星号就是这个检验。</p>
+<aside><b>数学插页 · 吸引域与状态转移</b>　给定空白输入，把所有最终到达同一个吸引子的初态收集起来，得到它的吸引域。若脉冲把 (e, i) 推进另一个吸引域，就已经改变了撤图后的归宿。e 穿过零线才是读出偏好翻转的时刻。两件事可以发生在不同时间。网格中有 96 个条件在撤图时 e 仍为正，最后却稳定在负侧。</aside>
+<h2 id="code">这些结果回答到哪一步？</h2>
+<p>三轮实验用同一条反馈回路解释了两种能力怎样共存。g = 1 时，空白输入允许系统保留两种视觉历史，足够强且足够久的新输入又能把系统从一种历史推到另一种。g = 1.8 时，同样协议下更新更快，但空白期两种历史都回到中性状态。研究的是一个预先具有取向通道的确定性群体模型，尚未分析动物记录。视觉皮层是否也有这两个吸引子，需要独立证据。</p>
+<p>这些结果接续了项目早期的暂态放大与噪声实验。早期问题是稳定网络中的扰动能放大多少，本报告多问了一步，输入撤除后不同轨迹究竟回到同一个终点，还是分别回到不同终点。进一步可固定撤图时的 e，只扫描 i，找出吸引域分界对抑制活动的依赖。[<a href="../deep_dive/neural-deep-dive.html">早期实验和数学推导</a>]</p>
+<details><summary>复现脚本、数值和核对方法</summary><p>在 reports 目录运行下列命令。前两轮使用自适应积分。第三轮用四阶 Runge–Kutta 扫描，将步长从 0.05 减到 0.025 后，全部网格点分类一致。图 4 以记录中的撤图状态重算轨迹，并检查终点。</p>
+<pre>python experiments/grating_feedback/run.py
+python experiments/grating_feedback/pulse_scan.py
+python docs/grating_report/build.py</pre><p><a href="../../experiments/grating_feedback/run.py">换图与撤图脚本</a> · <a href="../../experiments/grating_feedback/results.json">前两轮结果</a> · <a href="../../experiments/grating_feedback/pulse_scan.py">扫描脚本</a> · <a href="../../experiments/grating_feedback/pulse_scan.json">第三轮结果</a></p></details></main></html>
