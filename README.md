@@ -6,6 +6,7 @@
 
 | 目的 | 入口 |
 |---|---|
+| 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 阅读三轮光栅实验图解 | [条纹消失之后](docs/grating_report/index.html) |
 | 比较光栅切换与吸引子 | [光栅实验记录](experiments/grating_feedback/index.html) |
 | 调节 E/I 数量和连接强度 | [交互模型](apps/ei_explorer.html) |
