@@ -76,4 +76,4 @@ git commit -m "说明实际修改结果"
 git log --oneline --decorate
 ```
 
-尚未配置远程仓库。后续代码、报告和图的修改均按上述约定提交。
+远程 `origin` 对应 [QB_westlake_final](https://github.com/umer-wn/QB_westlake_final)，主分支为 `main`。从仓库其他副本核对远端提交可运行 `git ls-remote origin refs/heads/main`，并与本地 `git rev-parse HEAD` 比较。
