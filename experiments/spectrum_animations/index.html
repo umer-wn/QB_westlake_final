@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圆律与 E/I 随机矩阵谱动画</title>
+<style>
+body{max-width:960px;margin:3rem auto;padding:0 1rem;font:17px/1.65 system-ui;color:#182d3a;background:#f5f7f8}
+figure{margin:1.5rem 0 2.5rem} img{display:block;width:100%;height:auto;background:white} figcaption{margin-top:.5rem}
+</style>
+</head>
+<body>
+<a href="../../docs/index.html">项目导航</a>
+<h1>圆律与 E/I 随机矩阵谱动画</h1>
+<p>四组动画使用合成矩阵，依次比较整体缩放、有限规模、E/I 方差异质性和列均值对照。<a href="README.md">方程、参数与复现方式</a></p>
+<h2>整体缩放</h2>
+<figure><img src="01-scale.gif" alt="原始谱盘随权重标准差扩大，归一化谱盘保持固定"><figcaption>固定同一抽样和矩阵维度。橙圈标出理论外半径 R。</figcaption></figure>
+<h2>固定外半径，增加矩阵维度</h2>
+<figure><img src="02-finite-size.gif" alt="沿固定谱半径曲线增加矩阵尺寸，比较径向累计分布"><figcaption>中图展示首个样本，右图汇总 8 张独立矩阵。横轴用归一化半径的平方，虚线是圆律基准。</figcaption></figure>
+<h2>兴奋性比例与方差比</h2>
+<figure><img src="03-ei-map.gif" alt="热图显示内外半径比，标记联动谱散点和面积校正的密度"><figcaption>先扫描兴奋性比例 f，再扫描方差比 α。紫色虚线表示中心高密度区域的近似尺度；橙色虚线表示均匀圆盘的面积密度。</figcaption></figure>
+<h2>列均值与方差对照</h2>
+<figure><img src="04-controls.gif" alt="等方差、异方差以及匹配异方差的零均值模型比较"><figcaption>扫描 α。行平衡使匹配方差的 E/I 均值组和零均值组具有相同主体谱，两条累计曲线重合。</figcaption></figure>
+</body>
+</html>
