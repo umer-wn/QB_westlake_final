@@ -1,35 +1,19 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>一幅条纹怎样进入 V1</title>
-<style>
-body{max-width:1000px;margin:3rem auto;padding:0 1rem;font:17px/1.75 system-ui;color:#304549}h1,h2{line-height:1.35}a{color:#386c75}section{display:flex;gap:1.5rem;flex-wrap:wrap;margin:1.4rem 0}figure{margin:0}canvas{width:130px;height:130px;border:1px solid #cdd7d7;image-rendering:pixelated}button,select{font:inherit}figcaption{font-size:.9rem}small{color:#486066}article{max-width:800px}output{display:block;margin:1rem 0}#rates{width:min(95%,550px);height:auto;image-rendering:auto}</style>
-<a href="../../docs/index.html">项目导航</a><h1>一幅条纹怎样进入初级视觉皮层？</h1>
-<p>选择横纹时，哪些细胞会改变响应？试着再换成相同平均亮度的灰屏。</p>
-<label>刺激 <select id="kind"><option value="vertical">竖纹</option><option value="horizontal">横纹</option><option value="blank">均匀灰屏</option></select></label>　<label><input id="feedback" type="checkbox" checked> 接通 V1 局部 E/I 反馈</label>
-<section><figure><canvas id="pixels"></canvas><figcaption>① 输入像素</figcaption></figure><figure><canvas id="on"></canvas><figcaption>② ON 中心响应</figcaption></figure><figure><canvas id="off"></canvas><figcaption>③ OFF 中心响应</figcaption></figure></section>
-<small>ON 与 OFF 是并行通路。图中颜色越深，模型的局部响应越强。两张响应图使用同一固定色标。</small>
-<h2>同一幅图，32 个皮层细胞各收到多少？</h2>
-<canvas id="rates" width="550" height="140" aria-label="32 个模型细胞的前馈输入和最终活动"></canvas>
-<p>每格代表一个细胞，浅灰柱为丘脑输入，蓝绿柱为网络响应。前 24 个是 E，后 8 个是 I。每组内交替排列竖向和横向感受野，位置各异。</p><output id="summary"></output>
-<article><h2>沿着一条亮纹看信号怎么走</h2>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>从像素到 V1</title>
+<link rel="stylesheet" href="style.css"><main><a href="../../docs/index.html">项目导航</a>
+<h1>跟踪一枚 V1 细胞</h1><p>平移条纹，观察同一排采样点如何从亮纹移到暗纹，再比较这枚细胞的输入与响应。</p>
+<div class="controls"><label>刺激 <select id="kind"><option value="vertical">竖纹</option><option value="horizontal">横纹</option><option value="blank">均匀灰屏</option></select></label>
+<label>平移 <input id="shift" type="range" min="0" max="12" value="0" step=".25"> <output id="offset"></output> px</label>
+<label>细胞 <select id="cell"></select></label><label><input type="checkbox" id="feedback" checked> 接通 E/I 反馈</label></div>
+<div class="panels"><section><h2>视网膜怎样读一个位置？</h2>
+<p>拖动取样框。右侧放大中心周围的 7 × 7 个像素。</p><div class="strip"><figure><canvas id="pixels" width="288" height="288" aria-label="拖动以选择视网膜位置"></canvas><figcaption>输入像素</figcaption></figure><figure><canvas id="zoom" width="140" height="140"></canvas><figcaption id="position"></figcaption></figure></div>
+<p id="local"></p><div class="strip maps"><figure><canvas id="on" width="96" height="96"></canvas><figcaption>ON · 中心较亮</figcaption></figure><figure><canvas id="off" width="96" height="96"></canvas><figcaption>OFF · 中心较暗</figcaption></figure></div></section>
+<section><h2>哪些位置汇入这枚细胞？</h2><p>LGN 保留位置与极性。下图放大左上 20 × 20 像素，点击标记可查看该点。</p><canvas id="field" width="288" height="288"></canvas><p>● ON　■ OFF　颜色越深，位点响应越强。</p><strong id="parts"></strong></section>
+<section><h2>改变条纹，固定感受野</h2><p>同一位置的两枚细胞分别采样竖排和横排位点。每格显示局部像素、实际位点和前馈输入。</p><div id="compare"></div></section>
+<section><h2>反馈如何改变响应？</h2><div id="balance"></div><p id="terms"></p><canvas id="trace" width="540" height="220"></canvas><p>实线为当前设置，虚线为关闭反馈的对照。每次从静息开始，持续呈现同一幅图。</p></section></div>
+<section><h2>32 枚细胞的输入与响应</h2><p>每行是一枚细胞。点击行可追踪该细胞；颜色越深，数值越大。两种条纹共用当前平移量，活动列跟随反馈开关。</p><div id="heat"></div></section><article><h2>沿着一条亮纹看信号怎么走</h2>
 <p><b>眼 → 视网膜。</b> 光落在视杆、视锥上，改变膜电位和递质释放。双极细胞把亮度增加和降低分给不同通路。节细胞比较感受野中心与周围的亮度，并把结果编码成沿视神经传出的脉冲。对一个 ON 中心细胞，中心较亮可增强响应；对 OFF 中心细胞，中心较暗可增强响应。在猫视网膜中，改变照亮的位置会改变节细胞的放电。<a href="https://pubmed.ncbi.nlm.nih.gov/112243/">Baylor 等，1979（视杆光电流）</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/13035466/">Kuffler，1953</a></p>
 <p><b>视网膜 → 丘脑 → V1。</b> 节细胞的轴突经视神经、视交叉和视束到达丘脑外侧膝状体（LGN）。中继细胞把带有空间位置的活动送到 V1，第四层是主要接收层之一。想象一个皮层细胞同时接收竖着排开的几个 ON 输入，旁边再排一列 OFF 输入。一条位置合适的竖亮纹及其暗邻纹可以同时激活多处输入；换成横纹，这些位置就难以同时匹配。猫的配对记录发现，LGN 中心与简单细胞同极性子区重叠时更容易检出单突触连接。<a href="https://pubmed.ncbi.nlm.nih.gov/7477347/">Reid 与 Alonso，1995</a></p>
 <p><b>进入皮层后，E/I 网络做什么？</b> 前馈连接决定每个细胞收到的视觉驱动，局部连接决定细胞怎样相互影响。小鼠实验中，研究者暂时压低皮层活动，仍可测到带取向偏好的丘脑兴奋性输入，皮层回路又放大了这种输入。另一项小鼠实验发现，较宽取向范围的抑制可在其测量条件下使简单细胞的输出调谐变尖。这里的 ON/OFF 指亮暗偏好，E/I 指皮层细胞输出突触的作用方向。<a href="https://pubmed.ncbi.nlm.nih.gov/23933748/">Lien 与 Scanziani，2013</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/21835349/">Liu 等，2011</a></p>
 <h2>这个教学模型还原到哪一步？</h2>
 <p>刺激选择只生成像素。编码器逐像素计算“中心亮度减去周围平均亮度”，把正值和负值的幅度分别放进 ON 和 OFF 图。LGN 在这里保留这两张图的位置与极性。每个 V1 细胞按预设空间连线汇集输入，得到自己的 hᵢ。最后用固定随机 E/I 连接更新 32 个活动率。取向偏好的来源是前馈连线的几何排列；切换反馈可以检验局部回路对同一输入的影响。</p>
-<p>这是稳态活动率的教学模拟。光化学、脉冲时序、LGN 的增益调节均已简化，连接强度和时间尺度为演示设定。灰屏的零响应表示模型的对比驱动为零，真实细胞还可有自发放电。<a href="README.md">方程、参数与对照</a></p></article>
-<script src="model.js"></script><script>
-const get=id=>document.getElementById(id), weights=connections();
-function map(id,values,input){
- const c=get(id);c.width=c.height=side;const ctx=c.getContext('2d'),img=ctx.createImageData(side,side);
- values.forEach((v,i)=>{const gray=Math.round(255*(input?v:1-Math.min(1,v/0.22)));img.data.set([gray,gray,gray,255],i*4)});ctx.putImageData(img,0,0);
-}
-function update(){
- const pixels=stimulus(get('kind').value),{on,off,drive}=encode(pixels),r=response(drive,weights,get('feedback').checked);
- map('pixels',pixels,true);map('on',on,false);map('off',off,false);
- const ctx=get('rates').getContext('2d');ctx.clearRect(0,0,550,140);
- r.forEach((v,j)=>{const x=8+16*j;ctx.fillStyle='#bfc8c9';ctx.fillRect(x,112-drive[j]*220,6,drive[j]*220);ctx.fillStyle='#517b82';ctx.fillRect(x+6,112-v*220,6,v*220)});
- ctx.fillStyle='#354849';ctx.fillText('E',8,132);ctx.fillText('I',392,132);
- const e=r.slice(0,24),avg=p=>e.reduce((a,v,i)=>a+(i%2===p?v:0),0)/12;
- get('summary').textContent='E 群体平均响应（模型单位）　竖向 '+avg(0).toFixed(3)+'　横向 '+avg(1).toFixed(3);
-}
-get('kind').onchange=get('feedback').onchange=update;update();
-</script></html>
+<p>这是稳态活动率的教学模拟。光化学、脉冲时序、LGN 的增益调节均已简化，连接强度和时间尺度为演示设定。灰屏的零响应表示模型的对比驱动为零，真实细胞还可有自发放电。<a href="README.md">方程、参数与对照</a></p></article></main><script src="model.js"></script><script src="viewer.js"></script></html>
