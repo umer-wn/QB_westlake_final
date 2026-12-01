@@ -9,6 +9,7 @@
 | 理解自旋玻璃与神经系统的建模联系 | [五篇论文导读](docs/spin_spectrum/neural_models.html) |
 | 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 查看圆律与 E/I 参数扫描动画 | [四组谱动画](experiments/spectrum_animations/index.html) |
+| 理解光栅如何输入 E/I 模型 | [当前输入数据流](experiments/grating_animations/input-flow.png) |
 | 观看光栅切换与 E 群体响应 | [方向切换 GIF](experiments/grating_animations/orientation-switch.gif) |
 | 阅读三轮光栅实验图解 | [条纹消失之后](docs/grating_report/index.html) |
 | 比较光栅切换与吸引子 | [光栅实验记录](experiments/grating_feedback/index.html) |
