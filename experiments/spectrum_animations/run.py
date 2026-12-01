@@ -5,7 +5,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import Circle, Rectangle
 import numpy as np
 from PIL import Image
 
@@ -15,18 +16,39 @@ SEED = 20261201
 SIZES = [32, 48, 64, 96, 128, 192, 256]
 ALPHAS = np.unique(np.r_[np.geomspace(0.04, 25, 65), 1])
 plt.rcParams.update({
-    "figure.facecolor": "#0b1220", "axes.facecolor": "#101c2c",
-    "axes.edgecolor": "#52667c", "axes.labelcolor": "#a6bbcf",
-    "xtick.color": "#a6bbcf", "ytick.color": "#a6bbcf",
-    "text.color": "#e5f3ff", "font.size": 9, "legend.frameon": False,
-    "savefig.facecolor": "#0b1220",
+    "figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff",
+    "axes.edgecolor": "#a4adb3", "axes.labelcolor": "#4d5960",
+    "xtick.color": "#4d5960", "ytick.color": "#4d5960",
+    "text.color": "#344149", "font.size": 9, "legend.frameon": False,
+    "savefig.facecolor": "#ffffff",
 })
+
+
+HEATMAP = LinearSegmentedColormap.from_list(
+    "muted teal", ["#f2f4f1", "#acc1c1", "#506e77"],
+)
+
+
+def progress(fig, *metrics, fixed=""):
+    width = min(0.24, 0.78 / len(metrics))
+    for index, (label, value, fraction) in enumerate(metrics):
+        ax = fig.add_axes([0.07 + index * (width + 0.04), 0.90, width, 0.085])
+        ax.set_axis_off()
+        ax.text(0, 0.89, label, va="top", transform=ax.transAxes)
+        ax.text(1, 0.89, value, va="top", ha="right", transform=ax.transAxes,
+                fontfamily="monospace")
+        ax.add_patch(Rectangle((0, 0.04), 1, 0.12, fc="#e7ecec", ec="none"))
+        ax.add_patch(Rectangle((0, 0.04), np.clip(fraction, 0, 1), 0.12,
+                               fc="#688b91", ec="none"))
+    if fixed:
+        fig.text(0.97, 0.975, fixed, va="top", ha="right", fontfamily="monospace")
 
 
 def render(name, parameters, draw):
     frames = []
     for parameter in parameters:
-        fig = plt.figure(figsize=(10, 4), dpi=90, layout="constrained")
+        fig = plt.figure(figsize=(10, 4), dpi=120, layout="constrained")
+        fig.get_layout_engine().set(rect=(0, 0, 1, 0.88))
         draw(fig, parameter)
         fig.canvas.draw()
         frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB"))
@@ -38,26 +60,28 @@ def render(name, parameters, draw):
 
 
 def spectrum(ax, values, radius, limit, title, inner=None):
-    ax.scatter(values.real, values.imag, s=5, alpha=0.72, color="#52e3ff", linewidths=0)
-    ax.add_patch(Circle((0, 0), radius, fill=False, color="#ffcb76", lw=0.8))
+    ax.scatter(values.real, values.imag, s=5, alpha=0.72, color="#547d86", linewidths=0)
+    ax.add_patch(Circle((0, 0), radius, fill=False, color="#a18160", lw=0.8))
     if inner is not None:
-        ax.add_patch(Circle((0, 0), inner, fill=False, color="#e49cff", ls="--"))
+        ax.add_patch(Circle((0, 0), inner, fill=False, color="#89758e", ls="--"))
     ax.set(xlim=(-limit, limit), ylim=(-limit, limit), aspect="equal",
            xlabel="Re", ylabel="Im")
     ax.text(0.04, 0.95, title, transform=ax.transAxes, va="top", fontsize=8)
-    ax.axhline(0, color="#52667c", lw=0.4, zorder=0)
-    ax.axvline(0, color="#52667c", lw=0.4, zorder=0)
+    ax.axhline(0, color="#a4adb3", lw=0.4, zorder=0)
+    ax.axvline(0, color="#a4adb3", lw=0.4, zorder=0)
 
 
 def radial(ax, samples):
-    ax.plot([0, 1], [0, 1], color="#ffcb76", ls="--", label="Circular law")
-    for label, values in samples:
+    ax.plot([0, 1], [0, 1], color="#a18160", ls="--", label="Circular law")
+    for (label, values), color, style in zip(
+        samples, ["#547d86", "#647493", "#907a91"], ["-", "-", ":"]
+    ):
         area = np.sort(np.abs(values) ** 2)
         ranks = np.arange(1, len(area) + 1) / len(area)
         at_one = np.clip(area, 0, 1)
         deviation = max(np.max(ranks - at_one), np.max(at_one - (ranks - 1 / len(area))))
         ax.step(np.r_[0, area, max(1.3, area[-1])], np.r_[0, ranks, 1], where="post",
-                label=f"{label} (D={deviation:.3f})")
+                color=color, ls=style, label=f"{label} (D={deviation:.3f})")
     ax.set(xlim=(0, 1.3), ylim=(0, 1.03), xlabel="(|λ| / R)²",
            ylabel="Cumulative fraction")
     ax.legend(loc="upper left", fontsize=8)
@@ -93,7 +117,8 @@ def main():
 
     def scale(fig, radius):
         left, right = fig.subplots(1, 2)
-        fig.suptitle(f"S {n}     σ {radius / np.sqrt(n):.4f}     R {radius:.2f}", x=0.02, ha="left", fontfamily="monospace")
+        progress(fig, ("σ", f"{radius / np.sqrt(n):.4f}", (radius - 0.25) / 1.15),
+                 fixed=f"S {n}    R {radius:.2f}")
         spectrum(left, radius * base, radius, 1.65, "λ")
         spectrum(right, base, 1, 1.3, "λ / R")
 
@@ -120,8 +145,9 @@ def main():
         values = np.concatenate([*prior_clouds[size], clouds[size][:count]])
         spectrum(left, values, 1, 1.28, "λ / R")
         radial(right, [("Samples", values)])
-        fig.suptitle(f"S {size:<3}    σ {sigma:.4f}    R {RADIUS:.2f}    n {len(values)}",
-                     x=0.02, ha="left", fontfamily="monospace")
+        progress(fig, ("S", str(size), (size - SIZES[0]) / (SIZES[-1] - SIZES[0])),
+                 ("n", f"{len(values):,}", len(values) / (8 * sum(SIZES))),
+                 fixed=f"σ {sigma:.4f}    R {RADIUS:.2f}")
 
     # Keep existing points as each matrix size contributes another batch.
     size_frames = [(size, count) for size in SIZES for count in
@@ -139,23 +165,24 @@ def main():
         f = ne / n
         ratio = inner_ratio(f, alpha)
         mesh = left.pcolormesh(fraction_grid, alpha_grid, ratios, vmin=0, vmax=1,
-                               shading="auto", cmap="viridis")
+                               shading="auto", cmap=HEATMAP)
         left.axhline(1, color="white", ls=":", lw=1)
         left.scatter(f, alpha, fc="white", ec="black", s=45)
-        left.set(xlabel="Excitatory fraction f", ylabel="Variance ratio alpha", yscale="log")
-        fig.colorbar(mesh, ax=left, label="Inner scale / R")
+        left.set(xlabel="f", ylabel="α", yscale="log")
+        fig.colorbar(mesh, ax=left, label="Rinner / R")
         _, values = balanced_spectra(noise, f, alpha)
         spectrum(middle, values / RADIUS, 1, 1.3, "λ / R", ratio)
         edges = np.linspace(0, 1.4, 12)
         counts, _ = np.histogram(np.abs(values / RADIUS), bins=edges)
         density = counts / (len(values) * np.pi * np.diff(edges**2))
-        right.stairs(density, edges, color="#52e3ff")
-        right.hlines(1 / np.pi, 0, 1, color="#ffcb76", ls="--")
-        right.axvline(ratio, color="#e49cff", ls="--")
+        right.stairs(density, edges, color="#547d86")
+        right.hlines(1 / np.pi, 0, 1, color="#a18160", ls="--")
+        right.axvline(ratio, color="#89758e", ls="--")
         right.set(xlim=(0, 1.4), ylim=(0, 4.5), xlabel="Normalized radius",
                   ylabel="Area density")
-        fig.suptitle(f"f {f:.3f}    α {alpha:.3f}    R {RADIUS:.2f}    Rinner/R {ratio:.3f}",
-                     x=0.02, ha="left", fontfamily="monospace")
+        progress(fig, ("f", f"{f:.3f}", f),
+                 ("α", f"{alpha:.3f}", np.log(alpha / 0.08) / np.log(25 / 0.08)),
+                 ("Rinner / R", f"{ratio:.3f}", ratio))
 
     fractions = np.linspace(0.12, 0.88, 49)
     path = [(f, 0.08) for f in fractions] + [(0.88, a) for a in np.unique(np.r_[np.geomspace(0.08, 25, 57)[1:], 1])]
@@ -171,8 +198,8 @@ def main():
         radial(right, [("Equal variance", equal / RADIUS),
                        ("Scanned E/I", ei / RADIUS),
                        ("Matched zero mean", zero_mean / RADIUS)])
-        fig.suptitle(f"f 0.500    α {alpha:.3f}    R {RADIUS:.2f}",
-                     x=0.02, ha="left", fontfamily="monospace")
+        progress(fig, ("α", f"{alpha:.3f}", np.log(alpha / ALPHAS[0]) / np.log(ALPHAS[-1] / ALPHAS[0])),
+                 fixed=f"f 0.500    R {RADIUS:.2f}")
 
     render("04-controls", ALPHAS, controls)
 
