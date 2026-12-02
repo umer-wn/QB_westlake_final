@@ -80,6 +80,11 @@ def radial(ax, samples):
         ranks = np.arange(1, len(area) + 1) / len(area)
         at_one = np.clip(area, 0, 1)
         deviation = max(np.max(ranks - at_one), np.max(at_one - (ranks - 1 / len(area))))
+        if label == "Matched zero mean":
+            indices = np.arange(0, len(area), 6)
+            ax.scatter(area[indices], ranks[indices], s=20, facecolors="none",
+                       edgecolors="#975f48", label=label, zorder=6)
+            continue
         ax.step(np.r_[0, area, max(1.3, area[-1])], np.r_[0, ranks, 1], where="post",
                 color=color, ls=style, label=f"{label} (D={deviation:.3f})")
     ax.set(xlim=(0, 1.3), ylim=(0, 1.03), xlabel="(|λ| / R)²",
@@ -115,12 +120,16 @@ def main():
     noise = rng.standard_normal((n, n))
     base = np.linalg.eigvals(noise / np.sqrt(n))
 
+    fresh_rng = np.random.default_rng(SEED + 1)
+
     def scale(fig, radius):
-        left, right = fig.subplots(1, 2)
+        left, middle, right = fig.subplots(1, 3)
         progress(fig, ("σ", f"{radius / np.sqrt(n):.4f}", (radius - 0.25) / 1.15),
                  fixed=f"S {n}    R {radius:.2f}")
         spectrum(left, radius * base, radius, 1.65, "λ")
-        spectrum(right, base, 1, 1.3, "λ / R")
+        spectrum(middle, base, 1, 1.3, "Same draw: λ / R")
+        fresh = fresh_rng.normal(0, radius / np.sqrt(n), (n, n))
+        spectrum(right, np.linalg.eigvals(fresh) / radius, 1, 1.3, "Independent draw: λ / R")
 
     render("01-scale", np.linspace(0.25, 1.4, 65), scale)
 
@@ -144,7 +153,15 @@ def main():
         sigma = RADIUS / np.sqrt(size)
         values = np.concatenate([*prior_clouds[size], clouds[size][:count]])
         spectrum(left, values, 1, 1.28, "λ / R")
-        radial(right, [("Samples", values)])
+        u = np.abs(values)
+        edges = np.linspace(0, max(1.4, max(abs(v).max() for v in clouds.values())), 24)
+        counts, _ = np.histogram(u, edges)
+        right.stairs(counts / (len(u) * np.diff(edges)), edges, color="#547d86", label="Sample density")
+        right.plot([0, 1, 1, edges[-1]], [0, 2, 0, 0], "--", color="#a18160", label="Uniform disk: 2u")
+        right.axvline(1, lw=.7, color="#777777")
+        right.set(xlabel="Distance from centre   u = |λ| / R", ylabel="Fraction per unit radius",
+                  ylim=(0, 3.5), title=f"Outside bulk circle: {(u > 1).sum()} / {len(u)}")
+        right.legend(fontsize=8)
         progress(fig, ("S", str(size), (size - SIZES[0]) / (SIZES[-1] - SIZES[0])),
                  ("n", f"{len(values):,}", len(values) / (8 * sum(SIZES))),
                  fixed=f"σ {sigma:.4f}    R {RADIUS:.2f}")
@@ -178,8 +195,8 @@ def main():
         right.stairs(density, edges, color="#547d86")
         right.hlines(1 / np.pi, 0, 1, color="#a18160", ls="--")
         right.axvline(ratio, color="#89758e", ls="--")
-        right.set(xlim=(0, 1.4), ylim=(0, 4.5), xlabel="Normalized radius",
-                  ylabel="Area density")
+        right.set(xlim=(0, 1.4), ylim=(0, 4.5), xlabel="Annulus radius   u = |λ| / R",
+                  ylabel="Fraction per unit disk area")
         progress(fig, ("f", f"{f:.3f}", f),
                  ("α", f"{alpha:.3f}", np.log(alpha / 0.08) / np.log(25 / 0.08)),
                  ("Rinner / R", f"{ratio:.3f}", ratio))
@@ -187,6 +204,19 @@ def main():
     fractions = np.linspace(0.12, 0.88, 49)
     path = [(f, 0.08) for f in fractions] + [(0.88, a) for a in np.unique(np.r_[np.geomspace(0.08, 25, 57)[1:], 1])]
     render("03-ei-map", path, ei_map)
+
+    # Paired equal-variance example, analogous to the two conditions in Fig. 1.
+    signs = np.repeat([2., -2.], n // 2)
+    raw = (noise + signs) / np.sqrt(n)
+    constrained = raw - raw.mean(axis=1, keepdims=True)
+    fig, axes = plt.subplots(1, 2, figsize=(8, 3.8), layout="constrained")
+    pair = [np.linalg.eigvals(matrix) for matrix in (raw, constrained)]
+    limit = max(1.3, max(np.abs(v).max() for v in pair) + .12)
+    for ax, values, title in zip(axes, pair, ["Mean balance only", "Each row sums to zero"]):
+        spectrum(ax, values, 1, limit, title)
+        ax.set_title(f"max |λ| = {np.abs(values).max():.3f}")
+    fig.savefig(OUT / "row-balance.png", dpi=150)
+    plt.close(fig)
 
     _, equal = balanced_spectra(noise, 0.5, 1)
 
