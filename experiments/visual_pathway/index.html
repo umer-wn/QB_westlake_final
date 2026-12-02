@@ -5,9 +5,9 @@
 <label>平移 <input id="shift" type="range" min="0" max="12" value="0" step=".25"> <output id="offset"></output> px</label>
 <label>细胞 <select id="cell"></select></label><label><input type="checkbox" id="feedback" checked> 接通 E/I 反馈</label></div>
 <div class="panels"><section><h2>视网膜怎样读一个位置？</h2>
-<p>拖动取样框。右侧放大中心周围的 7 × 7 个像素。</p><div class="strip"><figure><canvas id="pixels" width="288" height="288" aria-label="拖动以选择视网膜位置"></canvas><figcaption>输入像素</figcaption></figure><figure><canvas id="zoom" width="140" height="140"></canvas><figcaption id="position"></figcaption></figure></div>
-<p id="local"></p><div class="strip maps"><figure><canvas id="on" width="96" height="96"></canvas><figcaption>ON · 中心较亮</figcaption></figure><figure><canvas id="off" width="96" height="96"></canvas><figcaption>OFF · 中心较暗</figcaption></figure></div></section>
-<section><h2>哪些位置汇入这枚细胞？</h2><p>LGN 保留位置与极性。下图放大左上 20 × 20 像素，点击标记可查看该点。</p><canvas id="field" width="288" height="288"></canvas><p>● ON　■ OFF　颜色越深，位点响应越强。</p><strong id="parts"></strong></section>
+<p>所有皮层细胞共享这两张 ON/OFF 图。拖动取样框查看一个位置，切换细胞时保留该位置。</p><div class="strip"><figure><canvas id="pixels" width="288" height="288" aria-label="拖动以选择视网膜位置"></canvas><figcaption>输入像素</figcaption></figure><figure><canvas id="zoom" width="140" height="140"></canvas><figcaption id="position"></figcaption></figure></div>
+<p id="local"></p><p id="route"></p><div class="strip maps"><figure><canvas id="on" width="96" height="96"></canvas><figcaption>ON · 中心较亮</figcaption></figure><figure><canvas id="off" width="96" height="96"></canvas><figcaption>OFF · 中心较暗</figcaption></figure></div></section>
+<section><h2>哪些位置汇入这枚细胞？</h2><p>丘脑外侧膝状体（LGN）在模型中按原坐标转发 ON/OFF 信号。圆点从 ON 图取值，方块从 OFF 图取值，加总后形成所选细胞的输入。下图放大左上 20 × 20 像素，点击标记可查看该点。</p><canvas id="field" width="288" height="288"></canvas><p>● ON　■ OFF　颜色越深，位点响应越强。</p><strong id="parts"></strong></section>
 <section><h2>改变条纹，固定感受野</h2><p>同一位置的两枚细胞分别采样竖排和横排位点。每格显示局部像素、实际位点和前馈输入。</p><div id="compare"></div></section>
 <section><h2>反馈如何改变响应？</h2><div id="balance"></div><p id="terms"></p><canvas id="trace" width="540" height="220"></canvas><p>实线为当前设置，虚线为关闭反馈的对照。每次从静息开始，持续呈现同一幅图。</p></section></div>
 <section><h2>32 枚细胞的输入与响应</h2><p>每行是一枚细胞。点击行可追踪该细胞；颜色越深，数值越大。两种条纹共用当前平移量，活动列跟随反馈开关。</p><div id="heat"></div></section><section id="matrix"><h2>连接矩阵怎样改变同一组视觉输入？</h2>

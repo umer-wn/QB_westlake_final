@@ -53,6 +53,10 @@ function inspect() {
   const zoom = el('zoom').getContext('2d');
   zoom.strokeStyle='#b07150';zoom.lineWidth=3;zoom.strokeRect(60,60,20,20);
   el('position').textContent='中心 ('+x+', '+y+')';
+  const positive = fields[cell].positive.includes(probe);
+  const negative = fields[cell].negative.includes(probe);
+  const route = positive ? '读取此处 ON' : negative ? '读取此处 OFF' : '未连接此位置';
+  el('route').textContent = nameOf(cell)+' · '+route;
   el('local').textContent='中心 '+fmt(pixels[probe])+' − 邻域均值 '+fmt(mean[probe])+' = '+fmt(on[probe]-off[probe])+'　｜　ON '+fmt(on[probe])+' · OFF '+fmt(off[probe]);
 }
 
@@ -125,7 +129,7 @@ function heatmap() {
 }
 
 function selectCell(j) {
-  cell=j;el('cell').value=j;probe=fields[j].positive[5];paint();
+  cell=j;el('cell').value=j;paint();
 }
 function paint() {
   visible=cases[el('kind').value];
