@@ -39,14 +39,19 @@ const fields = Array.from({length: 32}, (_, j) => {
   return {positive, negative: positive.map(i => i + (vertical ? 6 : 6*side)), phase};
 });
 
-function connections() {
-  let seed = 42;
+function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42) {
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  return Array.from({length: 32}, (_, i) => Array.from({length: 32}, (_, j) =>
-    i === j || random() > 0.3 ? 0 : random() * (j < 24 ? 0.14 : -0.35)));
+  return Array.from({length: 32}, (_, i) => Array.from({length: 32}, (_, j) => {
+    if (i === j || random() > 0.3) return 0;
+    const excitatory = j < nE;
+    const mean = excitatory ? 0.07 : 0.175;
+    const width = Math.sqrt(12 * (excitatory ? varE : varI));
+    const magnitude = mean + width * (random() - 0.5);
+    return excitatory ? magnitude : -magnitude;
+  }));
 }
 
 function trajectory(drive, weights, recurrent) {
@@ -60,4 +65,29 @@ function trajectory(drive, weights, recurrent) {
     history.push(rates);
   }
   return history;
+}
+
+// Keep each postsynaptic cell's incoming weights and mask exactly matched.
+function shuffleInputs(weights, seed) {
+  return weights.map(row => {
+    const indices = row.flatMap((w,j) => w === 0 ? [] : [j]);
+    const copy = row.slice();
+    for (let k=indices.length-1; k>0; k--) {
+      seed = (Math.imul(1664525,seed) + 1013904223) >>> 0;
+      const a = indices[k], b = indices[Math.floor(seed / 4294967296 * (k+1))];
+      [copy[a],copy[b]] = [copy[b],copy[a]];
+    }
+    return copy;
+  });
+}
+
+function visualMetrics(vertical, horizontal) {
+  const n = vertical.length;
+  const amplitude = vertical.reduce((s,v,i)=>s+v+horizontal[i],0)/(2*n);
+  const distance = Math.sqrt(vertical.reduce((s,v,i)=>s+(v-horizontal[i])**2,0)/n);
+  return [amplitude,distance];
+}
+
+function matrixMetrics(drives, matrix) {
+  return visualMetrics(...drives.map(h=>trajectory(h,matrix,true).at(-1)));
 }
