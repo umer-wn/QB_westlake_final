@@ -1,4 +1,4 @@
-"""Generate four GIFs of synthetic random-matrix spectra."""
+"""Generate spectrum GIFs of synthetic random-matrix spectra."""
 from pathlib import Path
 
 import matplotlib
@@ -72,22 +72,21 @@ def spectrum(ax, values, radius, limit, title, inner=None):
 
 
 def radial(ax, samples):
-    ax.plot([0, 1], [0, 1], color="#a18160", ls="--", label="Circular law")
-    for (label, values), color, style in zip(
-        samples, ["#547d86", "#647493", "#907a91"], ["-", "-", ":"]
-    ):
-        area = np.sort(np.abs(values) ** 2)
-        ranks = np.arange(1, len(area) + 1) / len(area)
-        at_one = np.clip(area, 0, 1)
-        deviation = max(np.max(ranks - at_one), np.max(at_one - (ranks - 1 / len(area))))
+    limit = max(1.3, max(np.max(np.abs(v)) for _, v in samples) + .03)
+    u = np.linspace(0, limit, 301)
+    ax.plot(u, np.minimum(u**2, 1), color="#a18160", ls="--", label="Circular law")
+    ax.axvline(1, color="#a4adb3", lw=.7)
+    for (label, values), color in zip(samples, ["#547d86", "#647493", "#975f48"]):
+        radius = np.sort(np.abs(values))
+        ranks = np.arange(1, len(radius) + 1) / len(radius)
         if label == "Matched zero mean":
-            indices = np.arange(0, len(area), 6)
-            ax.scatter(area[indices], ranks[indices], s=20, facecolors="none",
-                       edgecolors="#975f48", label=label, zorder=6)
-            continue
-        ax.step(np.r_[0, area, max(1.3, area[-1])], np.r_[0, ranks, 1], where="post",
-                color=color, ls=style, label=f"{label} (D={deviation:.3f})")
-    ax.set(xlim=(0, 1.3), ylim=(0, 1.03), xlabel="(|λ| / R)²",
+            indices = np.unique(np.r_[np.arange(0, len(radius), 6), len(radius)-1])
+            ax.scatter(radius[indices], ranks[indices], s=20, facecolors="none",
+                       edgecolors=color, label=label, zorder=6)
+        else:
+            ax.step(np.r_[0, radius, limit], np.r_[0, ranks, 1], where="post",
+                    color=color, label=label)
+    ax.set(xlim=(0, limit), ylim=(0, 1.03), xlabel="Radius   u = |λ| / R",
            ylabel="Cumulative fraction")
     ax.legend(loc="upper left", fontsize=8)
     ax.grid(alpha=0.2)
@@ -122,16 +121,20 @@ def main():
 
     fresh_rng = np.random.default_rng(SEED + 1)
 
-    def scale(fig, radius):
-        left, middle, right = fig.subplots(1, 3)
+    def scale(fig, radius, independent=False):
+        left, right = fig.subplots(1, 2)
         progress(fig, ("σ", f"{radius / np.sqrt(n):.4f}", (radius - 0.25) / 1.15),
                  fixed=f"S {n}    R {radius:.2f}")
-        spectrum(left, radius * base, radius, 1.65, "λ")
-        spectrum(middle, base, 1, 1.3, "Same draw: λ / R")
-        fresh = fresh_rng.normal(0, radius / np.sqrt(n), (n, n))
-        spectrum(right, np.linalg.eigvals(fresh) / radius, 1, 1.3, "Independent draw: λ / R")
+        if independent:
+            values = np.linalg.eigvals(fresh_rng.normal(0, radius / np.sqrt(n), (n, n)))
+        else:
+            values = radius * base
+        spectrum(left, values, radius, 1.7, "λ")
+        spectrum(right, values / radius, 1, 1.3, "λ / R")
 
-    render("01-scale", np.linspace(0.25, 1.4, 65), scale)
+    radii = np.linspace(0.25, 1.4, 65)
+    render("01-scale", radii, scale)
+    render("01-independent", radii, lambda fig, r: scale(fig, r, independent=True))
 
     clouds = {
         size: np.concatenate([
@@ -189,20 +192,21 @@ def main():
         fig.colorbar(mesh, ax=left, label="Rinner / R")
         _, values = balanced_spectra(noise, f, alpha)
         spectrum(middle, values / RADIUS, 1, 1.3, "λ / R", ratio)
-        edges = np.linspace(0, 1.4, 12)
-        counts, _ = np.histogram(np.abs(values / RADIUS), bins=edges)
-        density = counts / (len(values) * np.pi * np.diff(edges**2))
-        right.stairs(density, edges, color="#547d86")
-        right.hlines(1 / np.pi, 0, 1, color="#a18160", ls="--")
-        right.axvline(ratio, color="#89758e", ls="--")
-        right.set(xlim=(0, 1.4), ylim=(0, 4.5), xlabel="Annulus radius   u = |λ| / R",
-                  ylabel="Fraction per unit disk area")
+        counts, edges = np.histogram(np.abs(values / RADIUS), bins=40, range=(0, 1.4))
+        assert counts.sum() == len(values)
+        right.bar(edges[:-1], counts, width=np.diff(edges)*.95, align="edge", color="#688b91")
+        right.axvline(ratio, color="#89758e", ls="--", label="Rinner / R")
+        right.legend(fontsize=8)
+        right.set(xlim=(0, 1.4), ylim=(0, max_bin_count+1), xlabel="Radius   u = |λ| / R",
+                  ylabel="Points per bin (40 bins)")
         progress(fig, ("f", f"{f:.3f}", f),
                  ("α", f"{alpha:.3f}", np.log(alpha / 0.08) / np.log(25 / 0.08)),
                  ("Rinner / R", f"{ratio:.3f}", ratio))
 
     fractions = np.linspace(0.12, 0.88, 49)
     path = [(f, 0.08) for f in fractions] + [(0.88, a) for a in np.unique(np.r_[np.geomspace(0.08, 25, 57)[1:], 1])]
+    max_bin_count = max(np.histogram(np.abs(balanced_spectra(noise, f, a)[1]) / RADIUS,
+                                     bins=40, range=(0, 1.4))[0].max() for f, a in path)
     render("03-ei-map", path, ei_map)
 
     # Paired equal-variance example, analogous to the two conditions in Fig. 1.
@@ -217,6 +221,16 @@ def main():
         ax.set_title(f"max |λ| = {np.abs(values).max():.3f}")
     fig.savefig(OUT / "row-balance.png", dpi=150)
     plt.close(fig)
+
+    def balance(fig, strength):
+        left, right = fig.subplots(1, 2)
+        adjusted = raw - strength * raw.mean(axis=1, keepdims=True)
+        values = np.linalg.eigvals(adjusted)
+        progress(fig, ("Row mean removed", f"{strength:.0%}", strength), fixed="S 128    R 1")
+        for ax, eig, title in [(left, pair[0], "Mean balance only"), (right, values, "Row adjustment")]:
+            spectrum(ax, eig, 1, limit, title)
+            ax.set_title(f"max |λ| = {np.abs(eig).max():.3f}")
+    render("05-row-balance", np.linspace(0, 1, 65), balance)
 
     _, equal = balanced_spectra(noise, 0.5, 1)
 

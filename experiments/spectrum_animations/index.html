@@ -17,11 +17,12 @@ img{display:block;width:100%;height:auto;border:1px solid #dce3e4}
 <h2><a href="02-finite-size.gif" download>有限规模 · 连续抽样 · GIF</a></h2>
 <figure><img src="02-finite-size.gif" alt="不同维度下抽样得到的归一化特征值逐步填充理论圆盘"><figcaption>每个点是一枚特征值 λ。横轴 u = |λ|/R 表示距圆心的距离，纵轴为每单位半径的点数比例。外圈周长更长，均匀圆盘的径向密度随半径按 2u 增长。u = 1 是理论主体边缘，标题统计有限样本中落在外侧的点数。</figcaption></figure>
 <h2><a href="01-scale.gif" download>整体缩放 · GIF</a></h2>
-<figure><img src="01-scale.gif" alt="原始谱盘随权重标准差扩大，归一化谱盘保持固定"><figcaption>左、中图使用同一次抽样。矩阵乘以常数时，每枚特征值乘以同一常数，所以归一化后的点位固定。右图每帧独立生成整张矩阵并重新求谱，可对比点位波动和总体盘形。</figcaption></figure>
+<figure><img src="01-scale.gif" alt="原始谱盘随权重标准差扩大，归一化谱盘保持固定"><figcaption>左右图使用同一次抽样。矩阵乘以常数时，每枚特征值乘以同一常数，所以归一化后的点位固定。</figcaption></figure>
+<h2><a href="01-independent.gif" download>独立抽样的整体缩放 · GIF</a></h2><figure><img src="01-independent.gif" alt="独立重抽样"><figcaption>每帧重新生成矩阵。左为原始谱，右为归一化谱。</figcaption></figure>
 <h2><a href="03-ei-map.gif" download>兴奋性比例与方差比 · GIF</a></h2>
-<figure><img src="03-ei-map.gif" alt="热图取样位置联动谱散点和面积校正密度，紫色虚线表示中心尺度"><figcaption>右图把谱盘切成同宽圆环。横轴表示圆环位置，纵轴为环内点数除以全部主体点数，再除以环面积。棕色虚线为均匀圆盘的密度 1/π，紫线为中心过渡尺度。</figcaption></figure>
+<figure><img src="03-ei-map.gif" alt="热图取样位置联动谱散点和40 格计数，紫色虚线表示中心尺度"><figcaption>横轴 u = |λ|/R 从 0 至 1.4 等分成 40 格，每根柱高是该格特征值个数，紫线标出当前 Rinner/R。</figcaption></figure>
 <h2><a href="04-controls.gif" download>列均值与方差对照 · GIF</a></h2>
-<figure><img src="04-controls.gif" alt="等方差 E/I 与扫描方差比的模型及其零均值对照"><figcaption>右图的横轴是归一化半径的平方，纵轴是圆内累计点数比例。棕色空心圆是匹配方差的零均值模型，每隔六个秩标一次。空心圆落在 E/I 曲线上表示两组重合。</figcaption></figure>
-<h2>原论文图 1 的两种平衡条件</h2>
+<figure><img src="04-controls.gif" alt="等方差 E/I 与扫描方差比的模型及其零均值对照"><figcaption>右图的横轴是归一化半径 u，纵轴是圆内累计点数比例。理论线在 u ≥ 1 时保持为 1；样本计入全部圆外点后才到 1。棕色空心圆是匹配方差的零均值模型，两组共用随机部分，Scanned E/I 额外加上正负列均值。空心圆落在 E/I 曲线上表示两组重合。</figcaption></figure>
+<h2><a href="05-row-balance.gif" download>总体均值与逐行平衡 · GIF</a></h2><figure><img src="05-row-balance.gif" alt="逐步扣除每行均值"><figcaption>左侧保留原矩阵。右侧从每个元素中扣除所在行均值的 0% 至 100%。</figcaption></figure><h2>两种平衡条件的端点</h2>
 <figure><img src="row-balance.png" alt="同一样本施加逐行平衡前后的谱与单位圆"><figcaption>本项目配对模拟，N = 128，理论主体半径 R = 1。左图只在分布均值上平衡，右图进一步强制每行和为零。两个面板使用相同坐标范围。<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">Rajan 与 Abbott（2006），图 1</a></figcaption></figure></body>
 </html>
