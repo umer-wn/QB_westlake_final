@@ -113,6 +113,30 @@ def balanced_spectra(noise, fraction, alpha):
     return bulk(centered), bulk(centered + means)
 
 
+def render_row_balance(noise):
+    n = len(noise)
+    column_means = np.repeat([2., -2.], n // 2)
+    raw = (noise + column_means) / np.sqrt(n)
+    row_means = raw.mean(axis=1, keepdims=True)
+    base = np.linalg.eigvals(raw)
+    strengths = np.linspace(0, 1, 65)
+    spectra = [np.linalg.eigvals(raw - t * row_means) for t in strengths]
+    limit = max(np.abs(v).max() for v in spectra) + .18
+
+    def balance(fig, frame):
+        t, adjusted = frame
+        left, right = fig.subplots(1, 2)
+        progress(fig, ("Row mean removed", f"{t:.0%}", t), fixed="64 E + 64 I    R = 1")
+        for ax, values, title in [(left, base, "E/I: population mean balance"),
+                                  (right, adjusted, "E/I: row correction")]:
+            spectrum(ax, values, 1, limit, "")
+            outer = values[np.argmax(np.abs(values))]
+            ax.scatter(outer.real, outer.imag, s=50, facecolors="none", edgecolors="#905939")
+            ax.set_title(title)
+            ax.text(.03, .04, f"max |λ| = {abs(outer):.3f}", transform=ax.transAxes)
+    render("05-row-balance", zip(strengths, spectra), balance)
+
+
 def main():
     rng = np.random.default_rng(SEED)
     n = 128
@@ -209,28 +233,7 @@ def main():
                                      bins=40, range=(0, 1.4))[0].max() for f, a in path)
     render("03-ei-map", path, ei_map)
 
-    # Paired equal-variance example, analogous to the two conditions in Fig. 1.
-    signs = np.repeat([2., -2.], n // 2)
-    raw = (noise + signs) / np.sqrt(n)
-    constrained = raw - raw.mean(axis=1, keepdims=True)
-    fig, axes = plt.subplots(1, 2, figsize=(8, 3.8), layout="constrained")
-    pair = [np.linalg.eigvals(matrix) for matrix in (raw, constrained)]
-    limit = max(1.3, max(np.abs(v).max() for v in pair) + .12)
-    for ax, values, title in zip(axes, pair, ["Mean balance only", "Each row sums to zero"]):
-        spectrum(ax, values, 1, limit, title)
-        ax.set_title(f"max |λ| = {np.abs(values).max():.3f}")
-    fig.savefig(OUT / "row-balance.png", dpi=150)
-    plt.close(fig)
-
-    def balance(fig, strength):
-        left, right = fig.subplots(1, 2)
-        adjusted = raw - strength * raw.mean(axis=1, keepdims=True)
-        values = np.linalg.eigvals(adjusted)
-        progress(fig, ("Row mean removed", f"{strength:.0%}", strength), fixed="S 128    R 1")
-        for ax, eig, title in [(left, pair[0], "Mean balance only"), (right, values, "Row adjustment")]:
-            spectrum(ax, eig, 1, limit, title)
-            ax.set_title(f"max |λ| = {np.abs(eig).max():.3f}")
-    render("05-row-balance", np.linspace(0, 1, 65), balance)
+    render_row_balance(noise)
 
     _, equal = balanced_spectra(noise, 0.5, 1)
 

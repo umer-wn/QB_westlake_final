@@ -23,6 +23,5 @@ img{display:block;width:100%;height:auto;border:1px solid #dce3e4}
 <figure><img src="03-ei-map.gif" alt="热图取样位置联动谱散点和40 格计数，紫色虚线表示中心尺度"><figcaption>横轴 u = |λ|/R 从 0 至 1.4 等分成 40 格，每根柱高是该格特征值个数，紫线标出当前 Rinner/R。</figcaption></figure>
 <h2><a href="04-controls.gif" download>列均值与方差对照 · GIF</a></h2>
 <figure><img src="04-controls.gif" alt="等方差 E/I 与扫描方差比的模型及其零均值对照"><figcaption>右图的横轴是归一化半径 u，纵轴是圆内累计点数比例。理论线在 u ≥ 1 时保持为 1；样本计入全部圆外点后才到 1。棕色空心圆是匹配方差的零均值模型，两组共用随机部分，Scanned E/I 额外加上正负列均值。空心圆落在 E/I 曲线上表示两组重合。</figcaption></figure>
-<h2><a href="05-row-balance.gif" download>总体均值与逐行平衡 · GIF</a></h2><figure><img src="05-row-balance.gif" alt="逐步扣除每行均值"><figcaption>左侧保留原矩阵。右侧从每个元素中扣除所在行均值的 0% 至 100%。</figcaption></figure><h2>两种平衡条件的端点</h2>
-<figure><img src="row-balance.png" alt="同一样本施加逐行平衡前后的谱与单位圆"><figcaption>本项目配对模拟，N = 128，理论主体半径 R = 1。左图只在分布均值上平衡，右图进一步强制每行和为零。两个面板使用相同坐标范围。<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">Rajan 与 Abbott（2006），图 1</a></figcaption></figure></body>
-</html>
+<h2><a href="05-row-balance.gif" download>E/I 随机连接：总体均值与逐行平衡 · GIF</a></h2>
+<figure><img src="05-row-balance.gif" alt="同一张 E/I 连接矩阵逐步扣除每行均值前后的谱"><figcaption>128 个发送者按列分为 64 E 与 64 I，两类列的权重均值一正一负。左图固定原矩阵；右图逐步扣除所在行均值的 0% 至 100%，每帧重新求特征值。棕色空心圈标记当帧模最大的一个点，细线圆为理论主体边界。这里按列均值区分 E/I，个别突触可跨过零。<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">对照原论文图 1</a></figcaption></figure></body></html>
