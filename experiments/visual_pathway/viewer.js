@@ -55,8 +55,12 @@ function inspect() {
   el('position').textContent='中心 ('+x+', '+y+')';
   const positive = fields[cell].positive.includes(probe);
   const negative = fields[cell].negative.includes(probe);
-  const route = positive ? '读取此处 ON' : negative ? '读取此处 OFF' : '未连接此位置';
-  el('route').textContent = nameOf(cell)+' · '+route;
+  const channel = positive ? 'ON' : 'OFF';
+  const activity = positive ? on[probe] : off[probe];
+  el('route').textContent = positive || negative
+    ? nameOf(cell)+' 在此点连接 '+channel+' 通道，通道活动 '+fmt(activity)
+      +' ÷ 12 = '+fmt(activity / 12)+'（该点对前馈输入的贡献）'
+    : nameOf(cell)+' 在此点没有前馈连线，贡献为 0';
   el('local').textContent='中心 '+fmt(pixels[probe])+' − 邻域均值 '+fmt(mean[probe])+' = '+fmt(on[probe]-off[probe])+'　｜　ON '+fmt(on[probe])+' · OFF '+fmt(off[probe]);
 }
 
