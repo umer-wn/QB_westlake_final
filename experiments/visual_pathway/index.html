@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>从像素到 V1</title>
 <link rel="stylesheet" href="style.css"><main><a href="../../docs/index.html">项目导航</a>
-<h1>跟踪一枚 V1 细胞</h1><p>平移条纹，观察同一排采样点如何从亮纹移到暗纹，再比较这枚细胞的输入与响应。</p>
+<a href="#population">　32 细胞旋转实验</a><h1>跟踪一枚 V1 细胞</h1><p>平移条纹，观察同一排采样点如何从亮纹移到暗纹，再比较这枚细胞的输入与响应。</p>
 <div class="controls"><label>刺激 <select id="kind"><option value="vertical">竖纹</option><option value="horizontal">横纹</option><option value="blank">均匀灰屏</option></select></label>
 <label>平移 <input id="shift" type="range" min="0" max="12" value="0" step=".25"> <output id="offset"></output> px</label>
 <label>细胞 <select id="cell"></select></label><label><input type="checkbox" id="feedback" checked> 接通 E/I 反馈</label></div>
@@ -10,7 +10,21 @@
 <section><h2>哪些位置汇入这枚细胞？</h2><p>丘脑外侧膝状体（LGN）在模型中按原坐标转发 ON/OFF 信号。圆点从 ON 图取值，方块从 OFF 图取值，加总后形成所选细胞的输入。下图放大左上 20 × 20 像素，点击标记可查看该点。</p><canvas id="field" width="288" height="288"></canvas><p>● ON　■ OFF　颜色越深，位点响应越强。</p><strong id="parts"></strong></section>
 <section><h2>改变条纹，固定感受野</h2><p>同一位置的两枚细胞分别采样竖排和横排位点。每格显示局部像素、实际位点和前馈输入。</p><div id="compare"></div></section>
 <section><h2>反馈如何改变响应？</h2><div id="balance"></div><p id="terms"></p><canvas id="trace" width="540" height="220"></canvas><p>实线为当前设置，虚线为关闭反馈的对照。每次从静息开始，持续呈现同一幅图。</p></section></div>
-<section><h2>32 枚细胞的输入与响应</h2><p>每行是一枚细胞。点击行可追踪该细胞；颜色越深，数值越大。两种条纹共用当前平移量，活动列跟随反馈开关。</p><div id="heat"></div></section><section id="matrix"><h2>连接矩阵怎样改变同一组视觉输入？</h2>
+<section id="population"><h2>32 枚细胞的输入与响应</h2>
+<p>转动条纹，比较同一细胞对两幅正交图像的响应。每个角度独立从静息运行至 t = 10。</p>
+<div class="controls"><label>网络 <select id="network"><option value="ei">平衡 E/I</option><option value="gauss">圆律高斯</option><option value="none">无反馈</option></select></label>
+<button id="rotate">播放旋转</button><label>θ <input id="angle" type="range" min="0" max="180" step=".1" value="0"> <output id="degrees"></output></label></div>
+<fieldset id="params" class="controls">
+<label>f <input id="countE" type="range" min="1" max="31" value="24"><output id="fractionValue"></output></label>
+<label>α <input id="ratio" type="range" min=".05" max="25" step=".05" value="6.25"><output id="ratioValue"></output></label>
+<label>μE <input id="meanE" type="range" min=".01" max=".14" step=".001" value=".07"><output id="meanValue"></output></label>
+</fieldset><p id="modelInfo"></p>
+<div class="strip"><figure><canvas width="144" height="144" id="stimA"></canvas><figcaption id="captionA"></figcaption></figure>
+<figure><canvas width="144" height="144" id="stimB"></canvas><figcaption id="captionB"></figcaption></figure>
+<figure><canvas width="160" height="160" id="pickedField"></canvas><figcaption>所选细胞 · A 的局部采样点</figcaption></figure></div>
+<p>每列是一枚细胞。点选列查看精确值。<span class="ramp"></span> 0 → <span id="ceiling"></span></p>
+<div class="scroll"><div id="grid"></div></div><p id="detail"></p>
+<small>h 是图像驱动，r 是活动率。竖纹为 0°，横纹为 90°。本区固定相位 0，控件独立于上下两组实验。</small></section><section id="matrix"><h2>连接矩阵怎样改变同一组视觉输入？</h2>
 <p>左图中，每一列是一枚发送细胞，兴奋列送出正权重，抑制列送出负权重。右图在每个接收细胞的已有连接之间打乱权重。两边收到完全相同的像素编码。</p>
 <div class="controls"><label>E 比例 <select id="fraction"><option>0.5</option><option selected>0.75</option><option>0.875</option></select></label>
 <label>E 权重方差 <select id="ev"></select></label><label>I 权重方差 <select id="iv"></select></label></div>
@@ -30,4 +44,4 @@
 <p><b>可重分析的数据。</b> Allen Visual Coding Neuropixels 的逐场次 NWB 文件包含刺激时刻和神经元脉冲。筛选同时含 LGd、VISp 且呈现所需光栅的场次，可比较两区的刺激锁定响应及取向调谐。单元的 E/I 身份需要额外的细胞类型证据。当前页面展示合成计算。<a href="https://allensdk.readthedocs.io/en/latest/_static/examples/nb/ecephys_data_access.html">Allen 官方数据入口</a></p>
 <h2>这个教学模型还原到哪一步？</h2>
 <p>刺激选择只生成像素。编码器逐像素计算“中心亮度减去周围平均亮度”，把正值和负值的幅度分别放进 ON 和 OFF 图。LGN 在这里保留这两张图的位置与极性。每个 V1 细胞按预设空间连线汇集输入，得到自己的 hᵢ。最后用固定随机 E/I 连接更新 32 个活动率。取向偏好的来源是前馈连线的几何排列；切换反馈可以检验局部回路对同一输入的影响。</p>
-<p>这是稳态活动率的教学模拟。光化学、脉冲时序、LGN 的增益调节均已简化，连接强度和时间尺度为演示设定。灰屏的零响应表示模型的对比驱动为零，真实细胞还可有自发放电。<a href="README.md">方程、参数与对照</a></p></article></main><script src="model.js"></script><script src="viewer.js"></script><script src="sweep-data.js"></script><script src="contrast.js"></script></html>
+<p>这是稳态活动率的教学模拟。光化学、脉冲时序、LGN 的增益调节均已简化，连接强度和时间尺度为演示设定。灰屏的零响应表示模型的对比驱动为零，真实细胞还可有自发放电。<a href="README.md">方程、参数与对照</a></p></article></main><script src="model.js"></script><script src="viewer.js"></script><script src="sweep-data.js"></script><script src="contrast.js"></script><script src="population.js"></script></html>

@@ -9,10 +9,10 @@ function stimulus(kind, shift = 0) {
   });
 }
 
-function encode(pixels) {
+function encode(pixels, padded = null) {
   const on = [], off = [], mean = [];
   // Periodic boundaries avoid introducing an edge around the grating.
-  const at = (x, y) => pixels[((y + side) % side) * side + (x + side) % side];
+  const at = padded ? (x,y) => padded[(y+3)*(side+6)+x+3] : (x, y) => pixels[((y + side) % side) * side + (x + side) % side];
   for (let y = 0; y < side; y++) {
     for (let x = 0; x < side; x++) {
       let surround = 0;
@@ -39,9 +39,9 @@ const fields = Array.from({length: 32}, (_, j) => {
   return {positive, negative: positive.map(i => i + (vertical ? 6 : 6*side)), phase};
 });
 
-function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42) {
+function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42, muE = .07) {
   if (!(nE>0 && nE<32 && Number.isInteger(nE))) throw Error("Expected 1 to 31 E cells");
-  const muI = .07*nE/(32-nE);
+  const muI = muE*nE/(32-nE);
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -49,7 +49,7 @@ function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42) {
   return Array.from({length: 32}, (_, i) => Array.from({length: 32}, (_, j) => {
     if (i === j || random() > 0.3) return 0;
     const excitatory = j < nE;
-    const mean = excitatory ? 0.07 : muI;
+    const mean = excitatory ? muE : muI;
     const width = Math.sqrt(12 * (excitatory ? varE : varI));
     const u = random();
     // A power quantile preserves the requested moments if a uniform
@@ -113,4 +113,19 @@ function matchStrength(source, target) {
   const norm = matrix => Math.hypot(...matrix.flat());
   const scale = norm(target) / norm(source);
   return source.map(row => row.map(w => scale * w));
+}
+
+// Render a three-pixel halo so tilted gratings have no artificial wrap seam.
+function rotatingImage(degrees) {
+  const angle = degrees * Math.PI / 180;
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  const padded = [], pixels = [];
+  for (let y=-3; y<side+3; y++) {
+    for (let x=-3; x<side+3; x++) {
+      const value = .5 + .45*Math.cos(Math.PI*(x*dx+y*dy)/6);
+      padded.push(value);
+      if(x>=0 && y>=0 && x<side && y<side) pixels.push(value);
+    }
+  }
+  return encode(pixels,padded);
 }

@@ -110,28 +110,6 @@ function comparisons() {
   }
 }
 
-function heatmap() {
-  const root=el('heat');root.replaceChildren();
-  const active=el('feedback').checked?'withFeedback':'without';
-  for(const [begin,end] of [[0,24],[24,32]]) {
-    const table=document.createElement('table');
-    table.innerHTML='<thead><tr><th>细胞 / 相位</th><th>竖纹 h</th><th>横纹 h</th><th>竖纹活动</th><th>横纹活动</th></tr></thead>';
-    const body=table.createTBody();
-    const order=Array.from({length:end-begin},(_,k)=>k+begin).sort((a,b)=>a%2-b%2||fields[a].phase-fields[b].phase);
-    for(const j of order){
-      const row=body.insertRow(),button=document.createElement('button');
-      button.textContent=nameOf(j)+' '+(j%2?'横':'竖')+' '+fields[j].phase;
-      row.insertCell().append(button);row.setAttribute('aria-current',j===cell);
-      row.onclick=()=>selectCell(j);
-      for(const v of [cases.vertical.drive[j],cases.horizontal.drive[j],cases.vertical[active].at(-1)[j],cases.horizontal[active].at(-1)[j]]){
-        const td=row.insertCell();td.textContent=fmt(v);
-        td.style.background='hsl(185 21% '+(97-55*Math.min(v/.6,1))+'%)';
-      }
-    }
-    const wrapper=document.createElement('div');wrapper.append(table);root.append(wrapper);
-  }
-}
-
 function selectCell(j) {
   cell=j;el('cell').value=j;paint();
 }
@@ -141,7 +119,7 @@ function paint() {
   for(const key of ['on','off']) raster(el(key),visible[key].map(v=>1-v/.22));
   const [a,b]=visible.parts[cell];
   el('parts').textContent=nameOf(cell)+'　ON '+fmt(a)+' + OFF '+fmt(b)+' = h '+fmt(a+b);
-  dynamics();comparisons();heatmap();
+  dynamics();comparisons();
 }
 function compute() {
   const shift=Number(el('shift').value);el('offset').value=shift;
