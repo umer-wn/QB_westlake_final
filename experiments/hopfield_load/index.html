@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多记忆 Hopfield · 逐幅写入</title>
+<style>
+body{font:16px/1.65 system-ui;color:#263e49;margin:20px auto;max-width:1050px;padding:0 16px;background:white;font-variant-numeric:tabular-nums}
+nav,.controls,.key{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+a{color:#347480}button,select{font:inherit;color:inherit;background:white;border:1px solid #a3b5ba;border-radius:6px;padding:5px 10px}
+button{cursor:pointer}.controls{background:#eff4f5;padding:14px;border-radius:8px}
+input{accent-color:#347480;flex:1 1 140px}
+h1{font-size:1.5rem;margin:1rem 0 .4rem}h2{font-size:1.12rem;margin:1.6rem 0 .5rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}article{max-width:820px}
+figure{margin:0}svg{width:100%;display:block}svg text{font-size:16px;fill:#394f59}
+.pics{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}.pics figure{flex:1 1 155px;max-width:260px}
+canvas{width:100%;image-rendering:pixelated;border:1px solid #dde5e6;display:block}
+#count{font-size:1.15rem;font-weight:600}small{color:#49616b}
+@media(max-width:770px){.pair{display:block}}
+</style></head><body>
+<nav><a href="../../docs/index.html">项目导航</a><a href="../hopfield_picture/index.html">单幅心形</a>
+<a href="load.gif" download>下载逐幅写入 GIF</a><a href="README.md">复现与判据</a></nav>
+<h1>多写一幅图，就多一个大于 1 的特征值吗？</h1>
+<p>固定 128 个单元和增益 g = 1.5，每次向同一个网络追加一幅图，再逐幅测试所有旧图。切换到“正交对照”，看图案间没有重叠时会怎样。</p>
+<div class="controls">
+<select id="kind" aria-label="图案类型"><option value="iid">独立随机图案</option><option value="orth">正交对照</option></select>
+<label>重复组 <select id="rep"></select></label>
+<label for="load">写入 P = <output id="num"></output></label>
+<input id="load" type="range" min="1" max="16" value="8"><button id="play">从 1 幅播放</button>
+</div>
+<p id="count"></p>
+<div class="pair">
+<figure><figcaption>当前组 · W 的特征值从大到小排列</figcaption>
+<svg id="spectrum" viewBox="0 0 400 225" role="img" aria-label="按序号排列的实特征值和阈值 1"></svg>
+<small id="zeros"></small></figure>
+<figure><figcaption>10 组均值 · 灰色对角线是写入数 P</figcaption>
+<svg id="trend" viewBox="0 0 400 225" role="img" aria-label="超过阈值的个数和可靠回忆数随写入数变化"></svg>
+<small id="mean"></small></figure>
+</div>
+<h2>追踪一幅旧图</h2>
+<div class="key"><label>图案 <select id="target"></select></label><span id="score"></span></div>
+<div class="pics">
+<figure>写入图案<canvas width="160" height="80" id="original" aria-label="原图"></canvas></figure>
+<figure>受损线索 · 第 1 次<canvas width="160" height="80" id="cue" aria-label="受损图"></canvas></figure>
+<figure>最终活动 · 第 1 次<canvas width="160" height="80" id="final" aria-label="最终图，橙点标出错误符号"></canvas></figure>
+</div>
+<small>深色为正，白色为负，灰色接近零。橙点标出与原图符号不同的格子。每幅图用 4 种线索，各翻转 16 格。至少 3 次收敛到局部稳定、符号全对且重叠度大于 0.5 的状态，才计入可靠回忆数 R。</small>
+<article>
+<h2>独立随机，为什么还会互相干扰？</h2>
+<p>独立随机组的像素独立取 ±1。独立抽样只保证平均重叠为零，有限图案之间通常仍有重叠。把 P 幅图排成矩阵 X 的 P 行，按 Hebb 规则累加 W = 1.5 XᵀX / 128。谱由数据求得，没有逐幅指定特征值。非零特征值与 1.5 XXᵀ / 128 相同。</p>
+<p>两幅图的重叠度为 c 时，两个方向是图案的和与差，特征值分别为 1.5(1+c) 和 1.5(1−c)。例如 c = 0.5 时，得到 2.25 和 0.75。共同部分会增长，区分两幅图的差异会衰减。</p>
+<h2>三个数能否一一对应？</h2>
+<p>沿用 τ dr/dt = −r + tanh(Wr)。零态雅可比 τJ(0) = W − I，所以 K 个大于 1 的特征值（计重数）恰好给出 K 个增长方向。图案正交时，P 个特征值都等于 1.5，P = K。由于特征值重复，在该子空间内换一套正交基，谱也不变。</p>
+<p>R 还取决于线索能否到达目标的稳定状态。默认独立组从 P = 5 加到 8，K 从 5 增到 8，R 从 5 降到 2。图案 1 的线索始终相同，新增图案改变了它的回忆结果。</p>
+<h2>稳定不动点的总数也能不同</h2>
+<p>另一个可精确计数的例子是把 128 格分为 4 块，用 4 个正交的块状图案写入。连接矩阵恰好分成 4 个独立的正反馈块，每块可以稳定为正或负。K = 4，但稳定不动点有 2⁴ = 16 个。把正反色合并仍有 8 对，其中包含没写入的组合。验证脚本逐个检查了不动点方程和稳定性。</p>
+<div id="stored" class="key" style="color:#317781">写入的 4 对</div>
+<div id="other" class="key" style="color:#a55831">额外的 4 对</div>
+<small>每个符号代表一块。这里只列第一块为正的一半，整组取反得到另一半。每对只有一个代表，写入时也只提供该代表。</small>
+<p>本页是含自连接的连续 Hopfield 型教学模拟。没有随机背景或 E/I 符号约束。图案直接写入，之后只提供一次受损初态。R 是本次测试通过的图案数，不枚举全部吸引子。</p>
+</article>
+<script src="results.js"></script><script src="view.js"></script></body></html>
