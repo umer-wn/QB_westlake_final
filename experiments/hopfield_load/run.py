@@ -21,7 +21,7 @@ def banks(rep):
     return iid, ortho, masks
 
 
-def solve(x, masks, dt=.25):
+def solve(x, masks, dt=.25, return_state=False):
     p = len(x)
     target = np.repeat(x,4,axis=0)
     cue = target*masks[:p].reshape(-1,N)
@@ -34,6 +34,8 @@ def solve(x, masks, dt=.25):
         if np.max(abs(diff))<1e-10:
             break
         r += dt*diff
+    if return_state:
+        return r
     y = response(r)
     settled = np.max(abs(y-r),axis=1)<1e-6
     # Nontrivial eigenvalues of D W are those of X D X^T g/N.

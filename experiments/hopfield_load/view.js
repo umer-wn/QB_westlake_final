@@ -30,6 +30,10 @@ function options(id,n){
 function draw(){
   const group=banks[el('kind').value], bank=group[el('rep').value];
   const p=Number(el('load').value), row=bank.rows[p-1];
+  const detail=group===banks.iid && bank===group[0];
+  el('details').hidden=!detail;
+  el('hint').hidden=detail;
+  if(detail)el('detailPlot').src='spectra/'+p+'.png';
   el('num').value=p;
   el('count').textContent=`当前组　写入 ${p} 幅　·　λ > 1 有 ${row.k} 个　·　可靠找回 ${row.recalled} 幅`;
   const y=v=>174-46*v;

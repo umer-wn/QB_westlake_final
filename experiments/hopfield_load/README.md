@@ -38,3 +38,7 @@ python experiments/hopfield_load/check.py
 ```
 
 [Schuessler 等](https://arxiv.org/pdf/1909.04358#page=9)讨论的离群值与固定点对应关系有特定的高斯随机背景和相关低秩结构假设。这里考察对称多图案 Hebb 网络，结论来自上述方程和模拟。
+
+## 连接谱与终态谱
+
+运行 `python experiments/hopfield_load/spectra.py`（另需 Matplotlib）重建 [逐幅谱图](spectra.gif)。固定独立随机第 1 组、第 1 幅图的第 1 条线索，使用未量化的终态。A 和 B 分别为 W 和 τJ 的降序特征值，省略的 128−P 个重根分别为 0 和 −1。C 的每格是 (xᵢᵀvⱼ)²/128，vⱼ 为 W 的单位特征向量。脚本验证这组没有非零重根，每行和为 1。重根情形下单个特征向量的选择不唯一，故不绘制正交组的投影图。
