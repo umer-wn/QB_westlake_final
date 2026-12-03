@@ -49,6 +49,7 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <small>棕圈为理论主体边界 R = 1，空心标记对应当前读数。曲线按两图标题配色。拖动滑块会切换扫描轴，其余两项固定。上方三个按钮恢复各自的 GIF 参数。</small>
 <p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，中图额外要求每行权重和为零。固定 f 和 α 时，中图的特征值与 μE 无关。α = 1 时，改变 f 也不会移动中图的点。这里按列均值区分 E/I，单条连接允许跨零。</p>
 <small>f 从 0 到 63/64，每帧增加一列 E。首帧没有 E 列，μI = 0，μE 和 α 不影响该帧。α 从 0.04 到 25，按对数刻度扫描。</small>
+<p><a href="../hopfield_spectrum/index.html">最远点越过单位圆，网络就有记忆吗？查看 Hopfield 同谱对照</a></p>
 <details><summary>预览三张 GIF</summary>
 <figure><figcaption>μE 扫描　f = 0.75　α = 0.08</figcaption>
 <img src="05-row-balance.gif" loading="lazy" alt="128 帧扫描 E 列均值"></figure>

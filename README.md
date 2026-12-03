@@ -9,6 +9,7 @@
 | 理解自旋玻璃与神经系统的建模联系 | [五篇论文导读](docs/spin_spectrum/neural_models.html) |
 | 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 查看圆律与 E/I 参数扫描动画 | [八张谱动画与三参数交互扫描](experiments/spectrum_animations/index.html) |
+| 超出单位圆的特征值能预测图案记忆吗 | [Hopfield 回忆与同谱对照](experiments/hopfield_spectrum/index.html) |
 | 不同 E/I 参数下扰动会放大还是衰减 | [最大李雅普诺夫指数与 PCA 轨迹](experiments/visual_lyapunov/README.md) |
 | 检验固定输出符号的群体调控作用 | [定向招募实验](experiments/ei_population_control/index.html) |
 | 从图像像素到 V1 的 E/I 网络 | [交互讲解与文献](experiments/visual_pathway/index.html) |

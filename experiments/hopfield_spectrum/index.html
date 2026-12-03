@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特征值与图案记忆</title>
+<style>
+body{max-width:1060px;margin:24px auto;padding:0 16px;color:#284450;font:16px/1.65 system-ui;background:white;font-variant-numeric:tabular-nums}
+a{color:#306876}nav,.controls,.key{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:1.5rem}h2{font-size:1.18rem;margin:2rem 0 .5rem}
+p{margin:.65rem 0}small{color:#48616c}
+.controls{background:#eff4f4;padding:14px;border-radius:8px}
+.controls label{flex:1 1 180px}input{display:block;width:95%;accent-color:#306876}
+button{font:inherit;padding:6px 18px;color:inherit;background:white;border:1px solid #adc1c5;border-radius:6px;cursor:pointer}
+.key{margin:14px 0}.key i{display:inline-block;width:14px;height:14px}
+.row{display:grid;grid-template-columns:1.2fr 1fr 2fr;align-items:center;border-top:1px solid #dce4e6;padding:9px 0;gap:10px}
+.row strong{font-weight:600}.row svg{display:block;width:100%;max-height:116px}.row canvas{width:106px;display:block}
+canvas{image-rendering:pixelated}.key canvas{width:56px}
+svg text{fill:#284450;font:15px system-ui}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.pair svg{width:100%;max-height:300px}.pair svg text{font-size:17px}
+table{border-collapse:collapse;font-size:.94rem;width:100%;max-width:660px}
+th,td{padding:6px;border-bottom:1px solid #dce4e6;text-align:left}
+@media(max-width:680px){.row{grid-template-columns:1fr auto}.row svg{grid-column:span 2}.pair{display:block}.key{gap:8px}}
+</style></head><body>
+<nav><a href="../../docs/index.html">项目导航</a><a href="../spectrum_animations/index.html#means">E/I 扫描</a><a href="recall.gif" download>下载 128 帧 GIF</a><a href="README.md">推导与复现</a></nav>
+<h1>特征值越过 1，网络就记住了竖纹吗？</h1>
+<p>给四个网络同一幅受损竖纹，随后撤去输入。先看前两行，它们有完全相同的特征值。再比较第一行和第三行，它们的最大模相同。</p>
+<div class="controls">
+<label>反馈强度 g　<output id="gainOut"></output><input id="gain" type="range" min="0" max="2" step=".01" value="1.5"></label>
+<label>翻转像素　<output id="noiseOut"></output><input id="noise" type="range" min="0" max="64" value="13"></label>
+<label>时间 t / τ　<output id="timeOut"></output><input id="time" type="range" min="0" max="127" value="127"></label>
+<button id="play">从头播放</button></div>
+<div class="key">目标 <canvas id="goal" width="96" height="96" aria-label="竖纹"></canvas>线索 <canvas id="cue" width="96" height="96" aria-label="受损竖纹"></canvas>
+<span><i style="background:#ae6844"></i> −1　<i style="background:#eee"></i> 0　<i style="background:#306876"></i> +1</span>
+<small>曲线为与目标的重叠度，浅线为后续轨迹。</small></div>
+<div id="rows"></div>
+<p>重叠度是 64 个活动值乘以对应目标像素后的平均值。正值偏向竖纹，负值偏向反色竖纹。读数接近零时，看活动图能分清“全灰”和“形成了横纹”。</p>
+<div class="pair"><section>
+<h2>竖纹正反馈 · 长期会停在哪里？</h2>
+<svg id="branch" role="img" aria-label="正反馈强度和固定点重叠度的分岔图" viewBox="0 0 380 270"></svg>
+<div id="stability" aria-live="polite"></div>
+<p>实线是吸引附近状态的固定点，虚线是失稳的零态。g 越过 1 后出现竖纹和反色竖纹两个稳定状态。把翻转格数从 31 改到 33，线索会进入另一侧。恰好 32 格时，理想对称模型沿分界面衰减。</p>
+<small>图画长期极限。上方只演示 24τ，接近临界点时，两者可能明显不同。</small>
+</section><section>
+<h2>E/I 旧样本 · 最远点在哪一侧？</h2>
+<svg id="ei" role="img" aria-label="E/I 谱的单位圆、实部等于一的竖线和最远共轭对" viewBox="0 0 380 270"></svg>
+<div id="eiText"></div>
+<p>取上一轮 μE 扫描末帧的总体均值平衡矩阵。棕圈表示模长 1，竖线表示实部 1。把 W 放进本页的连续时间方程，所有特征值都在线左侧，因此零态局部稳定。远处的共轭对对应衰减振荡。</p>
+<small>这里只判断零态附近。原视觉网络的输入、增益与时间常数需要另算，其他吸引子是否存在也需另检验。</small>
+</section></div>
+<h2>加入圆律随机背景 · 同一个网络，两张不同的谱</h2>
+<p>在默认的竖纹正反馈矩阵上加一份独立高斯随机矩阵，随机部分的理论半径为 0.25。用默认受损线索运行 60τ。下面是单次固定实验，两个谱图横轴均为实部，纵轴均为虚部。</p>
+<div class="pair">
+<section>连接矩阵 W · 竖线为实部 1
+<svg id="w" role="img" aria-label="连接谱与正实离群值" viewBox="0 0 380 152"></svg></section>
+<section>恢复图案处的 τJ · 竖线为实部 0
+<svg id="jac" role="img" aria-label="恢复图案处的雅可比谱" viewBox="0 0 380 152"></svg></section>
+</div>
+<div class="key"><canvas id="recovered" width="96" height="96" aria-label="有随机背景时的回忆结果"></canvas><span id="bgText"></span></div>
+<p>左图的棕色小圈是随机部分的理论边界。右侧孤立的实特征值让零态失稳。恢复图案处，tanh 的斜率减小，右图全部特征值实部为负，附近的小扰动最终衰减。这个例子中，零态失稳和记忆态稳定可以同时发生。</p>
+<h2>固定实验 · 256 种受损线索</h2>
+<p>每次随机翻转 13 格，所有网络用同一组线索。连续模型要求 24τ 时每格符号正确且幅度大于 0.5。二值模型要求更新一轮后完全恢复且再次更新不变。下表不随滑块变化。</p>
+<table><thead><tr><th>网络</th><th>W 的最大模</th><th>找回原竖纹</th></tr></thead><tbody id="scores"></tbody></table>
+<p>二值 Hopfield 每次只更新一格，取加权和的符号。阈值为零时，所有权重乘同一个正数，更新结果完全不变，特征值却按比例变化。因此模长 1 在这里没有特殊意义。</p>
+<h2>方程与文献</h2>
+<p>上方使用单图案的连续 Hopfield 型网络。状态 r 表示带正负号的活动，τ dr/dt = −r + tanh(Wr)，W = λppᵀ/64。p 是竖纹或横纹，λ 是该方向的特征值，其余 63 个为零。这个对称模型含自连接，没有 E/I 符号限制，也没有圆律随机背景。图案直接写进权重，线索只决定初态。</p>
+<ul>
+<li><a href="https://arxiv.org/pdf/1909.04358#page=9">Schuessler 等，2020，讨论部分</a>在高斯随机连接与相关低秩结构的模型中，把大于 1 的实离群值与非零固定点联系起来。固定点的稳定性还受其他模态影响。</li>
+<li><a href="https://doi.org/10.1073/pnas.79.8.2554">Hopfield，1982</a> 用受损线索恢复图案检验联想记忆。<a href="https://doi.org/10.1073/pnas.81.10.3088">Hopfield，1984</a> 扩展到连续响应。这里用单图案教学模拟隔离反馈方向与强度。</li>
+</ul>
+<script src="results.js"></script><script src="view.js"></script></body></html>
