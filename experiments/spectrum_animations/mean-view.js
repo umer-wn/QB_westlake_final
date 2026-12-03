@@ -36,6 +36,7 @@ function circle(ctx,x,y,r,color,filled=false) {
 }
 function scatter(id,points,limit,metric,peak,color) {
   const ctx=surface(id);
+  points=points.flatMap(([x,y])=>y===0?[[x,0]]:[[x,y],[x,-y]]);
   const scale=145/limit;
   line(ctx,30,170,330,170);
   line(ctx,180,20,180,320);
@@ -73,7 +74,7 @@ function plotTrend(axis,index,peaks) {
   for(const [j,color] of colors.entries()){
     peaks.forEach((pair,k)=>{
       if(k>0)line(ctx,x(k-1),y(peaks[k-1][j]),x(k),y(pair[j]),color,2);
-      circle(ctx,x(k),y(pair[j]),index===k?5:2,color,true);
+      if(k===index || axis!=="me") circle(ctx,x(k),y(pair[j]),index===k?5:2,color,true);
     });
   }
   ctx.textAlign='start';
@@ -82,6 +83,7 @@ function draw() {
   const axis=el('axis').value;
   const indices=Object.fromEntries(Object.keys(choices).map(id=>[id,Number(el(id).value)]));
   const index=indices[axis];
+  el('frame').value=(index+1)+' / '+choices[axis].length+' 帧';
   const ne=counts[indices.ne], mean=means[indices.me];
   el('fOut').value=ne+'/'+n;
   el('aOut').value=alphas[indices.va];
@@ -101,11 +103,11 @@ function draw() {
   plotTrend(axis,index,peaks);
 }
 function pause(){
-  clearInterval(timer);
+  clearTimeout(timer);
   timer=null;
   el('cycle').textContent='播放';
 }
-for(const [id,initial] of Object.entries({ne:48,va:.08,me:.05})){
+for(const [id,initial] of Object.entries({ne:48,va:.08,me:0})){
   el(id).min=0;
   el(id).max=choices[id].length-1;
   el(id).value=choices[id].indexOf(initial);
@@ -113,13 +115,35 @@ for(const [id,initial] of Object.entries({ne:48,va:.08,me:.05})){
 }
 el('axis').onchange=()=>{pause();draw()};
 el('metric').onchange=draw;
+function advance(delta){
+  const axis=el('axis').value;
+  const length=choices[axis].length;
+  el(axis).value=(Number(el(axis).value)+delta+length)%length;
+  draw();
+}
+function schedule(){
+  const axis=el('axis').value;
+  const atEnd=Number(el(axis).value)===choices[axis].length-1;
+  timer=setTimeout(()=>{
+    advance(1);
+    schedule();
+  },atEnd?850:axis==='me'?60:340);
+}
 el('cycle').onclick=()=>{
   if(timer){pause();return}
   el('cycle').textContent='暂停';
-  const axis=el('axis').value;
-  timer=setInterval(()=>{
-    el(axis).value=(Number(el(axis).value)+1)%choices[axis].length;
-    draw();
-  },340);
+  schedule();
+};
+el('previous').onclick=()=>{pause();advance(-1)};
+el('next').onclick=()=>{pause();advance(1)};
+el('preset').onclick=()=>{
+  pause();
+  el('ne').value=counts.indexOf(48);
+  el('va').value=alphas.indexOf(.08);
+  el('me').value=0;
+  el('axis').value='me';
+  el('metric').value='radius';
+  draw();
+  el('cycle').click();
 };
 draw();

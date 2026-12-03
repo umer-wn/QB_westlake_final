@@ -28,6 +28,7 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <h1>圆律与 E/I 随机矩阵谱</h1>
 <section id="means">
 <h2>同一组 E/I 参数，两种平衡条件</h2>
+<p><button id="preset">播放 GIF 同款扫描</button>　f = 0.75　α = 0.08　μE 从 0 到 0.20，共 128 帧</p>
 <div class="sliders">
 <label>E 比例 f　<output id="fOut"></output><input id="ne" type="range"></label>
 <label>方差比 α = Var I / Var E　<output id="aOut"></output><input id="va" type="range"></label>
@@ -35,15 +36,18 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <div>μI = −fμE / (1−f)<br><output id="iOut"></output></div>
 </div>
 <div class="tools"><label>扫描 <select id="axis"><option value="me">μE</option><option value="ne">f</option><option value="va">α（对数轴）</option></select></label>
-<button id="cycle">播放</button><label>读数 <select id="metric"><option value="radius">最远点 · max |λ|</option><option value="real">最右点 · max Re(λ)</option></select></label></div>
+<button id="previous">上一帧</button><button id="cycle">播放</button><button id="next">下一帧</button>
+<output id="frame"></output><label>读数 <select id="metric"><option value="radius">最远点 · max |λ|</option><option value="real">最右点 · max Re(λ)</option></select></label></div>
 <div class="plots">
 <figure><figcaption style="color:#376e78">总体均值平衡　<output id="rawValue"></output></figcaption><canvas width="720" height="700" id="raw"></canvas></figure>
 <figure><figcaption style="color:#805e82">逐行平衡　<output id="rowValue"></output></figcaption><canvas width="720" height="700" id="row"></canvas></figure>
 <figure><figcaption>参数扫描　·　竖线标出当前值</figcaption><canvas width="720" height="700" id="trend"></canvas></figure>
 </div>
 <small>棕圈为理论主体边界 R = 1，空心标记对应当前读数。曲线按两图标题配色。拖动任一参数会切换扫描轴，其余两项固定。</small>
-<p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，右图额外要求每行权重和为零。固定 f 和 α 时，右图的特征值与 μE 无关。这里按列均值区分 E/I，单条连接允许跨零。</p>
-<a href="05-row-balance.gif" download>下载 μE 扫描 GIF</a>　<a href="06-mean-scan.gif" download>下载 f 扫描 GIF</a>　<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">两种平衡条件的文献来源 · 图 1</a>
+<p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，中图额外要求每行权重和为零。固定 f 和 α 时，中图的特征值与 μE 无关。这里按列均值区分 E/I，单条连接允许跨零。</p>
+<details><summary>在本页查看下载版 GIF（固定参数，128 帧）</summary>
+<img src="05-row-balance.gif" loading="lazy" alt="固定 f 为 0.75 和 α 为 0.08，128 帧扫描 μE"></details>
+<a href="05-row-balance.gif" download>下载 μE 扫描 GIF · 128 帧</a>　<a href="06-mean-scan.gif" download>下载 f 扫描 GIF</a>　<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">两种平衡条件的文献来源 · 图 1</a>
 </section>
 <h2><a href="02-finite-size.gif" download>有限规模 · 连续抽样 · GIF</a></h2>
 <figure><img src="02-finite-size.gif" alt="不同维度下抽样得到的归一化特征值逐步填充理论圆盘"><figcaption>每个点是一枚特征值 λ。横轴 u = |λ|/R 表示距圆心的距离，纵轴为每单位半径的点数比例。外圈周长更长，均匀圆盘的径向密度随半径按 2u 增长。u = 1 是理论主体边缘，标题统计有限样本中落在外侧的点数。</figcaption></figure>

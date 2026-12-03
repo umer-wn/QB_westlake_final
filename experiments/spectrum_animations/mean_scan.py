@@ -10,7 +10,7 @@ N = 64
 NOISE = np.random.default_rng(20261204).standard_normal((N, N))
 COUNTS = [1, 4, 8, 16, 24, 32, 40, 48, 56, 60, 63]
 ALPHAS = [.04, .08, .16, .32, .56, 1, 1.8, 3.2, 6.4, 12.5, 25]
-MEANS = np.linspace(0, .20, 17).round(4).tolist()
+MEANS = np.linspace(0, .20, 128).tolist()
 
 
 def spectra(ne, alpha, mu_e):
@@ -26,11 +26,16 @@ def spectra(ne, alpha, mu_e):
 
 
 def pack(values):
-    return np.column_stack((values.real, values.imag)).round(6).tolist()
+    # Real matrices have conjugate pairs. Save only the upper half-plane.
+    upper = values[values.imag >= 0]
+    assert len(upper) + np.count_nonzero(upper.imag) == N
+    return [[round(z.real, 6), round(z.imag, 6) if z.imag >= 1e-6 else float(z.imag)]
+            for z in upper]
 
 
 def write_grid():
     grid = []
+    default_pairs = []
     for ne in COUNTS:
         for alpha in ALPHAS:
             reference = spectra(ne, alpha, 0)[1]
@@ -42,14 +47,18 @@ def write_grid():
                 assert distances.min(axis=1).max() < 1e-7
                 assert len(set(distances.argmin(axis=1))) == N
                 raw_spectra.append(pack(raw))
+                if ne == 48 and alpha == .08:
+                    default_pairs.append((raw, reference))
             grid.append(dict(raw=raw_spectra, balanced=pack(reference)))
     data = dict(n=N, counts=COUNTS, alphas=ALPHAS, means=MEANS, grid=grid)
     Path(__file__).with_name("mean-data.js").write_text(
         "const spectrumGrid=" + json.dumps(data, separators=(',', ':')) + ";\n")
+    return default_pairs
 
 
-def animate(name, parameters, scan_mean):
-    pairs = [spectra(*p) for p in parameters]
+def animate(name, parameters, scan_mean, pairs=None):
+    if pairs is None:
+        pairs = [spectra(*p) for p in parameters]
     limit = max(np.abs(pairs).max(), 1.2) * 1.12
     peaks = np.abs(pairs).max(axis=2)
     x = [p[2] if scan_mean else p[0]/N for p in parameters]
@@ -79,6 +88,6 @@ def animate(name, parameters, scan_mean):
 
 
 if __name__ == "__main__":
-    write_grid()
-    animate("05-row-balance", [(48, .08, m) for m in np.linspace(0, .2, 65)], True)
+    pairs = write_grid()
+    animate("05-row-balance", [(48, .08, m) for m in MEANS], True, pairs)
     animate("06-mean-scan", [(ne, 1, .05) for ne in range(1,N)], False)
