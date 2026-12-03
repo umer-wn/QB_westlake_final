@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一颗心怎样成为 Hopfield 网络的记忆？</title>
+<style>
+body{font:16px/1.65 system-ui;color:#233f49;background:white;margin:20px auto;max-width:1100px;padding:0 16px}
+nav, .controls,.timing{display:flex;gap:16px;align-items:center;flex-wrap:wrap}a{color:#306f78}
+h1{font-size:1.5rem;margin:1rem 0 .4rem}h2{font-size:1.18rem;margin:1.6rem 0 .5rem}
+p{margin:.6rem 0}article{max-width:820px}small{color:#48616c}
+.controls{background:#eff4f4;padding:12px 16px;border-radius:8px;margin-top:16px}
+.controls label{flex:1 1 210px}.timing{margin:12px 0}
+input{display:block;width:96%;accent-color:#306f78}.timing input{flex:1 1 180px}
+button{font:inherit;color:inherit;background:white;border:1px solid #9ab0b7;border-radius:5px;padding:5px 14px;cursor:pointer}
+#play{background:#306f78;color:white}output,#balance{font-variant-numeric:tabular-nums}
+canvas{width:100%;display:block}#balance{margin:0;padding:10px 14px;background:#eff4f4}
+.eq{font-size:1.13rem;color:#256573}
+</style></head><body>
+<nav><a href="../../docs/index.html">项目导航</a><a href="heart.gif" download>下载 128 帧 GIF</a>
+<a href="../hopfield_spectrum/index.html">同谱对照与随机背景</a></nav>
+<h1>一颗心怎样成为网络的记忆？</h1>
+<p>两行收到同一幅受损的心形，此后没有持续输入。看下方哪一行能保留图案，再看它在 24τ 被打乱后能否自己修复。</p>
+<div class="controls">
+<label>下行图案特征值 λ　<output id="value"></output><input id="gain" type="range" value="1.5" min=".5" max="2" step=".01"></label>
+<label>初始翻转　<output id="damageOut"></output><input id="damage" type="range" value="96" min="0" max="256"></label>
+<label>24τ 再翻转　<output id="kickOut"></output><input id="kick" type="range" value="64" min="0" max="256"></label>
+</div>
+<div class="timing"><button id="play">从头播放</button><button id="again">看第二次修复</button>
+<input id="frame" aria-label="动画帧" type="range" min="0" max="127" value="63">
+<output id="counter"></output><button id="preset">GIF 默认值</button></div>
+<canvas id="animation" width="1800" height="966" aria-label="上下两组的实时图像、重叠度轨迹和不动点"></canvas>
+<p id="balance"></p>
+<article>
+<h2>1　从像素到一个特征值</h2>
+<p>把 16 × 16 的原图拉成一列 p，深色记 +1、白色记 −1。先把图案写入权重 W = λppᵀ/256。两个像素在原图中同色，连接就为正，异色则为负。运行时只给受损的初态 r，网络不会反复读取原图。</p>
+<p class="eq">Wp = λp　　Wr = λmp　　m = pᵀr / 256</p>
+<p>第一式说明心形本身就是特征向量。第二式说明任何一张图经过 W，只留下沿心形的分量。m 表示这个分量有多强。剩下的 255 个方向特征值都是零，图像里的杂乱细节会随时间衰减。原图是 m = 1，反色是 −1，全灰是 0。杂乱图像也可能有 m = 0。</p>
+<h2>2　为什么恰好是 +1？</h2>
+<p>活动按 τ dr/dt = −r + tanh(Wr) 演化。投影到心形上，256 个方程可归结为一个。τ 是各单元共用的时间常数。</p>
+<p class="eq">τ dm/dt = tanh(λm) − m ≈ (λ − 1)m　（m 接近 0 时）</p>
+<p>反馈补回 tanh(λm)，泄漏带走 m。默认线索有 160 格正确、96 格错误，所以 m = 0.25。上行只补回 0.197，下行补回 0.358。上行的心形渐渐消失，下行的心形开始增强。这里泄漏系数和 tanh 在零点的斜率均为 1。</p>
+<h2>3　为什么增长会停？停住就算记忆吗？</h2>
+<p>tanh 会饱和。反馈恰好抵消泄漏时，m 停在满足下式的不动点。图上实心点两侧的箭头都指向它，即使偏离一点也会回来。空心点同样满足方程，但偏离后会越走越远。</p>
+<p class="eq">m* = tanh(λm*)　　稳定图像 r* = m*p</p>
+<div style="max-width:480px">
+<label>拖动下行 λ，观察交点　<output id="slope"></output>
+<input id="zoomGain" type="range" min=".5" max="2" step=".01" value="1.5"></label>
+<svg id="crossings" viewBox="0 0 400 250" width="100%" role="img" aria-label="反馈曲线和泄漏直线的交点是不动点"></svg></div>
+<p>横轴是当前重叠度 m。蓝线高于棕线，m 就增大，向右走。蓝线低于棕线，m 就减小，向左走。两线相交时变化率为零。把 λ 从 0.8 调到 1.5，观察零点两侧出现的新交点。</p>
+<p id="roots" aria-live="polite"></p>
+<p id="local"></p>
+<p>默认下行在 24τ 已接近 +0.859。此时翻转 64 格，重叠度突然减半，随后又回到 +0.859。这个会把受损线索拉回来的稳定不动点就是图案记忆。每格符号恢复正确，幅度约为 0.859，颜色比原图浅。</p>
+<p>试着将第二次翻转设为 160 格，再点击“看第二次修复”。重叠度会跨过 0，随后进入反色心形的吸引域。把下行 λ 调到 1 附近，还能看到收敛变慢。图里的点表示长期极限，曲线只画到 48τ。</p>
+<h2>这里“离群”能告诉我们什么？</h2>
+<p>上下行的 0.80 和 1.50 都孤立在其余 255 个零值之外。只有 1.50 越过了本模型的增长阈值。心形由特征向量指定，图案的保留还依赖非线性饱和及稳定性。一个正实特征值能产生一正一负两个稳定状态，离群值个数不能直接当作记忆数。</p>
+<small>这是单图案、含自连接的连续 Hopfield 型教学模型，无 E/I 分类，也没有随机谱盘。和经典二值异步更新的区别见<a href="../hopfield_spectrum/index.html">对照实验</a>。<a href="README.md">方程、种子与复现</a></small>
+</article>
+<script src="model.js"></script><script src="view.js"></script></body></html>
