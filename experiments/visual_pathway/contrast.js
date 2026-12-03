@@ -25,8 +25,7 @@ function updateContrast() {
   showMatrix('circular',circular);
   showMatrix('matched',matched);
   const f = Number(el('fraction').value);
-  el('balanceMean').textContent = '已连接边的期望均值 = f × 0.07 − (1 − f) × 0.175 = ' +
-    (f*.07-(1-f)*.175).toFixed(5);
+  el('balanceMean').textContent = 'μE = 0.070，μI = '+(-f*.07/(1-f)).toFixed(3)+'，加权期望为零（逐行和可波动）';
   const target = 5;
   const example = matrix[target].flatMap((w,j) => w === 0 ? [] :
     ['W('+(target+1)+','+(j+1)+')　'+w.toFixed(3)+' → '+random[target][j].toFixed(3)]);
@@ -47,7 +46,7 @@ function plotSweep() {
     Math.abs(r.i*.35**2/12-Number(el('iv').value))<1e-9);
   const ctx=el('scanplot').getContext('2d');
   ctx.clearRect(0,0,640,205);ctx.font='14px system-ui';
-  for(const [panel,title,min,max] of [[0,'平均活动',0,.30],[1,'竖横响应距离',.15,.20]]){
+  for(const [panel,title,min,max] of [[0,'平均活动',0,.30],[1,'竖横响应距离',.10,.25]]){
     const left=45+panel*314;
     ctx.fillStyle='#35494c';ctx.fillText(title,left,19);
     for(const tick of [min,(max+min)/2,max]){

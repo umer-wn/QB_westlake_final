@@ -1,597 +1,597 @@
 {
   "summary": {
     "EI": {
-      "meanChange": -0.01367327054361669,
-      "fractionSuppressed": 0.859375
+      "meanChange": -0.013551294756305409,
+      "fractionSuppressed": 0.8270833333333334
     },
     "shuffled": {
-      "meanChange": 0.0007976913308609841,
-      "fractionSuppressed": 0.34895833333333337
+      "meanChange": 0.00014984590239241986,
+      "fractionSuppressed": 0.3729166666666666
     },
     "seedsWithGreaterSuppression": 20
   },
   "paired": [
-    -0.01453098817713801,
-    -0.013513725093036923,
-    -0.012919219187725301,
-    -0.01929872213049877,
-    -0.012746253124681112,
-    -0.01582688826515,
-    -0.014930992739026294,
-    -0.014811362805831157,
-    -0.009469553628680388,
-    -0.005154561664724359,
-    -0.02061436405270869,
-    -0.01158005445200865,
-    -0.016906728564672655,
-    -0.011018406101167055,
-    -0.014637302755095347,
-    -0.015830380583204785,
-    -0.015452801441071027,
-    -0.01423769180349588,
-    -0.01728938641076976,
-    -0.018649854508867355
+    -0.013857743334214356,
+    -0.012678766590408945,
+    -0.01242584422367204,
+    -0.017851304097898934,
+    -0.01234561355939562,
+    -0.01589809737871543,
+    -0.014268889239998701,
+    -0.01492183920644395,
+    -0.009331533680983285,
+    -0.004449373114926934,
+    -0.01855953958787204,
+    -0.009335153254866713,
+    -0.014977306295860528,
+    -0.008110733522114265,
+    -0.013793160234893258,
+    -0.015474335346579044,
+    -0.015815644257057223,
+    -0.015246541986628667,
+    -0.016525887538405337,
+    -0.018155506723021377
   ],
   "rows": [
     {
       "seed": 42,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.012210655736112791,
-      "fractionSuppressed": 0.8333333333333334
+      "meanChange": -0.0131648432666561,
+      "fractionSuppressed": 0.7916666666666666
     },
     {
       "seed": 42,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.015708504081291468,
+      "meanChange": -0.015667662233889493,
       "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 42,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0005832461185074989,
-      "fractionSuppressed": 0.2916666666666667
+      "meanChange": -0.0005981606392140856,
+      "fractionSuppressed": 0.4166666666666667
     },
     {
       "seed": 42,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0005595704183642601,
-      "fractionSuppressed": 0.4166666666666667
+      "meanChange": -0.0005188581929027949,
+      "fractionSuppressed": 0.5
     },
     {
       "seed": 43,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.010574811296896738,
-      "fractionSuppressed": 0.75
+      "meanChange": -0.009525780138972142,
+      "fractionSuppressed": 0.6666666666666666
     },
     {
       "seed": 43,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.01396933238238889,
+      "meanChange": -0.014326464779534026,
       "fractionSuppressed": 0.7916666666666666
     },
     {
       "seed": 43,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0017071506307672526,
-      "fractionSuppressed": 0.2916666666666667
+      "meanChange": 0.0013795496582926763,
+      "fractionSuppressed": 0.375
     },
     {
       "seed": 43,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0007761558760209621,
+      "meanChange": 0.00012573860401904495,
       "fractionSuppressed": 0.3333333333333333
     },
     {
       "seed": 44,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.014737921178861498,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.0140813973379781,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 44,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.010565712670815871,
-      "fractionSuppressed": 0.9166666666666666
+      "meanChange": -0.010857286134129944,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 44,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.00018532285670905865,
+      "meanChange": 0.0004354263921873658,
       "fractionSuppressed": 0.375
     },
     {
       "seed": 44,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.00034948166906417473,
-      "fractionSuppressed": 0.4166666666666667
+      "meanChange": -0.0005224214169513309,
+      "fractionSuppressed": 0.5
     },
     {
       "seed": 45,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.020724757959257618,
+      "meanChange": -0.018976712493413112,
       "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 45,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.014891467106000334,
+      "meanChange": -0.015290662877283088,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 45,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0010081972130931021,
-      "fractionSuppressed": 0.3333333333333333
+      "meanChange": 0.00010509723171994925,
+      "fractionSuppressed": 0.4166666666666667
     },
     {
       "seed": 45,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.001973021982646485,
-      "fractionSuppressed": 0.25
+      "meanChange": 0.0013301355933817201,
+      "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 46,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.012605106233309018,
+      "meanChange": -0.012611829689527246,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 46,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.010153356763101529,
+      "meanChange": -0.01076052614785601,
       "fractionSuppressed": 0.7083333333333334
     },
     {
       "seed": 46,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0006689423887618205,
-      "fractionSuppressed": 0.3333333333333333
+      "meanChange": -0.00007100288982309175,
+      "fractionSuppressed": 0.375
     },
     {
       "seed": 46,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0020651008641898575,
-      "fractionSuppressed": 0.25
+      "meanChange": 0.0013898741712310761,
+      "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 47,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.01721173754672858,
+      "meanChange": -0.018045780537540693,
       "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 47,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.010468452081309176,
+      "meanChange": -0.011408182341264478,
       "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 47,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.001985772866761597,
-      "fractionSuppressed": 0.2916666666666667
+      "meanChange": 0.0008468571022159668,
+      "fractionSuppressed": 0.3333333333333333
     },
     {
       "seed": 47,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0019878140355006455,
-      "fractionSuppressed": 0.20833333333333334
+      "meanChange": 0.0014953747764097256,
+      "fractionSuppressed": 0.16666666666666666
     },
     {
       "seed": 48,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.014429753985498105,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.013326595640940847,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 48,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.012938343694038531,
-      "fractionSuppressed": 0.9583333333333334
+      "meanChange": -0.014148630927684895,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 48,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0019152606889850186,
-      "fractionSuppressed": 0.2916666666666667
+      "meanChange": 0.00110078634785842,
+      "fractionSuppressed": 0.3333333333333333
     },
     {
       "seed": 48,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0005786271095309334,
-      "fractionSuppressed": 0.375
+      "meanChange": -0.000038234436486761286,
+      "fractionSuppressed": 0.4166666666666667
     },
     {
       "seed": 49,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.012967460059823634,
+      "meanChange": -0.013939026106883114,
       "fractionSuppressed": 0.7916666666666666
     },
     {
       "seed": 49,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.013653658748855086,
+      "meanChange": -0.013637972189744862,
+      "fractionSuppressed": 0.75
+    },
+    {
+      "seed": 49,
+      "condition": "shuffled",
+      "kind": "vertical",
+      "meanChange": 0.0012356333651885449,
+      "fractionSuppressed": 0.3333333333333333
+    },
+    {
+      "seed": 49,
+      "condition": "shuffled",
+      "kind": "horizontal",
+      "meanChange": 0.0010310467510713758,
+      "fractionSuppressed": 0.375
+    },
+    {
+      "seed": 50,
+      "condition": "EI",
+      "kind": "vertical",
+      "meanChange": -0.010198921773104963,
       "fractionSuppressed": 0.7916666666666666
     },
     {
-      "seed": 49,
-      "condition": "shuffled",
-      "kind": "vertical",
-      "meanChange": 0.0014583231843380516,
-      "fractionSuppressed": 0.375
-    },
-    {
-      "seed": 49,
-      "condition": "shuffled",
-      "kind": "horizontal",
-      "meanChange": 0.0015432836186455416,
-      "fractionSuppressed": 0.375
-    },
-    {
-      "seed": 50,
-      "condition": "EI",
-      "kind": "vertical",
-      "meanChange": -0.009880516317741329,
-      "fractionSuppressed": 0.8333333333333334
-    },
-    {
       "seed": 50,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.01552519524388823,
+      "meanChange": -0.014306984177009749,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 50,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.002010094447025917,
-      "fractionSuppressed": 0.5416666666666666
+      "meanChange": -0.0011308795399479201,
+      "fractionSuppressed": 0.4166666666666667
     },
     {
       "seed": 50,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": -0.004456509857242869,
+      "meanChange": -0.004711959048200221,
       "fractionSuppressed": 0.625
     },
     {
       "seed": 51,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.0073427783022168075,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.006551051385192683,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 51,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.009500995607732661,
+      "meanChange": -0.009521484066946204,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 51,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.0028426524663997775,
-      "fractionSuppressed": 0.5416666666666666
+      "meanChange": -0.0028955631147232646,
+      "fractionSuppressed": 0.5
     },
     {
       "seed": 51,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": -0.0036919981141009736,
+      "meanChange": -0.004278226107561755,
       "fractionSuppressed": 0.5833333333333334
     },
     {
       "seed": 52,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.012680732935351427,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.010920123646638242,
+      "fractionSuppressed": 0.7916666666666666
     },
     {
       "seed": 52,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.019226506662660296,
-      "fractionSuppressed": 0.9583333333333334
+      "meanChange": -0.019042949245967115,
+      "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 52,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.004902466542227915,
-      "fractionSuppressed": 0.20833333333333334
+      "meanChange": 0.0037864874556256113,
+      "fractionSuppressed": 0.25
     },
     {
       "seed": 52,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.004419021965177746,
-      "fractionSuppressed": 0.3333333333333333
+      "meanChange": 0.0033695188275131107,
+      "fractionSuppressed": 0.4166666666666667
     },
     {
       "seed": 53,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.010304815420735596,
+      "meanChange": -0.010239024267805442,
       "fractionSuppressed": 0.7916666666666666
     },
     {
       "seed": 53,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.015416862447147248,
-      "fractionSuppressed": 0.9583333333333334
+      "meanChange": -0.0132084351927445,
+      "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 53,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.0009090132390643163,
+      "meanChange": -0.0015173525261331885,
       "fractionSuppressed": 0.5416666666666666
     },
     {
       "seed": 53,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": -0.001652555724801226,
-      "fractionSuppressed": 0.4583333333333333
+      "meanChange": -0.003259800424683329,
+      "fractionSuppressed": 0.5
     },
     {
       "seed": 54,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.014614916102269171,
+      "meanChange": -0.014168408231814653,
       "fractionSuppressed": 0.875
     },
     {
       "seed": 54,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.01181885132610336,
-      "fractionSuppressed": 0.9166666666666666
+      "meanChange": -0.010426340578213766,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 54,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.004628495557285678,
+      "meanChange": 0.004093837208498168,
       "fractionSuppressed": 0.125
     },
     {
       "seed": 54,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.002751194143687101,
-      "fractionSuppressed": 0.20833333333333334
+      "meanChange": 0.0012660265731944682,
+      "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 55,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.013056612253299129,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.010192647365310607,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 55,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.012487664920489616,
-      "fractionSuppressed": 0.8333333333333334
+      "meanChange": -0.010959205843032538,
+      "fractionSuppressed": 0.75
     },
     {
       "seed": 55,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.0002892716984061832,
+      "meanChange": -0.000989486945368611,
       "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 55,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": -0.0032181932730484517,
+      "meanChange": -0.003940899218746006,
       "fractionSuppressed": 0.5833333333333334
     },
     {
       "seed": 56,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.013639489482471937,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.014813189802021736,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 56,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.01509711879142414,
-      "fractionSuppressed": 0.875
+      "meanChange": -0.013844325545733907,
+      "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 56,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.000060309520236911995,
-      "fractionSuppressed": 0.2916666666666667
+      "meanChange": -0.0008893617946153287,
+      "fractionSuppressed": 0.375
     },
     {
       "seed": 56,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0005983067565315292,
-      "fractionSuppressed": 0.25
+      "meanChange": -0.0001818330833538011,
+      "fractionSuppressed": 0.20833333333333334
     },
     {
       "seed": 57,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.011555337342504154,
-      "fractionSuppressed": 0.7916666666666666
+      "meanChange": -0.010824839974691284,
+      "fractionSuppressed": 0.7083333333333334
     },
     {
       "seed": 57,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.01830652296439624,
+      "meanChange": -0.020591620693320215,
       "fractionSuppressed": 0.875
     },
     {
       "seed": 57,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0007407462316375105,
+      "meanChange": -0.0005377880136271104,
+      "fractionSuppressed": 0.4583333333333333
+    },
+    {
+      "seed": 57,
+      "condition": "shuffled",
+      "kind": "horizontal",
+      "meanChange": 0.00006999803877369903,
       "fractionSuppressed": 0.4166666666666667
     },
     {
-      "seed": 57,
-      "condition": "shuffled",
+      "seed": 58,
+      "condition": "EI",
+      "kind": "vertical",
+      "meanChange": -0.016065278566049956,
+      "fractionSuppressed": 0.7916666666666666
+    },
+    {
+      "seed": 58,
+      "condition": "EI",
       "kind": "horizontal",
-      "meanChange": 0.0010581546278716689,
+      "meanChange": -0.012549747344763613,
+      "fractionSuppressed": 0.7916666666666666
+    },
+    {
+      "seed": 58,
+      "condition": "shuffled",
+      "kind": "vertical",
+      "meanChange": 0.0018498755534709919,
       "fractionSuppressed": 0.3333333333333333
     },
     {
       "seed": 58,
-      "condition": "EI",
-      "kind": "vertical",
-      "meanChange": -0.015246579256353058,
-      "fractionSuppressed": 0.7916666666666666
-    },
-    {
-      "seed": 58,
-      "condition": "EI",
-      "kind": "horizontal",
-      "meanChange": -0.011067653990580887,
-      "fractionSuppressed": 0.875
-    },
-    {
-      "seed": 58,
-      "condition": "shuffled",
-      "kind": "vertical",
-      "meanChange": 0.0026692281633961166,
-      "fractionSuppressed": 0.25
-    },
-    {
-      "seed": 58,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0019221414718119934,
+      "meanChange": 0.0011663870498298877,
       "fractionSuppressed": 0.3333333333333333
     },
     {
       "seed": 59,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.014788443542778668,
+      "meanChange": -0.015388376492582305,
       "fractionSuppressed": 0.9166666666666666
     },
     {
       "seed": 59,
       "condition": "EI",
       "kind": "horizontal",
-      "meanChange": -0.014026559591654745,
+      "meanChange": -0.015110156726458185,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 59,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": -0.0010048116227717877,
-      "fractionSuppressed": 0.4166666666666667
-    },
-    {
-      "seed": 59,
-      "condition": "shuffled",
-      "kind": "horizontal",
-      "meanChange": 0.000665192095330133,
-      "fractionSuppressed": 0.2916666666666667
-    },
-    {
-      "seed": 60,
-      "condition": "EI",
-      "kind": "vertical",
-      "meanChange": -0.015558097206581882,
-      "fractionSuppressed": 0.875
-    },
-    {
-      "seed": 60,
-      "condition": "EI",
-      "kind": "horizontal",
-      "meanChange": -0.014881605627455429,
-      "fractionSuppressed": 0.875
-    },
-    {
-      "seed": 60,
-      "condition": "shuffled",
-      "kind": "vertical",
-      "meanChange": 0.0013230795804818792,
+      "meanChange": -0.0007935188045844903,
       "fractionSuppressed": 0.375
     },
     {
+      "seed": 59,
+      "condition": "shuffled",
+      "kind": "horizontal",
+      "meanChange": 0.0007880695588013357,
+      "fractionSuppressed": 0.25
+    },
+    {
+      "seed": 60,
+      "condition": "EI",
+      "kind": "vertical",
+      "meanChange": -0.01429886002578381,
+      "fractionSuppressed": 0.875
+    },
+    {
+      "seed": 60,
+      "condition": "EI",
+      "kind": "horizontal",
+      "meanChange": -0.016224160969541008,
+      "fractionSuppressed": 0.8333333333333334
+    },
+    {
+      "seed": 60,
+      "condition": "shuffled",
+      "kind": "vertical",
+      "meanChange": 0.0007649746201512332,
+      "fractionSuppressed": 0.3333333333333333
+    },
+    {
       "seed": 60,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0028159904070203285,
-      "fractionSuppressed": 0.25
+      "meanChange": 0.0017637794613346214,
+      "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 61,
       "condition": "EI",
       "kind": "vertical",
-      "meanChange": -0.015947276408504237,
+      "meanChange": -0.01648043661778856,
+      "fractionSuppressed": 0.7916666666666666
+    },
+    {
+      "seed": 61,
+      "condition": "EI",
+      "kind": "horizontal",
+      "meanChange": -0.016355868876403307,
       "fractionSuppressed": 0.8333333333333334
     },
     {
       "seed": 61,
-      "condition": "EI",
-      "kind": "horizontal",
-      "meanChange": -0.01714865847603856,
-      "fractionSuppressed": 0.875
-    },
-    {
-      "seed": 61,
       "condition": "shuffled",
       "kind": "vertical",
-      "meanChange": 0.0020505151565756,
-      "fractionSuppressed": 0.25
+      "meanChange": 0.0022327154915959195,
+      "fractionSuppressed": 0.2916666666666667
     },
     {
       "seed": 61,
       "condition": "shuffled",
       "kind": "horizontal",
-      "meanChange": 0.0021532589766163172,
-      "fractionSuppressed": 0.25
+      "meanChange": 0.001241992460254972,
+      "fractionSuppressed": 0.2916666666666667
     }
   ]
 }

@@ -40,6 +40,8 @@ const fields = Array.from({length: 32}, (_, j) => {
 });
 
 function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42) {
+  if (!(nE>0 && nE<32 && Number.isInteger(nE))) throw Error("Expected 1 to 31 E cells");
+  const muI = .07*nE/(32-nE);
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -47,9 +49,14 @@ function connections(nE = 24, varE = 0.14**2/12, varI = 0.35**2/12, seed = 42) {
   return Array.from({length: 32}, (_, i) => Array.from({length: 32}, (_, j) => {
     if (i === j || random() > 0.3) return 0;
     const excitatory = j < nE;
-    const mean = excitatory ? 0.07 : 0.175;
+    const mean = excitatory ? 0.07 : muI;
     const width = Math.sqrt(12 * (excitatory ? varE : varI));
-    const magnitude = mean + width * (random() - 0.5);
+    const u = random();
+    // A power quantile preserves the requested moments if a uniform
+    // interval would cross zero. Var/mean² = a²/(2a+1).
+    const cv2 = (excitatory ? varE : varI) / (mean * mean);
+    const a = cv2 + Math.sqrt(cv2 * (cv2 + 1));
+    const magnitude = width <= 2*mean ? mean + width*(u-.5) : mean*(1+a)*u**a;
     return excitatory ? magnitude : -magnitude;
   }));
 }
