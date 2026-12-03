@@ -29,3 +29,4 @@ key.txt
 *.key
 .DS_Store
 Thumbs.db
+/QBCS5003-offline.html

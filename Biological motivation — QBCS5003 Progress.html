@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QBCS5003 — December 4 Progress Update</title>
+<style>
+:root{--night:#102a36;--ink:#173946;--body:#2e4852;--muted:#637980;--paper:#f6f5ef;--teal:#398785;--teal-pale:#deeeea;--coral:#d86d52;--line:#d7e0dd;--white:#fff}*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#091e27;color:var(--body);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden}.frame{height:100%;display:grid;grid-template-rows:52px minmax(0,1fr) 56px;padding:12px 16px;gap:8px}.bar,.controls{width:min(1380px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;color:#dce8e5}.brand{font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}.brand b{color:#8ec8bd}.actions{display:flex;gap:8px;align-items:center}.button{font:inherit;color:#f3f9f7;background:#203d49;border:1px solid #4c6670;border-radius:8px;padding:8px 12px;min-height:38px;cursor:pointer}.button:hover,.button:focus-visible{outline:2px solid #86c9bd;outline-offset:2px;background:#2b4e5a}.button.main{background:var(--teal);border-color:var(--teal)}.button:disabled{opacity:.42;cursor:default}.count{font-variant-numeric:tabular-nums;color:#c5d5d3;font-size:13px;min-width:52px;text-align:center}.deck{width:min(1380px,100%);height:100%;margin:auto;position:relative;min-height:0}.slide{position:absolute;inset:0;display:none;background:var(--paper);border-radius:12px;overflow:hidden;padding:clamp(24px,4vw,56px) clamp(26px,5vw,72px) 58px;grid-template-rows:auto minmax(0,1fr) auto;gap:15px;box-shadow:0 22px 60px rgba(0,0,0,.15)}.slide.active{display:grid;animation:appear .22s ease-out}.slide:focus{outline:none}@keyframes appear{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}.eyebrow{color:var(--teal);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;margin-bottom:9px}.heading h1,.heading h2{margin:0;color:var(--night);font-weight:650;line-height:1.08;letter-spacing:-.035em}.heading h1{font-size:clamp(38px,5.2vw,74px);max-width:950px}.heading h2{font-size:clamp(30px,3.85vw,52px);max-width:1120px}.sub{font-size:clamp(16px,1.55vw,21px);color:var(--muted);margin:12px 0 0;max-width:950px}.content{min-height:0;display:grid;align-items:center;gap:clamp(22px,4vw,58px)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.visual-focus{grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr)}.visual{margin:0;min-width:0}.visual img{display:block;width:100%;max-height:56vh;object-fit:contain;background:white;border:1px solid var(--line);border-radius:8px}.visual figcaption{font-size:12px;color:var(--muted);text-align:center;margin-top:7px}.visual .source{font-size:11px;margin-top:5px;text-align:right}.visual a{color:#26716f;text-underline-offset:3px}.copy h3{font-size:clamp(21px,2.2vw,29px);color:var(--ink);line-height:1.2;margin:0 0 10px;font-weight:650}.copy p{font-size:clamp(16px,1.4vw,19px);margin:0 0 12px}.copy p:last-child{margin-bottom:0}.small{font-size:13px!important;color:var(--muted)}.equation{font:clamp(20px,2.2vw,30px)/1.35 Georgia,"Times New Roman",serif;color:var(--ink);border-left:4px solid var(--teal);padding:12px 16px;background:#e8f0ec;border-radius:0 9px 9px 0;margin:13px 0}.callout{padding:13px 15px;background:#e7efec;border-radius:9px;margin-top:14px}.callout strong{color:var(--ink)}ul{padding-left:20px;margin:10px 0}li{font-size:clamp(15px,1.3vw,18px);margin:6px 0}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}.term{padding:12px 14px;background:#fff;border-top:3px solid var(--teal);border-radius:0 0 8px 8px}.term:nth-child(2n){border-top-color:var(--coral)}.term strong{display:block;color:var(--ink);margin-bottom:3px}.term span{font-size:13px;color:var(--muted)}.disk{width:min(27vw,290px);aspect-ratio:1;margin:auto;border-radius:50%;border:1px solid #83aaa8;background:radial-gradient(circle,#d9ece7 0 6%,transparent 6.5%);position:relative;box-shadow:inset 0 0 0 1px rgba(57,135,133,.08)}.disk:before,.disk:after{content:"";position:absolute;border:1px solid #b0cbc6;border-radius:50%;inset:16%}.disk:after{inset:33%}.disk .axis-x,.disk .axis-y{position:absolute;background:#b9c9c6}.disk .axis-x{height:1px;left:-12%;right:-12%;top:50%}.disk .axis-y{width:1px;top:-12%;bottom:-12%;left:50%}.disk .pt{position:absolute;border-radius:50%;width:8px;height:8px;background:var(--teal);z-index:1}.disk .a{left:30%;top:22%}.disk .b{left:70%;top:42%;background:var(--coral)}.disk .c{left:45%;top:73%}.disk .d{left:58%;top:29%;background:var(--coral)}.disklabel{position:absolute;left:0;right:0;bottom:-29px;text-align:center;color:var(--muted);font-size:12px}.take{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:15px;color:var(--muted);font-size:13px}.take strong{color:var(--ink)}.cover{background:var(--night);color:white}.cover .eyebrow{color:#9bd1c7}.cover .heading h1{color:white}.cover .sub{color:#cbdad8}.cover .take{border-color:#3a535d;color:#bfd0ce}.cover .take strong{color:white}.cover .content{grid-template-columns:minmax(0,1fr) minmax(260px,.7fr)}.cover .equation{background:rgba(255,255,255,.07);color:#f2faf7;border-color:var(--coral)}.cover .disk{border-color:#80aaa7;background:radial-gradient(circle,#276b6d 0 6%,transparent 6.5%)}.cover .disk:before,.cover .disk:after{border-color:#43646a}.cover .disk .axis-x,.cover .disk .axis-y{background:#46636a}.cover .disklabel{color:#b9ceca}.notes{display:none;position:absolute;right:18px;bottom:72px;z-index:4;width:min(480px,calc(100% - 36px));max-height:36vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:9px;padding:15px 17px;box-shadow:0 15px 45px rgba(0,0,0,.2)}.notes.show{display:block}.notes h3{margin:0 0 7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}.notes p{margin:0;font-size:14px;color:var(--body)}.progress{height:3px;background:#36515b;border-radius:3px;flex:1;max-width:470px;overflow:hidden}.progress span{display:block;height:100%;background:#8dc9be;width:12.5%;transition:width .2s}.hint{font-size:11px;color:#9fb4b4;white-space:nowrap}.refs{font-size:14px!important;line-height:1.55!important}.refs a{color:#246f71;overflow-wrap:anywhere}.broken{display:none;background:#e8efec;padding:22px;border:1px dashed #95aaa6;border-radius:8px;text-align:center;color:var(--muted)}.broken.show{display:block}
+@media(max-width:760px){body{overflow:auto}.frame{height:100dvh;min-height:540px;padding:7px;grid-template-rows:44px minmax(0,1fr) 50px;gap:5px}.bar,.controls{width:100%}.brand{font-size:10px}.button{padding:6px 8px;font-size:12px}.slide{padding:22px 18px 54px;gap:12px}.slide.active{overflow:auto}.content,.cols,.visual-focus,.cover .content{grid-template-columns:1fr;gap:15px}.visual img{max-height:31vh}.disk{display:none}.hint{display:none}.take{font-size:11px}.terms{grid-template-columns:1fr}.refs{font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){.slide.active{animation:none}.progress span{transition:none}}
+@media print{html,body{height:auto;overflow:visible;background:white}.frame{display:block;height:auto;padding:0}.bar,.controls,.notes{display:none!important}.deck{width:100%;height:auto}.slide,.slide.active{position:relative;display:grid!important;height:100vh;page-break-after:always;border-radius:0;box-shadow:none}.visual img{max-height:54vh}}
+.route{color:#dcebe9;font-size:clamp(15px,1.32vw,20px)}.route div{padding:6px 0;border-bottom:1px solid #41616a}
+.study{grid-template-columns:1.38fr 1fr}.large{grid-template-columns:1fr;gap:8px;align-content:center}
+.large .visual img{max-height:39vh}.large .copy p{margin:0}.large input{vertical-align:middle;width:min(330px,45vw);accent-color:var(--teal)}
+#jump{max-width:25vw}.slide{padding:clamp(17px,3vh,36px) clamp(22px,3vw,50px);gap:10px}
+.heading h2{font-size:clamp(26px,min(3vw,5vh),44px)}.copy p,.copy li{font-size:clamp(15px,min(1.4vw,2.45vh),19px)}
+.equation{font-size:clamp(18px,2.8vh,25px);margin:8px 0;padding:8px 12px}
+.take span:last-child{white-space:nowrap}.content{overflow:auto;align-items:safe center}.large{align-content:safe center}
+.visual img{max-height:48vh}.notes{max-height:54vh}.notes p{font-size:16px}
+@media(max-height:800px){.copy h3{font-size:20px}.copy p{margin-bottom:7px}.term,.callout{padding:8px}.large .visual img{max-height:34vh}.heading h1{font-size:42px}.frame{grid-template-rows:42px minmax(0,1fr) 42px;gap:5px;padding:8px}}
+@media(max-width:760px){.brand{display:none}#jump{max-width:38vw}.study,.large{grid-template-columns:1fr}.slide{grid-template-rows:max-content max-content max-content}.content{overflow:visible}.route{display:none}}
+@media print{.content{overflow:visible}.slide:last-child{page-break-after:auto}}
+</style>
+</head>
+<body>
+<div class="frame" id="presentation">
+<header class="bar"><div class="brand">QBCS5003 <b>/</b> December 4 progress update</div><div class="actions"><select class="button" id="jump" aria-label="Jump to slide"></select><button class="button" id="notesButton" type="button" aria-pressed="false">Speaker notes</button><button class="button" id="fullscreenButton" type="button">Full screen</button></div></header>
+<main class="deck" id="deck" aria-label="December 4 project presentation">
+
+<section class="slide cover active" tabindex="-1" data-name="Biological motivation">
+ <div class="heading"><div class="eyebrow">Biological motivation</div><h1>From random spectra to memory</h1><p class="sub">Cortical circuits combine excitatory and inhibitory neurons whose recurrent connections shape activity patterns and their stability.</p></div>
+ <div class="content"><div class="copy"><h3>Why study this model?</h3><p>Excitatory and inhibitory neurons contribute different signs of feedback. Their connections determine whether a small activity pattern fades, persists, or grows.</p><p>This project uses a simplified network model to connect those biological constraints to a measurable spectrum.</p><div class="equation">Random spectra → E/I feedback → memory</div></div><div class="route">
+<div>1958–1984　 Wigner · Girko</div><div>1988　 Sompolinsky, Crisanti &amp; Sommers</div><div>2006　 Rajan &amp; Abbott</div><div>2009　 Zhou, Jin &amp; Zhao</div><div>2020　 Schuessler et al.</div><div>Project　 Hopfield recall tests</div></div></div>
+ <div class="take"><span><strong>Project setting</strong> · synthetic E/I and associative networks</span><span>1 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">按时间顺序追踪研究问题。前半段解释随机谱和动力学，后半段用独立的记忆模型检验谱能预测什么。文献之间是问题上的联系，不代表使用了同一个网络。</p><br><p>Set the biological context first. Neurons are classified as excitatory or inhibitory because their outgoing connections are constrained by cell type. The project studies simplified models using synthetic data.</p></aside>
+</section>
+
+<section class="slide" data-name="1958 · Wigner" tabindex="-1">
+ <div class="heading"><div class="eyebrow">1958 · Wigner</div><h2>Symmetry confines the spectrum to the real axis.</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="docs/progress/wigner.png" target="_blank"><img src="docs/progress/wigner.png" alt="Project simulation · 16 Gaussian symmetric matrices, N = 256"></a><figcaption>Project simulation · 16 Gaussian symmetric matrices, N = 256 · <a href="https://doi.org/10.2307/1970008" target="_blank">Wigner, 1958 ↗</a></figcaption></figure>
+ <div class="copy"><p>In a symmetric network, each connection equals its reverse. All eigenvalues are real.</p>
+<p>For centered Wigner matrices with off-diagonal variance 1/N, the limiting density is</p>
+<div class="equation">ρ(x) = √(4 − x²) / (2π),　|x| ≤ 2.</div>
+<p>The height counts density near x. It is not an imaginary coordinate.</p></div></div>
+ <div class="take"><span>The semicircle describes how eigenvalues are distributed along a line.</span><span>2 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>先把矩阵想成两两互相作用的单元。对称性使特征值全为实数。横轴是特征值，纵轴是每单位区间的概率密度。半圆说的是直方图轮廓。模拟用高斯矩阵生成对称样本，非对角元方差为 1/N。对称性本身不保证半圆律，例如后面的低秩 Hopfield 矩阵。</p></aside>
+</section>
+
+<section class="slide" data-name="1984 · Girko" tabindex="-1">
+ <div class="heading"><div class="eyebrow">1984 · Girko</div><h2>Directed random weights fill a disk.</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="experiments/spectrum_animations/02-finite-size.gif" target="_blank"><img src="experiments/spectrum_animations/02-finite-size.gif" alt="Project simulation · pooled finite samples, normalized by the bulk radius R"></a><figcaption>Project simulation · pooled finite samples, normalized by the bulk radius R · <a href="https://www.mathnet.ru/eng/tvp2118" target="_blank">Girko, 1984 ↗</a></figcaption></figure>
+ <div class="copy"><p>For independent, identically distributed centered weights of variance 1/N, the large-N spectrum approaches a uniform unit disk.</p>
+<p>On the left both axes are coordinates of λ. On the right, wider rings contain more points.</p>
+<div class="equation">u = |λ| / R　·　F(u) = u²</div>
+<p>For 0 ≤ u ≤ 1, the radial density is 2u. Finite samples can extend beyond the circle.</p></div></div>
+ <div class="take"><span>The edge R describes the bulk. A point just outside R need not be a separated outlier.</span><span>3 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>1984 年俄文原文，1985 年英译。左图的纵轴现在是虚部。右图按半径统计，薄环面积随半径增长。动画把多次抽样合起来展示；它并非同一个网络在时间上演化。圆律给出随机背景尺度，还没有说明任何记忆机制。</p></aside>
+</section>
+
+<section class="slide" data-name="1988 · Sompolinsky, Crisanti &amp; Sommers" tabindex="-1">
+ <div class="heading"><div class="eyebrow">1988 · Sompolinsky, Crisanti &amp; Sommers</div><h2>When does spontaneous activity become chaotic?</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="docs/progress/gain.png" target="_blank"><img src="docs/progress/gain.png" alt="Project simulation · same Gaussian matrix scaled twice, N = 256"></a><figcaption>Project simulation · same Gaussian matrix scaled twice, N = 256 · <a href="https://doi.org/10.1103/PhysRevLett.61.259" target="_blank">Chaos in Random Neural Networks ↗</a></figcaption></figure>
+ <div class="copy"><p>Write the rate equation with gain g absorbed into W and a common time constant τ.</p>
+<div class="equation">τẋ = −x + W tanh(x)<br>τJ(0) = W − I</div>
+<p>Points right of Re λ = 1 amplify small perturbations. In the large random network the authors used dynamical mean-field theory and a positive maximal Lyapunov exponent to establish chaos above onset.</p></div></div>
+ <div class="take"><span>Crossing the line shows local instability. Establishing chaos requires a trajectory-level test.</span><span>4 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>原文作者的第三位是 Sommers。这里将随机权重方差写为 g²/N，取 tanh 在原点的斜率为 1。一个模态的振幅随 exp[(Re λ−1)t/τ] 变化。图只展示局部阈值。原文在大系统极限讨论 g 超过 1 后的混沌。不能凭有限样本圆盘或零态失稳就判定网络混沌。</p></aside>
+</section>
+
+<section class="slide" tabindex="-1" data-name="Rajan–Abbott model">
+ <div class="heading"><div class="eyebrow">2006 · Rajan &amp; Abbott</div><h2>Rajan–Abbott encode cell type by columns.</h2></div>
+ <div class="content cols"><div class="copy"><h3>One column per sending neuron</h3><p>Every outgoing connection in an E column is drawn from an excitatory distribution; every I column comes from an inhibitory distribution. E/I therefore changes the matrix by columns.</p><div class="equation">f μ<sub>E</sub> + (1 − f) μ<sub>I</sub> = 0</div><p class="small">Global balance means that the population-weighted column means cancel.</p></div><div class="copy"><h3>Why the circular law can fail</h3><p>The column means add a rank-one term to the random matrix. The mean-balanced matrix can still have a few eigenvalues outside the circular bulk. If each receiving row is separately balanced, those mean-driven outliers disappear in the paper’s equal-variance case.</p><div class="terms"><div class="term"><strong>f</strong><span>fraction of E columns</span></div><div class="term"><strong>α</strong><span>variance ratio σ²<sub>I</sub> / σ²<sub>E</sub></span></div></div><p class="small" style="margin-top:12px">Individual Gaussian weights may cross zero. The sign convention applies to population means.</p></div></div>
+ <div class="take"><span><strong>Model</strong> · E/I column structure adds constraints beyond i.i.d. random weights.</span><span>5 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">第 j 列来自发送者 j。f 是 E 列比例，α 是两种分布的方差比。总体平衡约束期望均值；逐行平衡还约束每个接收者的权重和。这里按均值分组，单条连接允许跨零。</p><br><p>Rajan and Abbott’s E/I model draws columns from distributions with different means and possibly different variances. Mean balance across E and I is not the same as a zero sum for every receiving neuron. The paper’s Figure 1 shows outliers with the mean-balanced construction and their removal when row balance is imposed.</p></aside>
+</section>
+
+<section class="slide" data-name="2006 · Rajan &amp; Abbott · Mean balance" tabindex="-1">
+ <div class="heading"><div class="eyebrow">2006 · Rajan &amp; Abbott · Mean balance</div><h2>A distant E/I eigenvalue can still describe a decaying mode.</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="experiments/spectrum_animations/05-row-balance.gif" target="_blank"><img src="experiments/spectrum_animations/05-row-balance.gif" alt="Project simulation · fixed sample, N = 64, f = 0.75, α = 0.08"></a><figcaption>Project simulation · fixed sample, N = 64, f = 0.75, α = 0.08 · <a href="https://doi.org/10.1103/PhysRevLett.97.188104" target="_blank">Rajan &amp; Abbott, Fig. 1 ↗</a></figcaption></figure>
+ <div class="copy"><p>Both matrices satisfy population mean balance. The middle panel also constrains every row sum to zero. The sweep varies μ<sub>E</sub> from 0 to 0.20, with μ<sub>I</sub> = −3μ<sub>E</sub>.</p>
+<p>At the last frame the left matrix has λ ≈ −0.079 ± 2.219i. Its largest modulus is 2.221, but its largest real part is 0.99456.</p></div></div>
+ <div class="take"><span>In the unit-leak model, every mode of this sample decays near the origin.</span><span>6 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>Rajan 与 Abbott 比较总体均值平衡与更强的逐行平衡。动画是项目自己的配对实验，左右条件始终固定，变化的是列均值。右侧曲线记录谱半径。最远点与最右点可以不同。理论半径 R = 1 在这里是归一化选择。</p></aside>
+</section>
+
+<section class="slide" tabindex="-1" data-name="Variance heterogeneity">
+ <div class="heading"><div class="eyebrow">2006 · Density theory</div><h2>Variance heterogeneity changes spectral density.</h2></div>
+ <div class="content visual-focus"><figure class="visual"><a href="experiments/spectrum_animations/04-controls.gif" target="_blank" rel="noreferrer"><img src="experiments/spectrum_animations/04-controls.gif" alt="Variance-ratio sweep compares E/I column means and a matched zero-mean control" onerror="this.hidden=true;this.nextElementSibling.classList.add('show')"><span class="broken">Animation unavailable. Check the local asset path or open the original GIF.</span></a><figcaption>Project simulation · matched random components, changing variance ratio</figcaption><div class="source"><a href="experiments/spectrum_animations/04-controls.gif">Open variance-control simulation ↗</a> · <a href="https://doi.org/10.1103/PhysRevLett.97.188104">Paper, Fig. 2 ↗</a></div></figure><div class="copy"><p>For per-entry variances σ²<sub>E</sub> and σ²<sub>I</sub>, the predicted bulk radius is</p>
+<div class="equation">R² = N [fσ²<sub>E</sub> + (1 − f)σ²<sub>I</sub>].</div>
+<p>The animation keeps R fixed. For α = σ²<sub>I</sub>/σ²<sub>E</sub> ≤ 1, the scale of the dense center is approximately</p>
+<div class="equation">R<sub>inner</sub> / R ≈ 1 / √(1 − f + f/α).</div>
+<p>The inner scale marks a change in density. It is a smooth transition.</p></div></div>
+ <div class="take"><span><strong>Key result:</strong> variance heterogeneity changes density inside the outer circle.</span><span>7 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">理论半径由加权方差决定。保持外半径相同，改变方差比仍能改变圆心附近的密度。α 大于 1 时要交换哪一组方差较小。</p><br><p>Be precise about the notation: σ² values here are variances of individual matrix entries. The paper gives R²=N times the weighted average entry variance. Under its α≤1 normalization, σE²=1/(Nα) and σI²=1/N, so R=sqrt(1−f+f/α). The high-density central scale is approximately sqrt(N) min(σE,σI), which is 1 under this normalization; its ratio to the outer radius is the reciprocal shown. It is an approximate density scale, not a sharp second edge. The GIF is the repository’s matched-control numerical illustration; do not treat one loop as statistical confirmation.</p></aside>
+</section>
+
+<section class="slide" tabindex="-1" data-name="Preliminary simulations">
+ <div class="heading"><div class="eyebrow">Project · E/I parameter scan</div><h2>The simulations connect the theory to visible spectra.</h2></div>
+ <div class="content cols"><figure class="visual"><a href="experiments/spectrum_animations/03-ei-map.gif" target="_blank" rel="noreferrer"><img src="experiments/spectrum_animations/03-ei-map.gif" alt="Excitatory fraction and variance ratio scans update E/I spectra and radial-bin counts" onerror="this.hidden=true;this.nextElementSibling.classList.add('show')"><span class="broken">Animation unavailable. Check the local asset path or open the original GIF.</span></a><figcaption>Project simulation · f and α scans with 40 radial bins</figcaption><div class="source"><a href="experiments/spectrum_animations/03-ei-map.gif">Original E/I parameter map ↗</a></div></figure><div class="copy"><h3>What the current code shows</h3><ul><li>Slide 3 pools samples of increasing size to show the limiting disk.</li><li>Changing f and α reshapes E/I spectra and radial counts.</li><li>Variance-control comparisons use shared random components.</li></ul><div class="callout"><strong>Scope</strong> · these are exploratory synthetic simulations. The animations illustrate trends; repeated quantitative estimates are still needed.</div><p class="small">Synthetic W spectra only—no real neural recordings or activity trajectories in these figures.</p></div></div>
+ <div class="take"><span><strong>Progress:</strong> model, parameter controls, and visual outputs are in place.</span><span>8 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">右图按到圆心的距离分箱。内圈是密度变化的大致尺度。注意模型随着 f 和 α 改变，动画帧不表示神经活动随时间推进。</p><br><p>The repository contains separate GIFs for finite-size convergence, f/α scans, variance controls, and row balance. We select only the parameter-map animation here because the N demonstration already appeared on Slide 3, and the matched variance control appeared on Slide 7. This keeps the presentation aligned to the question rather than becoming a gallery. Clarify that these loops are preliminary qualitative evidence, not repeated statistical tests.</p></aside>
+</section>
+
+<section class="slide" data-name="2009 · Zhou, Jin &amp; Zhao" tabindex="-1">
+ <div class="heading"><div class="eyebrow">2009 · Zhou, Jin &amp; Zhao</div><h2>The memory phase has a separated spectral component.</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="docs/progress/phases.png" target="_blank"><img src="docs/progress/phases.png" alt="Conceptual sketch · point positions and counts are illustrative"></a><figcaption>Conceptual sketch · point positions and counts are illustrative · <a href="https://pubmed.ncbi.nlm.nih.gov/19635013/" target="_blank">Zhou, Jin &amp; Zhao, abstract ↗</a></figcaption></figure>
+ <div class="copy"><p><b>Chaos phase.</b> In their asymmetric associative network, almost all trajectories approach one chaotic attractor. The spectrum resembles a random disk.</p>
+<p><b>Memory phase.</b> Trajectories approach fixed-point memories. The authors report as many eigenvalues in the separated component as memory attractors.</p></div></div>
+ <div class="take"><span>Their count is model-specific. The abstract does not define the separated component by |λ| > 1.</span><span>9 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>这篇论文直接报告了“分离部分的个数等于记忆吸引子个数”。证据按作者摘要转述。左边一个混沌吸引子意味着轨迹可以一直在吸引集合内运动。右边不同初态可以停在不同固定图案上。三个点仅为示意，位置、数量和半径都没有取自论文。不要将计数等式外推到任意网络。</p></aside>
+</section>
+
+<section class="slide" data-name="2020 · Schuessler et al. · Existence" tabindex="-1">
+ <div class="heading"><div class="eyebrow">2020 · Schuessler et al. · Existence</div><h2>What does one real outlier predict?</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="docs/progress/fig4a.png" target="_blank"><img src="docs/progress/fig4a.png" alt="Original Fig. 4a · N = 1,000, background radius g = 0.8"></a><figcaption>Original Fig. 4a · N = 1,000, background radius g = 0.8 · <a href="https://arxiv.org/pdf/1909.04358#page=6" target="_blank">Schuessler et al., Fig. 4 ↗</a></figcaption></figure>
+ <div class="copy"><p>A rank-one term correlated with a Gaussian random background can create several outliers. For tanh, mean-field theory links each real outlier λ &gt; 1 to a nonzero fixed-point branch.</p>
+<div class="equation">λ ⟨φ′(x*)⟩ = 1　 (Eq. 26)</div>
+<p>Green dots show eigenvalues. Squares mark inverse mean slopes measured at the corresponding fixed points. The odd response gives a mirror state −x*.</p></div></div>
+ <div class="take"><span>The correspondence predicts fixed-point branches. Their stability is a separate question.</span><span>10 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>原图来自 Schuessler 等，arXiv:1909.04358v3，图 4a。连接为高斯随机背景 B 加上与之相关的秩一项 mnᵀ。λ 越大，所需平均神经元响应斜率越小。tanh 在非零状态的平均斜率小于 1，这要求正实 λ 大于 1。这个均场关系依赖其模型假设。正反状态按一个分支计数。</p></aside>
+</section>
+
+<section class="slide" data-name="2020 · Schuessler et al. · Stability" tabindex="-1">
+ <div class="heading"><div class="eyebrow">2020 · Schuessler et al. · Stability</div><h2>Two outliers produce only one stable mirror pair.</h2></div>
+ <div class="content large">
+ <figure class="visual"><a href="docs/progress/fig4.png" target="_blank"><img src="docs/progress/fig4.png" alt="Original Fig. 4a–d · green points in a, blue stability spectra in b–c, trajectories in d"></a><figcaption>Original Fig. 4a–d · green points in a, blue stability spectra in b–c, trajectories in d · <a href="https://arxiv.org/pdf/1909.04358#page=6" target="_blank">Schuessler et al., Fig. 4 ↗</a></figcaption></figure>
+ <div class="copy"><p>Panels b–c plot the shifted stability matrix S = I + τJ(x*), with threshold Re γ = 1. Branch 1 lies left of the line. Branch 2 has a growing mode. In d, perturbed trajectories end at ±x⁽¹⁾.</p></div></div>
+ <div class="take"><span>Two branches exist. Only one attracts nearby trajectories in this example.</span><span>11 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>图 b、c 的阈值线在 1，因为作者画的是移位后的稳定性矩阵。恢复到真正的雅可比 J，阈值在 0。λ₁ 大于 λ₂，因此第二个分支有一个约为 λ₁/λ₂ 大于 1 的稳定性特征值。此例中较强分支的正反两态稳定。即使末态稳定，仍要检验能否找回指定图案。讨论见 <a href="https://arxiv.org/pdf/1909.04358#page=9">原文第 9–10 页</a>。</p></aside>
+</section>
+
+<section class="slide" data-name="Hopfield · One pattern" tabindex="-1">
+ <div class="heading"><div class="eyebrow">Hopfield · One pattern</div><h2>Can the network repair the same image twice?</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="experiments/hopfield_picture/heart.gif" target="_blank"><img src="experiments/hopfield_picture/heart.gif" alt="Project simulation · 256 units · columns show activity, overlap over time and fixed points"></a><figcaption>Project simulation · 256 units · columns show activity, overlap over time and fixed points · <a href="experiments/hopfield_picture/index.html" target="_blank">Interactive heart ↗</a></figcaption></figure>
+ <div class="copy"><p>We set W = gppᵀ/N. Since pᵀp = N, the heart p is an eigenvector with λ = g.</p>
+<p>With τṙ = −r + tanh(Wr), overlap m = pᵀr/N obeys</p>
+<div class="equation">τṁ = tanh(gm) − m</div>
+<p>At g = 0.8 the image fades. At 1.5 it returns to m ≈ 0.859 even after a second disruption.</p></div></div>
+ <div class="take"><span>We chose the gain. The two stable states at g = 1.5 are the heart and its inverse.</span><span>12 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>这是独立的连续 Hopfield 型模型，含自连接，没有 E/I 符号约束。先翻转 96 格，再于 24τ 翻转 64 格。实心点是稳定不动点，空心点不稳定。初始重叠决定最后进入哪个吸引域。m 的方程来自投影，轨迹不是绘制的插值。</p></aside>
+</section>
+
+<section class="slide" data-name="Hopfield · Multiple patterns" tabindex="-1">
+ <div class="heading"><div class="eyebrow">Hopfield · Multiple patterns</div><h2>What changes when we store another pattern?</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="experiments/hopfield_load/load.gif" target="_blank"><img src="experiments/hopfield_load/load.gif" alt="Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors"></a><figcaption>Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
+ <div class="copy"><p>Stack P binary patterns as rows of X. Each new row adds its outer product to the same network.</p>
+<div class="equation">W = 1.5 XᵀX / 128</div>
+<p>K counts eigenvalues above 1. R counts patterns recovered from at least 3 of 4 corrupted cues. The animation tracks pattern 1 with the same cue as P grows.</p></div></div>
+ <div class="take"><span>Each frame adds one pattern. The final image is shown after settling at each load.</span><span>13 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>逐幅把 128 格图案写入网络。独立随机图案之间通常有非零重叠；正交组没有重叠。每条线索随机翻转 16 格。每次必须收敛、局部稳定、所有像素符号正确且重叠度超过 0.5。每幅至少三次通过才计入 R。这里每帧是一个新网络负载。</p></aside>
+</section>
+
+<section class="slide" data-name="Hopfield · Spectral animation" tabindex="-1">
+ <div class="heading"><div class="eyebrow">Hopfield · Spectral animation</div><h2>How do stored patterns share growing directions?</h2></div>
+ <div class="content large">
+ <figure class="visual"><a href="experiments/hopfield_load/spectra.gif" target="_blank"><img src="experiments/hopfield_load/spectra.gif" alt="Independent bank 1 · first cue of pattern 1 · one frame per load"></a><figcaption>Independent bank 1 · first cue of pattern 1 · one frame per load · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
+ <div class="copy"><p><b>A</b> ranks the eigenvalues of W. <b>B</b> ranks those of τJ at the final state independently. <b>C</b> shows how much of each stored pattern lies along each eigenvector in A. Dark cells indicate larger shares.</p></div></div>
+ <div class="take"><span>W is symmetric and positive semidefinite. All its eigenvalues lie on the real axis.</span><span>14 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>三图的横轴都不是时间。A 和 B 各自降序排列，彼此的第 j 个点不能当成同一方向。C 的列与 A 对齐。每格为 (xᵢᵀvⱼ)²/128，每行合计 1。特征值排序在不同负载下也会改变。正交组有重根，单个特征向量的选择不唯一，所以热图只展示第 1 组独立随机图案。</p></aside>
+</section>
+
+<section class="slide" data-name="Hopfield · Inspect the spectrum" tabindex="-1">
+ <div class="heading"><div class="eyebrow">Hopfield · Inspect the spectrum</div><h2>A stable final state can contain pixel errors.</h2></div>
+ <div class="content large">
+ <figure class="visual"><a href="experiments/hopfield_load/spectra/8.png" target="_blank"><img src="experiments/hopfield_load/spectra/8.png" alt="Independent bank 1 · use the slider to inspect other loads"></a><figcaption>Independent bank 1 · use the slider to inspect other loads · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
+ <div class="copy"><label>Patterns stored　<output id="pval">8</output>　<input id="load" type="range" min="1" max="16" value="8"></label>
+<p>At P = 8, all eight modes grow near zero. At the final state the largest eigenvalue of τJ is −0.093. The image is locally stable, yet 28 of 128 pixels have the wrong sign.</p></div></div>
+ <div class="take"><span>Zero-state growth uses λ(W) &gt; 1. Final-state stability requires max Re λ(τJ) &lt; 0.</span><span>15 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>从 5 拖到 8。第 1 幅图线索固定，错误数从 0 变成 28。K 从 5 到 8，R 从 5 降到 2。τJ = −I + diag[1 − tanh²(Wr*)] W。热图中一行分散在多个方向上。省略的重根在 A 中为 0，在 B 中为 −1。点所在位置用于说明增长或衰减，回忆是否正确则要直接与目标比较。</p></aside>
+</section>
+
+<section class="slide" data-name="Hopfield · Replication" tabindex="-1">
+ <div class="heading"><div class="eyebrow">Hopfield · Replication</div><h2>More growing modes can coincide with fewer recalls.</h2></div>
+ <div class="content study">
+ <figure class="visual"><a href="docs/progress/replicates.png" target="_blank"><img src="docs/progress/replicates.png" alt="Project simulation · means and min–max ranges across 10 banks per condition"></a><figcaption>Project simulation · means and min–max ranges across 10 banks per condition · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
+ <div class="copy"><p><b style="color:#267674">Solid teal</b> counts λ &gt; 1. <b style="color:#ac5338">Dashed rust</b> counts reliable recalls. Gray marks the number stored.</p>
+<p>At P = 16, independent patterns give 12.6 growing modes and 0.3 reliable recalls on average. With orthogonal patterns both counts equal 16.</p>
+<p>These tests count successful targets. They do not enumerate every attractor.</p></div></div>
+ <div class="take"><span>320 configurations · 10,880 cue tests · halving the time step left every recall count unchanged.</span><span>16 / 18</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>左右均为 10 组均值，阴影是最小值到最大值，不是置信区间。右图三条线重合。非零谱由 1.5XXᵀ/128 决定，正交时该矩阵为 1.5I。另一个可精确计数的四块网络只有 4 个增长方向，却有 16 个稳定状态，合并正反色仍有 8 对。该反例与本页的 10 组实验分开。</p></aside>
+</section>
+
+<section class="slide" tabindex="-1" data-name="Proposed investigation">
+ <div class="heading"><div class="eyebrow">Next experiment · Directed feedback</div><h2>Does directed connectivity weaken memory retrieval before local stability fails?</h2></div>
+ <div class="content cols"><div class="copy"><h3>A bridge from spin glass to E/I networks</h3><p>Start with a symmetric Hopfield-style matrix that stores one binary activity pattern. Gradually add a random directed component, then apply the same update rule to a partially corrupted cue.</p><div class="equation">W(γ) = W<sub>memory</sub> + γA<br>γ sets the strength of directed coupling</div><ul><li>γ = 0: symmetric associative-memory baseline.</li><li>γ increases: more asymmetric random feedback.</li></ul></div><div class="copy"><h3>Compare two outcomes</h3><div class="terms"><div class="term"><strong>Local stability</strong><span>largest real part of the Jacobian eigenvalues</span></div><div class="term"><strong>Recall</strong><span>overlap with the stored pattern after corrupting a fraction p of units</span></div><div class="term"><strong>Controls</strong><span>same memory, cue corruption, and connection scale</span></div><div class="term"><strong>Visualization</strong><span>recovery probability over γ × p, with stability boundary</span></div></div><div class="callout"><strong>Research question:</strong> can a memory remain locally stable but lose its ability to correct larger errors?</div></div></div>
+ <div class="take"><span><strong>Scope:</strong> a proposed next stage linking spectral stability to functional recall.</span><span>17 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">这是后续研究方案。保持记忆与线索相同，逐渐加入有向随机连接，分别跟踪固定点的局部稳定性与纠错范围。</p><br><p>This proposed extension follows the public project discussion’s spin-glass/Hopfield route. In classic associative memory, a corrupted pattern can be corrected by recurrent updates. The extension asks what changes when the connectivity becomes directed. Keep it separate from the current E/I circular-law reproduction: the systematic directed-noise sweep remains open. The hypothesis is that local stability and the size of the recall basin need not fail at the same point.</p></aside>
+</section>
+
+<section class="slide" tabindex="-1" data-name="Questions and next steps">
+ <div class="heading"><div class="eyebrow">Biology &amp; next steps</div><h2>What could this mean for recurrent cortical circuits?</h2></div>
+ <div class="content cols"><div class="copy"><h3>Biological interpretation</h3><p>Associative pattern completion is a useful model question for recurrent cortical networks: after part of an activity pattern is disrupted, can feedback restore the original pattern?</p><p>The E/I model shows how column statistics shape spectra. The Hopfield tests show why counting growing modes alone cannot predict recall.</p><div class="callout"><strong>Scope</strong> · the current simulations use synthetic matrices. They do not yet test real cortical recordings or prove that a specific circuit uses this mechanism.</div></div><div class="copy"><h3>Questions & next steps</h3><ul><li>Which conditions keep the E/I spectrum within the predicted bulk?</li><li>Does local stability predict error correction, or only small-perturbation recovery?</li><li>Which real cortical dataset or experiment could constrain the model later?</li></ul><p class="refs"><strong>References:</strong> Hopfield (1982), <a href="https://doi.org/10.1073/pnas.79.8.2554" target="_blank" rel="noreferrer">associative memory</a>; Sommers et al. (1988), <a href="https://doi.org/10.1103/PhysRevLett.60.1895" target="_blank" rel="noreferrer">asymmetric random matrices</a>; Rajan & Abbott (2006), <a href="https://doi.org/10.1103/PhysRevLett.97.188104" target="_blank" rel="noreferrer">E/I spectra</a>; <a href="docs/index.html" target="_blank" rel="noreferrer">project index</a>.</p></div></div>
+ <div class="take"><span><strong>Take-home:</strong> connect network structure → spectrum → stability → recall.</span><span>18 / 18</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">两个项目模型研究不同问题。合成数据无法单独证明真实皮层使用同一记忆机制。</p><br><p>Close with the biological meaning and limits. Pattern completion is a computationally clear analogy for recurrent circuit function, but the present project has not yet tied synthetic weights to a measured biological circuit. Ask for feedback on two things: the immediate E/I spectrum scope, and whether the Hopfield-to-directed-network test is a suitable follow-up.</p></aside>
+</section>
+</main>
+<footer class="controls"><div class="actions"><button class="button" id="prev" type="button" aria-label="Previous slide">← Previous</button><span class="count" id="count" aria-live="polite">1 / 18</span><button class="button main" id="next" type="button" aria-label="Next slide">Next →</button></div><div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="18" aria-valuenow="1"><span id="fill"></span></div><div class="hint">← / → navigate · N notes · F full screen · Esc exit</div></footer>
+</div>
+<script>
+(() => {
+ const slides=[...document.querySelectorAll('.slide')], count=document.getElementById('count'), fill=document.getElementById('fill'), progress=document.getElementById('progress'), prev=document.getElementById('prev'), next=document.getElementById('next'), notesButton=document.getElementById('notesButton'), fullscreenButton=document.getElementById('fullscreenButton');
+ const jump=document.getElementById('jump');
+ slides.forEach((s,i)=>{const title=(i+1)+' · '+s.dataset.name;s.setAttribute('aria-label',title);jump.add(new Option(title,i))});
+ jump.onchange=()=>show(+jump.value);
+ const load=document.getElementById('load');
+ load.oninput=()=>{
+   const fig=load.closest('section').querySelector('figure');
+   fig.querySelector('a').href=fig.querySelector('img').src='experiments/hopfield_load/spectra/'+load.value+'.png';
+   document.getElementById('pval').value=load.value;
+ };
+ let current=0, notesVisible=false;
+ function show(n){current=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i===current?'false':'true');s.querySelector('.notes').classList.toggle('show',notesVisible);});jump.value=current;history.replaceState(null,'',location.href.split('#')[0]+'#'+(current+1));count.textContent=`${current+1} / ${slides.length}`;fill.style.width=`${100*(current+1)/slides.length}%`;progress.setAttribute('aria-valuenow',String(current+1));prev.disabled=current===0;next.disabled=current===slides.length-1;document.title=`${slides[current].dataset.name} — QBCS5003 Progress`;slides[current].focus({preventScroll:true});}
+ function toggleNotes(){notesVisible=!notesVisible;notesButton.setAttribute('aria-pressed',String(notesVisible));slides[current].querySelector('.notes').classList.toggle('show',notesVisible);}
+ prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));notesButton.addEventListener('click',toggleNotes);
+ fullscreenButton.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.getElementById('presentation').requestFullscreen();else await document.exitFullscreen();}catch(_){}});
+ document.addEventListener('fullscreenchange',()=>{fullscreenButton.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
+ document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1);}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1);}else if(e.key==='Home'){e.preventDefault();show(0);}else if(e.key==='End'){e.preventDefault();show(slides.length-1);}else if(e.key.toLowerCase()==='n')toggleNotes();else if(e.key.toLowerCase()==='f')fullscreenButton.click();});
+ let startX=null;const deck=document.getElementById('deck');deck.addEventListener('touchstart',e=>{startX=e.target.tagName==='INPUT'?null:e.changedTouches[0].screenX},{passive:true});deck.addEventListener('touchend',e=>{if(startX===null)return;const d=e.changedTouches[0].screenX-startX;if(Math.abs(d)>65)show(current+(d<0?1:-1));startX=null},{passive:true});
+ const fromHash=()=>show((parseInt(location.hash.slice(1),10)||1)-1);
+ window.addEventListener('hashchange',fromHash);fromHash();
+})();
+</script>
+</body>
+</html>
