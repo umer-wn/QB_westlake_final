@@ -9,11 +9,42 @@ body{max-width:1100px;margin:1.5rem auto;padding:0 1rem;font:16px/1.5 system-ui;
 nav{display:flex;gap:1.2rem;flex-wrap:wrap}a{color:#476d76}h1{font-size:1.35rem;margin:1rem 0}
 h2{font-size:.95rem;color:#4d5960;margin:.5rem 0}figure{margin:0 0 1.5rem}
 img{display:block;width:100%;height:auto;border:1px solid #dce3e4}
+#means{padding:1.4rem 0;margin-bottom:3rem;border-block:1px solid #cbd6d7}
+#means h2{font-size:1.4rem;color:#273f45}
+.sliders,.plots,.tools{display:flex;gap:1rem;flex-wrap:wrap}
+.sliders{background:#eff4f4;padding:1rem;border-radius:8px;align-items:center}
+.sliders label,.plots figure{flex:1 1 210px;margin:0;min-width:0}
+input[type=range]{display:block;width:95%;accent-color:#477783}
+output{font-variant-numeric:tabular-nums;font-weight:600}
+.tools{margin:1rem 0;align-items:center}
+select,button{font:inherit;background:white;border:1px solid #9dacaf;border-radius:5px;padding:.3rem .5rem;color:inherit}
+button{cursor:pointer}canvas{display:block;width:100%;height:auto}
+.plots figcaption{text-align:center;font-weight:600}
+#means small{display:block;margin:.6rem 0}
 </style>
 </head>
 <body>
 <nav><a href="../../docs/index.html">项目导航</a><a href="README.md">方程与复现</a></nav>
 <h1>圆律与 E/I 随机矩阵谱</h1>
+<section id="means">
+<h2>同一组 E/I 参数，两种平衡条件</h2>
+<div class="sliders">
+<label>E 比例 f　<output id="fOut"></output><input id="ne" type="range"></label>
+<label>方差比 α = Var I / Var E　<output id="aOut"></output><input id="va" type="range"></label>
+<label>E 列均值 μE　<output id="eOut"></output><input id="me" type="range"></label>
+<div>μI = −fμE / (1−f)<br><output id="iOut"></output></div>
+</div>
+<div class="tools"><label>扫描 <select id="axis"><option value="me">μE</option><option value="ne">f</option><option value="va">α（对数轴）</option></select></label>
+<button id="cycle">播放</button><label>读数 <select id="metric"><option value="radius">最远点 · max |λ|</option><option value="real">最右点 · max Re(λ)</option></select></label></div>
+<div class="plots">
+<figure><figcaption style="color:#376e78">总体均值平衡　<output id="rawValue"></output></figcaption><canvas width="720" height="700" id="raw"></canvas></figure>
+<figure><figcaption style="color:#805e82">逐行平衡　<output id="rowValue"></output></figcaption><canvas width="720" height="700" id="row"></canvas></figure>
+<figure><figcaption>参数扫描　·　竖线标出当前值</figcaption><canvas width="720" height="700" id="trend"></canvas></figure>
+</div>
+<small>棕圈为理论主体边界 R = 1，空心标记对应当前读数。曲线按两图标题配色。拖动任一参数会切换扫描轴，其余两项固定。</small>
+<p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，右图额外要求每行权重和为零。固定 f 和 α 时，右图的特征值与 μE 无关。这里按列均值区分 E/I，单条连接允许跨零。</p>
+<a href="05-row-balance.gif" download>下载 μE 扫描 GIF</a>　<a href="06-mean-scan.gif" download>下载 f 扫描 GIF</a>　<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">两种平衡条件的文献来源 · 图 1</a>
+</section>
 <h2><a href="02-finite-size.gif" download>有限规模 · 连续抽样 · GIF</a></h2>
 <figure><img src="02-finite-size.gif" alt="不同维度下抽样得到的归一化特征值逐步填充理论圆盘"><figcaption>每个点是一枚特征值 λ。横轴 u = |λ|/R 表示距圆心的距离，纵轴为每单位半径的点数比例。外圈周长更长，均匀圆盘的径向密度随半径按 2u 增长。u = 1 是理论主体边缘，标题统计有限样本中落在外侧的点数。</figcaption></figure>
 <h2><a href="01-scale.gif" download>整体缩放 · GIF</a></h2>
@@ -23,13 +54,4 @@ img{display:block;width:100%;height:auto;border:1px solid #dce3e4}
 <figure><img src="03-ei-map.gif" alt="热图取样位置联动谱散点和40 格计数，紫色虚线表示中心尺度"><figcaption>横轴 u = |λ|/R 从 0 至 1.4 等分成 40 格，每根柱高是该格特征值个数，紫线标出当前 Rinner/R。</figcaption></figure>
 <h2><a href="04-controls.gif" download>列均值与方差对照 · GIF</a></h2>
 <figure><img src="04-controls.gif" alt="等方差 E/I 与扫描方差比的模型及其零均值对照"><figcaption>右图的横轴是归一化半径 u，纵轴是圆内累计点数比例。理论线在 u ≥ 1 时保持为 1；样本计入全部圆外点后才到 1。棕色空心圆是匹配方差的零均值模型，两组共用随机部分，Scanned E/I 额外加上正负列均值。空心圆落在 E/I 曲线上表示两组重合。</figcaption></figure>
-<h2><a href="05-row-balance.gif" download>E/I 随机连接：总体均值与逐行平衡 · GIF</a></h2>
-<figure><img src="05-row-balance.gif" alt="同一张 E/I 连接矩阵逐步扣除每行均值前后的谱"><figcaption>128 个发送者按列分为 64 E 与 64 I，两类列的权重均值一正一负。左图固定原矩阵；右图逐步扣除所在行均值的 0% 至 100%，每帧重新求特征值。棕色空心圈标记当帧模最大的一个点，细线圆为理论主体边界。这里按列均值区分 E/I，个别突触可跨过零。<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">对照原论文图 1</a></figcaption></figure><section id="means"><h2>兴奋比例、方差比与列均值</h2>
-<label>f <input id="ne" type="range" min="0" max="8" value="4"></label>
-<label>μE <select id="me"><option>0</option><option>0.025</option><option selected>0.05</option><option>0.1</option><option>0.2</option></select></label>
-<label>α <select id="va"><option>0.08</option><option selected>1</option><option>12.5</option></select></label>
-<button id="cycle">播放 f 扫描</button><p id="read"></p>
-<canvas id="paired" width="900" height="430" style="width:100%"></canvas>
-<p>两边共用高斯样本，理论主体半径为 1，μI = −fμE/(1−f)。左侧仅平衡期望，右侧进一步扣除各行均值。两图同步缩放以容纳圆外点。μE 为零时两组列均值均为零。</p>
-<a href="06-mean-scan.gif" download>下载固定坐标 GIF · μE = 0.05，α = 1</a></section>
 <script src="mean-data.js"></script><script src="mean-view.js"></script></body></html>

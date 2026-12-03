@@ -113,30 +113,6 @@ def balanced_spectra(noise, fraction, alpha):
     return bulk(centered), bulk(centered + means)
 
 
-def render_row_balance(noise):
-    n = len(noise)
-    column_means = np.repeat([2., -2.], n // 2)
-    raw = (noise + column_means) / np.sqrt(n)
-    row_means = raw.mean(axis=1, keepdims=True)
-    base = np.linalg.eigvals(raw)
-    strengths = np.linspace(0, 1, 65)
-    spectra = [np.linalg.eigvals(raw - t * row_means) for t in strengths]
-    limit = max(np.abs(v).max() for v in spectra) + .18
-
-    def balance(fig, frame):
-        t, adjusted = frame
-        left, right = fig.subplots(1, 2)
-        progress(fig, ("Row mean removed", f"{t:.0%}", t), fixed="64 E + 64 I    R = 1")
-        for ax, values, title in [(left, base, "E/I: population mean balance"),
-                                  (right, adjusted, "E/I: row correction")]:
-            spectrum(ax, values, 1, limit, "")
-            outer = values[np.argmax(np.abs(values))]
-            ax.scatter(outer.real, outer.imag, s=50, facecolors="none", edgecolors="#905939")
-            ax.set_title(title)
-            ax.text(.03, .04, f"max |λ| = {abs(outer):.3f}", transform=ax.transAxes)
-    render("05-row-balance", zip(strengths, spectra), balance)
-
-
 def main():
     rng = np.random.default_rng(SEED)
     n = 128
@@ -232,8 +208,6 @@ def main():
     max_bin_count = max(np.histogram(np.abs(balanced_spectra(noise, f, a)[1]) / RADIUS,
                                      bins=40, range=(0, 1.4))[0].max() for f, a in path)
     render("03-ei-map", path, ei_map)
-
-    render_row_balance(noise)
 
     _, equal = balanced_spectra(noise, 0.5, 1)
 
