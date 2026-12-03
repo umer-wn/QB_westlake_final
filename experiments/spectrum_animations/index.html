@@ -28,7 +28,10 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <h1>圆律与 E/I 随机矩阵谱</h1>
 <section id="means">
 <h2>同一组 E/I 参数，两种平衡条件</h2>
-<p><button id="preset">播放 GIF 同款扫描</button>　f = 0.75　α = 0.08　μE 从 0 到 0.20，共 128 帧</p>
+<div class="tools">播放 GIF 同款扫描
+<button id="preset" data-scan="me">μE · 128 帧</button>
+<button data-scan="ne">f · 64 帧</button>
+<button data-scan="va">α · 128 帧</button></div>
 <div class="sliders">
 <label>E 比例 f　<output id="fOut"></output><input id="ne" type="range"></label>
 <label>方差比 α = Var I / Var E　<output id="aOut"></output><input id="va" type="range"></label>
@@ -43,11 +46,20 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <figure><figcaption style="color:#805e82">逐行平衡　<output id="rowValue"></output></figcaption><canvas width="720" height="700" id="row"></canvas></figure>
 <figure><figcaption>参数扫描　·　竖线标出当前值</figcaption><canvas width="720" height="700" id="trend"></canvas></figure>
 </div>
-<small>棕圈为理论主体边界 R = 1，空心标记对应当前读数。曲线按两图标题配色。拖动任一参数会切换扫描轴，其余两项固定。</small>
-<p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，中图额外要求每行权重和为零。固定 f 和 α 时，中图的特征值与 μE 无关。这里按列均值区分 E/I，单条连接允许跨零。</p>
-<details><summary>在本页查看下载版 GIF（固定参数，128 帧）</summary>
-<img src="05-row-balance.gif" loading="lazy" alt="固定 f 为 0.75 和 α 为 0.08，128 帧扫描 μE"></details>
-<a href="05-row-balance.gif" download>下载 μE 扫描 GIF · 128 帧</a>　<a href="06-mean-scan.gif" download>下载 f 扫描 GIF</a>　<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">两种平衡条件的文献来源 · 图 1</a>
+<small>棕圈为理论主体边界 R = 1，空心标记对应当前读数。曲线按两图标题配色。拖动滑块会切换扫描轴，其余两项固定。上方三个按钮恢复各自的 GIF 参数。</small>
+<p>固定同一份 64 × 64 高斯样本。左图平衡 E/I 列的期望均值，中图额外要求每行权重和为零。固定 f 和 α 时，中图的特征值与 μE 无关。α = 1 时，改变 f 也不会移动中图的点。这里按列均值区分 E/I，单条连接允许跨零。</p>
+<small>f 从 0 到 63/64，每帧增加一列 E。首帧没有 E 列，μI = 0，μE 和 α 不影响该帧。α 从 0.04 到 25，按对数刻度扫描。</small>
+<details><summary>预览三张 GIF</summary>
+<figure><figcaption>μE 扫描　f = 0.75　α = 0.08</figcaption>
+<img src="05-row-balance.gif" loading="lazy" alt="128 帧扫描 E 列均值"></figure>
+<figure><figcaption>f 扫描　α = 1　μE ≈ 0.0504</figcaption>
+<img src="06-mean-scan.gif" loading="lazy" alt="64 帧扫描 E 列比例"></figure>
+<figure><figcaption>α 扫描　f = 0.75　μE ≈ 0.0504</figcaption>
+<img src="07-variance-scan.gif" loading="lazy" alt="128 帧扫描方差比"></figure></details>
+<nav><a href="05-row-balance.gif" download>下载 μE · 128 帧</a>
+<a href="06-mean-scan.gif" download>下载 f · 64 帧</a>
+<a href="07-variance-scan.gif" download>下载 α · 128 帧</a>
+<a href="https://www.columbia.edu/cu/neurotheory/Larry/RajanPRL06.pdf">两种平衡条件的文献来源 · 图 1</a></nav>
 </section>
 <h2><a href="02-finite-size.gif" download>有限规模 · 连续抽样 · GIF</a></h2>
 <figure><img src="02-finite-size.gif" alt="不同维度下抽样得到的归一化特征值逐步填充理论圆盘"><figcaption>每个点是一枚特征值 λ。横轴 u = |λ|/R 表示距圆心的距离，纵轴为每单位半径的点数比例。外圈周长更长，均匀圆盘的径向密度随半径按 2u 增长。u = 1 是理论主体边缘，标题统计有限样本中落在外侧的点数。</figcaption></figure>
@@ -58,4 +70,4 @@ button{cursor:pointer}canvas{display:block;width:100%;height:auto}
 <figure><img src="03-ei-map.gif" alt="热图取样位置联动谱散点和40 格计数，紫色虚线表示中心尺度"><figcaption>横轴 u = |λ|/R 从 0 至 1.4 等分成 40 格，每根柱高是该格特征值个数，紫线标出当前 Rinner/R。</figcaption></figure>
 <h2><a href="04-controls.gif" download>列均值与方差对照 · GIF</a></h2>
 <figure><img src="04-controls.gif" alt="等方差 E/I 与扫描方差比的模型及其零均值对照"><figcaption>右图的横轴是归一化半径 u，纵轴是圆内累计点数比例。理论线在 u ≥ 1 时保持为 1；样本计入全部圆外点后才到 1。棕色空心圆是匹配方差的零均值模型，两组共用随机部分，Scanned E/I 额外加上正负列均值。空心圆落在 E/I 曲线上表示两组重合。</figcaption></figure>
-<script src="mean-data.js"></script><script src="mean-view.js"></script></body></html>
+<script src="mean-data.js"></script><script src="spectrum-solver.js"></script><script src="mean-view.js"></script></body></html>
