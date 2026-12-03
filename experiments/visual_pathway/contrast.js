@@ -14,16 +14,29 @@ function showMatrix(id, matrix) {
   }));
 }
 
+const circular = circularMatrix(32);
+
 function updateContrast() {
   plotSweep();
   const matrix=connections(32*Number(el('fraction').value),Number(el('ev').value),Number(el('iv').value));
   const random=shuffleInputs(matrix,12342);
   showMatrix('dale',matrix);showMatrix('shuffled',random);
+  const matched = matchStrength(circular,matrix);
+  showMatrix('circular',circular);
+  showMatrix('matched',matched);
+  const f = Number(el('fraction').value);
+  el('balanceMean').textContent = '已连接边的期望均值 = f × 0.07 − (1 − f) × 0.175 = ' +
+    (f*.07-(1-f)*.175).toFixed(5);
+  const target = 5;
+  const example = matrix[target].flatMap((w,j) => w === 0 ? [] :
+    ['W('+(target+1)+','+(j+1)+')　'+w.toFixed(3)+' → '+random[target][j].toFixed(3)]);
+  el('shuffleExample').textContent = example.join('　｜　');
   const drives=[cases.vertical.drive,cases.horizontal.drive];
   const rows=el('metrics');rows.replaceChildren();
   for(const [label,values] of [
     ['无反馈',visualMetrics(...drives.map(h=>trajectory(h,matrix,false).at(-1)))],
-    ['E/I',matrixMetrics(drives,matrix)],['随机重排',matrixMetrics(drives,random)]
+    ['E/I',matrixMetrics(drives,matrix)],['随机重排',matrixMetrics(drives,random)],
+    ['圆律高斯',matrixMetrics(drives,circular)],['等总强度高斯',matrixMetrics(drives,matched)]
   ]){
     const row=rows.insertRow();
     for(const value of [label,...values.map(v=>v.toFixed(4))]) row.insertCell().textContent=value;

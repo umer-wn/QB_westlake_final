@@ -91,3 +91,19 @@ function visualMetrics(vertical, horizontal) {
 function matrixMetrics(drives, matrix) {
   return visualMetrics(...drives.map(h=>trajectory(h,matrix,true).at(-1)));
 }
+
+// Standard real Gaussian circular-law ensemble, including diagonal entries.
+function circularMatrix(n, seed = 20261203) {
+  function uniform() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return (seed + 0.5) / 4294967296;
+  }
+  return Array.from({length:n}, () => Array.from({length:n}, () =>
+    Math.sqrt(-2 * Math.log(uniform()) / n) * Math.cos(2 * Math.PI * uniform())));
+}
+
+function matchStrength(source, target) {
+  const norm = matrix => Math.hypot(...matrix.flat());
+  const scale = norm(target) / norm(source);
+  return source.map(row => row.map(w => scale * w));
+}
