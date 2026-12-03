@@ -18,8 +18,9 @@ canvas{width:100%;display:block}#balance{margin:0;padding:10px 14px;background:#
 <a href="../hopfield_spectrum/index.html">同谱对照与随机背景</a></nav>
 <h1>一颗心怎样成为网络的记忆？</h1>
 <p>两行收到同一幅受损的心形，此后没有持续输入。看下方哪一行能保留图案，再看它在 24τ 被打乱后能否自己修复。</p>
+<p><strong>0.80 和 1.50 是人为选定的增益 g。</strong>我们让同一幅图的反馈分别低于和高于临界值 1。只有在这个单图案构造中，滑块的 g 直接等于图案特征值 λ。动画中的恢复过程由方程算出。</p>
 <div class="controls">
-<label>下行图案特征值 λ　<output id="value"></output><input id="gain" type="range" value="1.5" min=".5" max="2" step=".01"></label>
+<label>下行增益 g = λ　<output id="value"></output><input id="gain" type="range" value="1.5" min=".5" max="2" step=".01"></label>
 <label>初始翻转　<output id="damageOut"></output><input id="damage" type="range" value="96" min="0" max="256"></label>
 <label>24τ 再翻转　<output id="kickOut"></output><input id="kick" type="range" value="64" min="0" max="256"></label>
 </div>
@@ -30,7 +31,8 @@ canvas{width:100%;display:block}#balance{margin:0;padding:10px 14px;background:#
 <p id="balance"></p>
 <article>
 <h2>1　从像素到一个特征值</h2>
-<p>把 16 × 16 的原图拉成一列 p，深色记 +1、白色记 −1。先把图案写入权重 W = λppᵀ/256。两个像素在原图中同色，连接就为正，异色则为负。运行时只给受损的初态 r，网络不会反复读取原图。</p>
+<p>把 16 × 16 的原图拉成一列 p，深色记 +1、白色记 −1。先把图案写入权重 W = gppᵀ/256。两个像素在原图中同色，连接就为正，异色则为负。运行时只给受损的初态 r，网络不会反复读取原图。</p>
+<p>为什么能控制特征值？每格的平方都是 1，因此 pᵀp = 256。把 p 乘进矩阵，Wp = gp(pᵀp)/256 = gp。改变 g 就改变了每条连接的大小，λ 随之改变。没有根据回忆效果拟合参数，也没有在求谱后替换数值。</p>
 <p class="eq">Wp = λp　　Wr = λmp　　m = pᵀr / 256</p>
 <p>第一式说明心形本身就是特征向量。第二式说明任何一张图经过 W，只留下沿心形的分量。m 表示这个分量有多强。剩下的 255 个方向特征值都是零，图像里的杂乱细节会随时间衰减。原图是 m = 1，反色是 −1，全灰是 0。杂乱图像也可能有 m = 0。</p>
 <h2>2　为什么恰好是 +1？</h2>
@@ -51,6 +53,7 @@ canvas{width:100%;display:block}#balance{margin:0;padding:10px 14px;background:#
 <p>试着将第二次翻转设为 160 格，再点击“看第二次修复”。重叠度会跨过 0，随后进入反色心形的吸引域。把下行 λ 调到 1 附近，还能看到收敛变慢。图里的点表示长期极限，曲线只画到 48τ。</p>
 <h2>这里“离群”能告诉我们什么？</h2>
 <p>上下行的 0.80 和 1.50 都孤立在其余 255 个零值之外。只有 1.50 越过了本模型的增长阈值。心形由特征向量指定，图案的保留还依赖非线性饱和及稳定性。一个正实特征值能产生一正一负两个稳定状态，离群值个数不能直接当作记忆数。</p>
+<p>严格对应的是 W 中大于 1 的特征值个数（计重数）和零态附近独立增长方向的个数，因为 τJ(0) = W − I，而且 W 对称。写入几幅图、多少幅能被找回、总共有多少稳定不动点，是三个不同的问题。</p>
 <small>这是单图案、含自连接的连续 Hopfield 型教学模型，无 E/I 分类，也没有随机谱盘。和经典二值异步更新的区别见<a href="../hopfield_spectrum/index.html">对照实验</a>。<a href="README.md">方程、种子与复现</a></small>
 </article>
 <script src="model.js"></script><script src="view.js"></script></body></html>
