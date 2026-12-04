@@ -31,7 +31,7 @@
  <div class="heading"><div class="eyebrow">Biological motivation</div><h1>From random spectra to memory</h1><p class="sub">Cortical circuits combine excitatory and inhibitory neurons whose recurrent connections shape activity patterns and their stability.</p></div>
  <div class="content"><div class="copy"><h3>Why study this model?</h3><p>Excitatory and inhibitory neurons contribute different signs of feedback. Their connections determine whether a small activity pattern fades, persists, or grows.</p><p>This project uses a simplified network model to connect those biological constraints to a measurable spectrum.</p><div class="equation">Random spectra → E/I feedback → memory</div></div><div class="route">
 <div>1958–1984　 Wigner · Girko</div><div>2006　 Rajan &amp; Abbott</div><div>2009　 Zhou, Jin &amp; Zhao</div><div>2020　 Schuessler et al.</div><div>Project　 Hopfield recall tests</div></div></div>
- <div class="take"><span><strong>Project setting</strong> · synthetic E/I and associative networks</span><span>1 / 18</span></div>
+ <div class="take"><span><strong>Project setting</strong> · synthetic E/I and associative networks</span><span>1 / 21</span></div>
  <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">按时间顺序追踪研究问题。前半段解释随机谱和动力学，后半段用独立的记忆模型检验谱能预测什么。文献之间是问题上的联系，不代表使用了同一个网络。</p><br><p>Set the biological context first. Neurons are classified as excitatory or inhibitory because their outgoing connections are constrained by cell type. The project studies simplified models using synthetic data.</p></aside>
 </section>
 <section class="slide" data-name="1958 · Wigner" tabindex="-1">
@@ -41,7 +41,7 @@
  <div class="copy"><p>Each row shows one matrix. Left, every point has Im λ = 0. Right, the same 64 values are binned. The area of a bar gives the fraction in that interval.</p>
 <div class="equation">p(x) = √(4 − x²) / (2π) for |x| ≤ 2<br>p(x) = 0 otherwise.</div>
 <p>With off-diagonal variance σ²/N, the limiting edges are ±2σ. Here σ = 1. A finite sample can cross either edge.</p></div></div>
- <div class="take"><span>The semicircle describes how eigenvalues are distributed along a line.</span><span>2 / 18</span></div>
+ <div class="take"><span>The semicircle describes how eigenvalues are distributed along a line.</span><span>2 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>三行分别独立抽样。每行左边横轴是实部，纵轴是虚部，重叠的点可能看成一个。右边纵轴是密度，曲线是极限理论值。为什么端点是 ±2？半径为 L 的归一化半圆分布方差为 L²/4。此处非对角权重方差为 1/N，平均特征值平方 tr(W²)/N 趋于 1，因此 L = 2。p(0) = 1/π 是最高密度。±2 是横轴的端点。</p></aside>
 </section>
 <section class="slide" data-name="1984 · Girko" tabindex="-1">
@@ -52,14 +52,14 @@
 <p>S is the size of each S × S matrix. n counts all points pooled so far. With σ = 0.8/√S, the radius stays R = 0.8. The plot shows λ/R.</p>
 <div class="equation">u = |λ| / R　·　F(u) = u²</div>
 <p>For 0 ≤ u ≤ 1, the radial density is 2u. Finite samples can extend beyond the circle.</p></div></div>
- <div class="take"><span>The edge R describes the bulk. A point just outside R need not be a separated outlier.</span><span>3 / 18</span></div>
- <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>S 是当前矩阵维度，每个 S 抽 8 张矩阵，每张有 S 个点。n 是跨尺寸累积显示的点数。σ 是权重标准差。1984 年俄文原文，1985 年英译。左图的纵轴现在是虚部。右图按半径统计，薄环面积随半径增长。动画把多次抽样合起来展示；它并非同一个网络在时间上演化。圆律给出随机背景尺度，还没有说明任何记忆机制。</p></aside>
+ <div class="take"><span>The edge R describes the bulk. A point just outside R need not be a separated outlier.</span><span>3 / 21</span></div>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>S 是当前矩阵维度，每个 S 抽 8 张矩阵，每张有 S 个点。n 是跨尺寸累积显示的点数。σ 是权重标准差。1984 年俄文原文，1985 年英译。左图的纵轴现在是虚部。右图按半径统计，薄环面积随半径增长。动画把多次抽样合起来展示；它并非同一个网络在时间上演化。圆律给出随机背景尺度，还没有说明任何记忆机制。</p><p lang="zh-CN">Wv = λv 定义特征方向。若另选线性动力学 τẋ = −x + Wx，令 x = c(t)v，则 c(t) = c(0)exp[(λ−1)t/τ]。λ = 0.7 时衰减，1.2 时增长，0.8 + 0.5i 与其共轭共同对应衰减振荡。</p></aside>
 </section>
 <section class="slide" tabindex="-1" data-name="Rajan–Abbott model">
  <div class="heading"><div class="eyebrow">2006 · Rajan &amp; Abbott</div><h2>Rajan–Abbott encode cell type by columns.</h2></div>
  <div class="content cols"><div class="copy"><h3>One column per sending neuron</h3><p>Every outgoing connection in an E column is drawn from an excitatory distribution; every I column comes from an inhibitory distribution. E/I therefore changes the matrix by columns.</p><div class="equation">f μ<sub>E</sub> + (1 − f) μ<sub>I</sub> = 0</div><p class="small">Global balance means that the population-weighted column means cancel.</p></div><div class="copy"><h3>Why the circular law can fail</h3><p>The column means add a rank-one term to the random matrix. The mean-balanced matrix can still have a few eigenvalues outside the circular bulk. If each receiving row is separately balanced, those mean-driven outliers disappear in the paper’s equal-variance case.</p><div class="terms"><div class="term"><strong>f</strong><span>fraction of E columns</span></div><div class="term"><strong>α</strong><span>variance ratio σ²<sub>I</sub> / σ²<sub>E</sub></span></div></div><p class="small" style="margin-top:12px">Individual Gaussian weights may cross zero. The sign convention applies to population means.</p></div></div>
- <div class="take"><span><strong>Model</strong> · E/I column structure adds constraints beyond i.i.d. random weights.</span><span>4 / 18</span></div>
- <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">第 j 列来自发送者 j。f 是 E 列比例，α 是两种分布的方差比。总体平衡约束期望均值；逐行平衡还约束每个接收者的权重和。这里按均值分组，单条连接允许跨零。</p><br><p>Rajan and Abbott’s E/I model draws columns from distributions with different means and possibly different variances. Mean balance across E and I is not the same as a zero sum for every receiving neuron. The paper’s Figure 1 shows outliers with the mean-balanced construction and their removal when row balance is imposed.</p></aside>
+ <div class="take"><span><strong>Model</strong> · E/I column structure adds constraints beyond i.i.d. random weights.</span><span>4 / 21</span></div>
+ <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">第 j 列来自发送者 j。f 是 E 列比例，α 是两种分布的方差比。总体平衡约束期望均值；逐行平衡还约束每个接收者的权重和。这里按均值分组，单条连接允许跨零。</p><br><p>Rajan and Abbott’s E/I model draws columns from distributions with different means and possibly different variances. Mean balance across E and I is not the same as a zero sum for every receiving neuron. The paper’s Figure 1 shows outliers with the mean-balanced construction and their removal when row balance is imposed.</p><p lang="zh-CN">写成 W = X + M，X 是固定的随机波动，M = 1μᵀ 是每行相同的均值项。总体平衡使 μᵀ1 = 0，因此 M² = 0，M 自身的全部特征值均为零。加到 X 上仍可能改变谱。若 X1 = 0，平衡均值项就不改变谱。</p></aside>
 </section>
 <section class="slide" data-name="2006 · Rajan &amp; Abbott · Mean balance" tabindex="-1">
  <div class="heading"><div class="eyebrow">2006 · Rajan &amp; Abbott · Mean balance</div><h2>A distant E/I eigenvalue can still describe a decaying mode.</h2></div>
@@ -67,7 +67,7 @@
  <figure class="visual"><a href="experiments/spectrum_animations/05-row-balance.gif" target="_blank"><img src="experiments/spectrum_animations/05-row-balance.gif" alt="Project simulation · fixed sample, N = 64, f = 0.75, α = 0.08"></a><figcaption>Project simulation · fixed sample, N = 64, f = 0.75, α = 0.08 · <a href="https://doi.org/10.1103/PhysRevLett.97.188104" target="_blank">Rajan &amp; Abbott, Fig. 1 ↗</a></figcaption></figure>
  <div class="copy"><p>Both matrices use fixed sampling variances and balanced column means. The middle panel also constrains every row sum to zero. The sweep varies μ<sub>E</sub> from 0 to 0.20, with μ<sub>I</sub> = −3μ<sub>E</sub>.</p>
 <p>At the last frame the left matrix has λ ≈ −0.079 ± 2.219i. Its largest modulus is 2.221, but its largest real part is 0.99456.</p></div></div>
- <div class="take"><span>In the unit-leak model, every mode of this sample decays near the origin.</span><span>5 / 18</span></div>
+ <div class="take"><span>In the unit-leak model, every mode of this sample decays near the origin.</span><span>5 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>Rajan 与 Abbott 比较总体均值平衡与更强的逐行平衡。动画是项目自己的配对实验，左右条件始终固定，变化的是列均值。右侧曲线记录谱半径。中图的每一行和为零，但 E、I 列均值仍为正负。全一向量是零特征向量。平衡均值项只往这个方向输出，无法再经它反馈到其他方向，所以谱不随均值改变。最远点与最右点可以不同。理论半径 R = 1 在这里是归一化选择。</p></aside>
 </section>
 <section class="slide" data-name="E/I · Reading a complex spectrum" tabindex="-1">
@@ -75,20 +75,20 @@
 <div class="content large"><figure class="visual"><a href="docs/progress/balance.png" target="_blank"><img src="docs/progress/balance.png" alt="Same sample with zero means, balanced means, and zero row sums"></a>
 <figcaption>Project simulation · N = 64, f = 0.75, α = 0.08 · circle |λ| = 1 · dashed line Re λ = 1</figcaption></figure>
 <div class="copy"><p>A → B adds balanced column means. The random row sums let this extra feedback shift both coordinates. Real weights give conjugate pairs. B → C forces row sums to zero, so changing the means can no longer move the spectrum.</p></div></div>
-<div class="take"><span>A circular outline can enclose a nonuniform density. The separated pair in B stays left of the dashed line.</span><span>6 / 18</span></div>
+<div class="take"><span>A circular outline can enclose a nonuniform density. The separated pair in B stays left of the dashed line.</span><span>6 / 21</span></div>
 <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>A 是随机部分 X。B 加入均值项 1μᵀ，把活动送到全体同向变化的方向 1。因为 X1 是一组不等的行和，它又会把同向活动变成不同的活动，形成反馈。C 让 X1 = 0，切断了这一路径。C 的随机部分也被改变，因此 A、C 的点位不必一致。实矩阵的非实根成共轭对，上下镜像。E 和 I 都会影响整个谱，实部虚部并不分别代表两类细胞。对单位泄漏、零点斜率为 1 的连续模型，实部减 1 决定增长或衰减，虚部决定振荡频率。</p></aside></section>
 <section class="slide" tabindex="-1" data-name="Variance heterogeneity">
  <div class="heading"><div class="eyebrow">2006 · Density theory</div><h2>Variance heterogeneity changes spectral density.</h2></div>
  <div class="content visual-focus"><figure class="visual"><a href="experiments/spectrum_animations/04-controls.gif" target="_blank" rel="noreferrer"><img src="experiments/spectrum_animations/04-controls.gif" alt="Variance-ratio sweep compares E/I column means and a matched zero-mean control" onerror="this.hidden=true;this.nextElementSibling.classList.add('show')"><span class="broken">Animation unavailable. Check the local asset path or open the original GIF.</span></a><figcaption>Project simulation · matched random components, changing variance ratio</figcaption><div class="source"><a href="experiments/spectrum_animations/04-controls.gif">Open variance-control simulation ↗</a> · <a href="https://doi.org/10.1103/PhysRevLett.97.188104">Paper, Fig. 2 ↗</a></div></figure><div class="copy"><p>Fix N = 128, f = 0.5 and R = 0.8. Vary α = σ²<sub>I</sub>/σ²<sub>E</sub> while holding the weighted sampling variance fixed.</p>
 <div class="equation">fσ²<sub>E</sub> + (1 − f)σ²<sub>I</sub> = R²/N = 0.005</div>
 <p>At α = 1 the row-balanced bulk approaches a uniform disk. Unequal variances concentrate more points near the center. The matched zero-mean curve overlaps the scanned E/I curve.</p></div></div>
- <div class="take"><span><strong>Key result:</strong> variance heterogeneity changes density inside the outer circle.</span><span>7 / 18</span></div>
+ <div class="take"><span><a href="#17">Compare the variable radius on slide 17 ↗</a>　<strong>Key result:</strong> variance heterogeneity changes density inside the outer circle.</span><span>7 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>方差是逐行校正前的抽样方差。左图两类方差始终为 0.005。中图 σ²E = 0.01/(1+α)，σ²I = ασ²E。两图都施加逐行平衡，共用高斯样本，坐标除以 R。右图固定 α 时匹配两类方差，再比较是否加入 E/I 列均值。逐行平衡使这两条曲线重合。等方差时主体近似均匀。方差不同主要改变径向密度，圆形外轮廓仍可保留。内圈比例约为 √N min(σE,σI)/R。</p></aside>
 </section>
 <section class="slide" tabindex="-1" data-name="Preliminary simulations">
  <div class="heading"><div class="eyebrow">Project · E/I parameter scan</div><h2>The simulations connect the theory to visible spectra.</h2></div>
  <div class="content cols"><figure class="visual"><a href="experiments/spectrum_animations/03-ei-map.gif" target="_blank" rel="noreferrer"><img src="experiments/spectrum_animations/03-ei-map.gif" alt="Excitatory fraction and variance ratio scans update E/I spectra and radial-bin counts" onerror="this.hidden=true;this.nextElementSibling.classList.add('show')"><span class="broken">Animation unavailable. Check the local asset path or open the original GIF.</span></a><figcaption>Project simulation · f and α scans with 40 radial bins</figcaption><div class="source"><a href="experiments/spectrum_animations/03-ei-map.gif">Original E/I parameter map ↗</a></div></figure><div class="copy"><h3>What the current code shows</h3><ul><li>Slide 3 pools samples of increasing size to show the limiting disk.</li><li>Changing f and α reshapes E/I spectra and radial counts.</li><li>Variance-control comparisons use shared random components.</li></ul><div class="callout"><strong>Scope</strong> · these are exploratory synthetic simulations. The animations illustrate trends; repeated quantitative estimates are still needed.</div><p class="small">Synthetic W spectra only—no real neural recordings or activity trajectories in these figures.</p></div></div>
- <div class="take"><span><strong>Progress:</strong> model, parameter controls, and visual outputs are in place.</span><span>8 / 18</span></div>
+ <div class="take"><span><strong>Progress:</strong> model, parameter controls, and visual outputs are in place.</span><span>8 / 21</span></div>
  <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">右图按到圆心的距离分箱。内圈是密度变化的大致尺度。注意模型随着 f 和 α 改变，动画帧不表示神经活动随时间推进。</p><br><p>The repository contains separate GIFs for finite-size convergence, f/α scans, variance controls, and row balance. We select only the parameter-map animation here because the N demonstration already appeared on Slide 3, and the matched variance control appeared on Slide 7. This keeps the presentation aligned to the question rather than becoming a gallery. Clarify that these loops are preliminary qualitative evidence, not repeated statistical tests.</p></aside>
 </section>
 <section class="slide" data-name="2009 · Zhou, Jin &amp; Zhao" tabindex="-1">
@@ -97,7 +97,7 @@
  <figure class="visual"><a href="docs/progress/phases.png" target="_blank"><img src="docs/progress/phases.png" alt="Conceptual sketch · point positions and counts are illustrative"></a><figcaption>Conceptual sketch · point positions and counts are illustrative · <a href="https://pubmed.ncbi.nlm.nih.gov/19635013/" target="_blank">Zhou, Jin &amp; Zhao, abstract ↗</a></figcaption></figure>
  <div class="copy"><p><b>Chaos phase.</b> In their asymmetric associative network, almost all trajectories approach one chaotic attractor. The spectrum resembles a random disk.</p>
 <p><b>Memory phase.</b> Trajectories approach fixed-point memories. The authors report as many eigenvalues in the separated component as memory attractors.</p></div></div>
- <div class="take"><span>Their count is model-specific. The abstract does not define the separated component by |λ| > 1.</span><span>9 / 18</span></div>
+ <div class="take"><span>Their count is model-specific. The abstract does not define the separated component by |λ| > 1.</span><span>9 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>这篇论文直接报告了“分离部分的个数等于记忆吸引子个数”。证据按作者摘要转述。左边一个混沌吸引子意味着轨迹可以一直在吸引集合内运动。右边不同初态可以停在不同固定图案上。三个点仅为示意，位置、数量和半径都没有取自论文。不要将计数等式外推到任意网络。</p></aside>
 </section>
 <section class="slide" data-name="2020 · Schuessler et al. · Existence" tabindex="-1">
@@ -107,7 +107,7 @@
  <div class="copy"><p>A rank-one term correlated with a Gaussian random background can create several outliers. For tanh, mean-field theory links each real outlier λ &gt; 1 to a nonzero fixed-point branch.</p>
 <div class="equation">λ ⟨φ′(x*)⟩ = 1　 (Eq. 26)</div>
 <p>Green dots show eigenvalues. Squares mark inverse mean slopes measured at the corresponding fixed points. The odd response gives a mirror state −x*.</p></div></div>
- <div class="take"><span>The correspondence predicts fixed-point branches. Their stability is a separate question.</span><span>10 / 18</span></div>
+ <div class="take"><span>The correspondence predicts fixed-point branches. Their stability is a separate question.</span><span>10 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>原图来自 Schuessler 等，arXiv:1909.04358v3，图 4a。连接为高斯随机背景 B 加上与之相关的秩一项 mnᵀ。λ 越大，所需平均神经元响应斜率越小。tanh 在非零状态的平均斜率小于 1，这要求正实 λ 大于 1。这个均场关系依赖其模型假设。正反状态按一个分支计数。</p></aside>
 </section>
 <section class="slide" data-name="2020 · Schuessler et al. · Stability" tabindex="-1">
@@ -115,7 +115,7 @@
  <div class="content large">
  <figure class="visual"><a href="docs/progress/fig4.png" target="_blank"><img src="docs/progress/fig4.png" alt="Original Fig. 4a–d · green points in a, blue stability spectra in b–c, trajectories in d"></a><figcaption>Original Fig. 4a–d · green points in a, blue stability spectra in b–c, trajectories in d · <a href="https://arxiv.org/pdf/1909.04358#page=6" target="_blank">Schuessler et al., Fig. 4 ↗</a></figcaption></figure>
  <div class="copy"><p>Panels b–c plot the shifted stability matrix S = I + τJ(x*), with threshold Re γ = 1. Branch 1 lies left of the line. Branch 2 has a growing mode. In d, perturbed trajectories end at ±x⁽¹⁾.</p></div></div>
- <div class="take"><span>Two branches exist. Only one attracts nearby trajectories in this example.</span><span>11 / 18</span></div>
+ <div class="take"><span>Two branches exist. Only one attracts nearby trajectories in this example.</span><span>11 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>图 b、c 的阈值线在 1，因为作者画的是移位后的稳定性矩阵。恢复到真正的雅可比 J，阈值在 0。λ₁ 大于 λ₂，因此第二个分支有一个约为 λ₁/λ₂ 大于 1 的稳定性特征值。此例中较强分支的正反两态稳定。即使末态稳定，仍要检验能否找回指定图案。讨论见 <a href="https://arxiv.org/pdf/1909.04358#page=9">原文第 9–10 页</a>。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · One pattern" tabindex="-1">
@@ -126,7 +126,7 @@
 <p>With τṙ = −r + tanh(Wr), overlap m = pᵀr/N obeys</p>
 <div class="equation">τṁ = tanh(gm) − m</div>
 <p>At g = 0.8 the image fades. At 1.5 it returns to m ≈ 0.859 even after a second disruption.</p></div></div>
- <div class="take"><span>We chose the gain. The two stable states at g = 1.5 are the heart and its inverse.</span><span>12 / 18</span></div>
+ <div class="take"><span>We chose the gain. The two stable states at g = 1.5 are the heart and its inverse.</span><span>12 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>这是独立的连续 Hopfield 型模型，含自连接，没有 E/I 符号约束。先翻转 96 格，再于 24τ 翻转 64 格。实心点是稳定不动点，空心点不稳定。初始重叠决定最后进入哪个吸引域。m 的方程来自投影，轨迹不是绘制的插值。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · Multiple patterns" tabindex="-1">
@@ -136,7 +136,7 @@
  <div class="copy"><p>Stack P binary patterns as rows of X. Each new row adds its outer product to the same network.</p>
 <div class="equation">W = 1.5 XᵀX / 128</div>
 <p>K counts eigenvalues above 1. R counts patterns recovered from at least 3 of 4 corrupted cues. The animation tracks pattern 1 with the same cue as P grows.</p></div></div>
- <div class="take"><span>Each frame adds one pattern. The final image is shown after settling at each load.</span><span>13 / 18</span></div>
+ <div class="take"><span>Each frame adds one pattern. The final image is shown after settling at each load.</span><span>13 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>逐幅把 128 格图案写入网络。独立随机图案之间通常有非零重叠；正交组没有重叠。每条线索随机翻转 16 格。每次必须收敛、局部稳定、所有像素符号正确且重叠度超过 0.5。每幅至少三次通过才计入 R。这里每帧是一个新网络负载。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · Spectral animation" tabindex="-1">
@@ -144,7 +144,7 @@
  <div class="content large">
  <figure class="visual"><a href="experiments/hopfield_load/spectra.gif" target="_blank"><img src="experiments/hopfield_load/spectra.gif" alt="Independent bank 1 · first cue of pattern 1 · one frame per load"></a><figcaption>Independent bank 1 · first cue of pattern 1 · one frame per load · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
  <div class="copy"><p><b>A</b> ranks the eigenvalues of W. <b>B</b> ranks those of τJ at the final state independently. <b>C</b> shows how much of each stored pattern lies along each eigenvector in A. Dark cells indicate larger shares.</p></div></div>
- <div class="take"><span>W is symmetric and positive semidefinite. All its eigenvalues lie on the real axis.</span><span>14 / 18</span></div>
+ <div class="take"><span>W is symmetric and positive semidefinite. All its eigenvalues lie on the real axis.</span><span>14 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>三图的横轴都不是时间。A 和 B 各自降序排列，彼此的第 j 个点不能当成同一方向。C 的列与 A 对齐。每格为 (xᵢᵀvⱼ)²/128，每行合计 1。特征值排序在不同负载下也会改变。正交组有重根，单个特征向量的选择不唯一，所以热图只展示第 1 组独立随机图案。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · Inspect the spectrum" tabindex="-1">
@@ -153,7 +153,7 @@
  <figure class="visual"><a href="experiments/hopfield_load/spectra/8.png" target="_blank"><img src="experiments/hopfield_load/spectra/8.png" alt="Independent bank 1 · use the slider to inspect other loads"></a><figcaption>Independent bank 1 · use the slider to inspect other loads · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
  <div class="copy"><label>Patterns stored　<output id="pval">8</output>　<input id="load" type="range" min="1" max="16" value="8"></label>
 <p>At P = 8, all eight modes grow near zero. At the final state the largest eigenvalue of τJ is −0.093. The image is locally stable, yet 28 of 128 pixels have the wrong sign.</p></div></div>
- <div class="take"><span>Zero-state growth uses λ(W) &gt; 1. Final-state stability requires max Re λ(τJ) &lt; 0.</span><span>15 / 18</span></div>
+ <div class="take"><span>Zero-state growth uses λ(W) &gt; 1. Final-state stability requires max Re λ(τJ) &lt; 0.</span><span>15 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>从 5 拖到 8。第 1 幅图线索固定，错误数从 0 变成 28。K 从 5 到 8，R 从 5 降到 2。τJ = −I + diag[1 − tanh²(Wr*)] W。热图中一行分散在多个方向上。省略的重根在 A 中为 0，在 B 中为 −1。点所在位置用于说明增长或衰减，回忆是否正确则要直接与目标比较。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · Replication" tabindex="-1">
@@ -163,23 +163,51 @@
  <div class="copy"><p><b style="color:#267674">Solid teal</b> counts λ &gt; 1. <b style="color:#ac5338">Dashed rust</b> counts reliable recalls. Gray marks the number stored.</p>
 <p>At P = 16, independent patterns give 12.6 growing modes and 0.3 reliable recalls on average. With orthogonal patterns both counts equal 16.</p>
 <p>These tests count successful targets. They do not enumerate every attractor.</p></div></div>
- <div class="take"><span>320 configurations · 10,880 cue tests · halving the time step left every recall count unchanged.</span><span>16 / 18</span></div>
+ <div class="take"><span>320 configurations · 10,880 cue tests · halving the time step left every recall count unchanged.</span><span>16 / 21</span></div>
  <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>左右均为 10 组均值，阴影是最小值到最大值，不是置信区间。右图三条线重合。非零谱由 1.5XXᵀ/128 决定，正交时该矩阵为 1.5I。另一个可精确计数的四块网络只有 4 个增长方向，却有 16 个稳定状态，合并正反色仍有 8 对。该反例与本页的 10 组实验分开。</p></aside>
 </section>
+<section class="slide" data-name="E/I proposal · Variance and radius" tabindex="-1">
+<div class="heading"><div class="eyebrow">E/I proposal · Variance and radius</div><h2>What changes if we fix inhibitory variance?</h2></div>
+<div class="content cols"><div class="copy"><p><a href="#7">Slide 7</a> fixed the weighted variance and hence R. Here we fix σ²<sub>I</sub> = 1/N and set σ²<sub>E</sub> = 1/(Nα).</p>
+<div class="equation">R² = N[fσ²<sub>E</sub> + (1 − f)σ²<sub>I</sub>]<br>R = √(1 − f + f/α)</div>
+<p>Lowering α widens the E distribution. Points between 1 and R can belong to the bulk. Unequal variances give a nonuniform density, so area alone cannot predict their fraction.</p></div><div class="copy"><svg viewBox="0 0 380 245" style="width:100%;max-height:34vh;display:block" role="img" aria-label="Predicted radius and unit circle on the complex plane">
+<path d="M58 124H326 M190 12V236" stroke="#aabdbd"/><text x="328" y="130">Re λ</text><text x="201" y="17">Im λ</text>
+<circle cx="190" cy="124" r="40" stroke="#215c68" fill="none" stroke-width="3"/>
+<circle id="outer" cx="190" cy="124" r="49" stroke="#b05a38" stroke-width="3" stroke-dasharray="6 5" fill="none"/></svg>
+<p>Solid circle at 1 · dashed circle at R · f = 0.5</p>
+<label>α = <output id="alphaValue"></output>　<input id="alpha" type="range" min=".08" max="1" step=".01" value=".5">　R = <output id="radiusValue"></output></label></div></div>
+<div class="take"><span>The slider shows a theoretical boundary. No eigenvalues are sampled here.</span><span>17 / 21</span></div>
+<aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>原提案用 a 表示方差比。总报告统一写作 α，与两群体强度 a 区分。这里固定 I 列抽样方差。α 从 1 降到 0.08，理论半径从 1 增至约 2.598。第 7 页两类方差同时调整，外半径保持 0.8。图中两圈比例真实，圆内没有画模拟点。</p></aside></section>
+<section class="slide" data-name="E/I proposal · Paired simulations" tabindex="-1">
+<div class="heading"><div class="eyebrow">E/I proposal · Paired simulations</div><h2>Can row balance suppress mean-driven outliers?</h2></div>
+<div class="content cols"><div class="copy"><h3>Change one row constraint</h3><p>Write W = X + 1μᵀ. Keep fμ<sub>E</sub> + (1 − f)μ<sub>I</sub> = 0. For each recipient i, subtract a fraction q of its random row average.</p>
+<div class="equation">X̄ᵢ = Σⱼ Xᵢⱼ / N<br>Wᵢⱼ(q) = Xᵢⱼ − qX̄ᵢ + μⱼ</div>
+<p>q = 0 keeps the original draw. At q = 1 every row sums to zero.</p></div><div class="copy"><h3>Measure two boundaries</h3><ul><li>Fraction with |λ| &gt; 1 measures crossings of a fixed reference.</li><li>Fraction with |λ| &gt; R and max |λ| / R measure departures from the predicted bulk.</li></ul>
+<p>Sweep α, q and N. Pair the same Gaussian draws with and without column means. Include α = 1 and repeat across seeds to estimate variability.</p></div></div>
+<div class="take"><span>Proposed study · q is a mathematical control. Finite-size edge crossings alone do not establish outliers.</span><span>18 / 21</span></div>
+<aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>固定 f 和平衡列均值，在每个 N 内复用底层高斯样本。比较有无均值项的差异，避免把边缘波动当作均值驱动的离群点。R 来自校正前的抽样方差。逐行校正会引入相关性。第 5 页已有 q 的两个端点，连续扫描和重复统计仍属提案。</p></aside></section>
+<section class="slide" data-name="E/I proposal · Discrete firing" tabindex="-1">
+<div class="heading"><div class="eyebrow">E/I proposal · Discrete firing</div><h2>How would a firing model extend the spectrum study?</h2></div>
+<div class="content cols"><div class="copy"><h3>From weights to events</h3><p>Hold weights fixed. Let xᵢ(t) be 0 or 1 and give each sender a sign sᵢ = +1 for E or −1 for I. With nonnegative strengths bⱼᵢ,</p>
+<div class="equation">zᵢ(t) = sᵢxᵢ(t)<br>hⱼ(t) = Σᵢ bⱼᵢzᵢ(t).</div>
+<p>A firing rule must specify how hⱼ sets the next activity. The strict sign constraint changes the Gaussian column model.</p></div><div class="copy"><h3>What would we test?</h3><p>An event matrix F(t) records transmissions per step. Time averages estimate event rates. Ordered products trace multi-step paths.</p>
+<ul><li>Does a small perturbation decay? Does a larger one prevent recall?</li><li>Which addition matters most — sparse connections, circuit motifs or firing dynamics?</li><li>Which neural recordings could distinguish these predictions?</li></ul></div></div>
+<div class="take"><span>Discussion only · static weight variation and fluctuations in firing are separate quantities.</span><span>19 / 21</span></div>
+<aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>这是独立的后续模型。E/I 仍须按比例平衡期望均值。严格符号约束需要另选权重分布。事件矩阵的乘积描述可能的传递路径，不能代替非线性发放规则，也不能直接由活动相关性推断连接。尚未指定时间步长、发放阈值及噪声。</p></aside></section>
 <section class="slide" tabindex="-1" data-name="Proposed investigation">
  <div class="heading"><div class="eyebrow">Next experiment · Directed feedback</div><h2>Does directed connectivity weaken memory retrieval before local stability fails?</h2></div>
  <div class="content cols"><div class="copy"><h3>A bridge from spin glass to E/I networks</h3><p>Start with a symmetric Hopfield-style matrix that stores one binary activity pattern. Gradually add a random directed component, then apply the same update rule to a partially corrupted cue.</p><div class="equation">W(γ) = W<sub>memory</sub> + γA<br>γ sets the strength of directed coupling</div><ul><li>γ = 0: symmetric associative-memory baseline.</li><li>γ increases: more asymmetric random feedback.</li></ul></div><div class="copy"><h3>Compare two outcomes</h3><div class="terms"><div class="term"><strong>Local stability</strong><span>largest real part of the Jacobian eigenvalues</span></div><div class="term"><strong>Recall</strong><span>overlap with the stored pattern after corrupting a fraction p of units</span></div><div class="term"><strong>Controls</strong><span>same memory, cue corruption, and connection scale</span></div><div class="term"><strong>Visualization</strong><span>recovery probability over γ × p, with stability boundary</span></div></div><div class="callout"><strong>Research question:</strong> can a memory remain locally stable but lose its ability to correct larger errors?</div></div></div>
- <div class="take"><span><strong>Scope:</strong> a proposed next stage linking spectral stability to functional recall.</span><span>17 / 18</span></div>
+ <div class="take"><span><strong>Scope:</strong> a proposed next stage linking spectral stability to functional recall.</span><span>20 / 21</span></div>
  <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">这是后续研究方案。保持记忆与线索相同，逐渐加入有向随机连接，分别跟踪固定点的局部稳定性与纠错范围。</p><br><p>This proposed extension follows the public project discussion’s spin-glass/Hopfield route. In classic associative memory, a corrupted pattern can be corrected by recurrent updates. The extension asks what changes when the connectivity becomes directed. Keep it separate from the current E/I circular-law reproduction: the systematic directed-noise sweep remains open. The hypothesis is that local stability and the size of the recall basin need not fail at the same point.</p></aside>
 </section>
 <section class="slide" tabindex="-1" data-name="Questions and next steps">
  <div class="heading"><div class="eyebrow">Biology &amp; next steps</div><h2>What could this mean for recurrent cortical circuits?</h2></div>
  <div class="content cols"><div class="copy"><h3>Biological interpretation</h3><p>Associative pattern completion is a useful model question for recurrent cortical networks: after part of an activity pattern is disrupted, can feedback restore the original pattern?</p><p>The E/I model shows how column statistics shape spectra. The Hopfield tests show why counting growing modes alone cannot predict recall.</p><div class="callout"><strong>Scope</strong> · the current simulations use synthetic matrices. They do not yet test real cortical recordings or prove that a specific circuit uses this mechanism.</div></div><div class="copy"><h3>Questions & next steps</h3><ul><li>Which conditions keep the E/I spectrum within the predicted bulk?</li><li>Does local stability predict error correction, or only small-perturbation recovery?</li><li>Which real cortical dataset or experiment could constrain the model later?</li></ul><p class="refs"><strong>References:</strong> Hopfield (1982), <a href="https://doi.org/10.1073/pnas.79.8.2554" target="_blank" rel="noreferrer">associative memory</a>; Sommers et al. (1988), <a href="https://doi.org/10.1103/PhysRevLett.60.1895" target="_blank" rel="noreferrer">asymmetric random matrices</a>; Rajan & Abbott (2006), <a href="https://doi.org/10.1103/PhysRevLett.97.188104" target="_blank" rel="noreferrer">E/I spectra</a>; <a href="docs/index.html" target="_blank" rel="noreferrer">project index</a>.</p></div></div>
- <div class="take"><span><strong>Take-home:</strong> connect network structure → spectrum → stability → recall.</span><span>18 / 18</span></div>
+ <div class="take"><span><strong>Take-home:</strong> connect network structure → spectrum → stability → recall.</span><span>21 / 21</span></div>
  <aside class="notes"><h3>Speaker notes</h3><p lang="zh-CN">两个项目模型研究不同问题。合成数据无法单独证明真实皮层使用同一记忆机制。</p><br><p>Close with the biological meaning and limits. Pattern completion is a computationally clear analogy for recurrent circuit function, but the present project has not yet tied synthetic weights to a measured biological circuit. Ask for feedback on two things: the immediate E/I spectrum scope, and whether the Hopfield-to-directed-network test is a suitable follow-up.</p></aside>
 </section>
 </main>
-<footer class="controls"><div class="actions"><button class="button" id="prev" type="button" aria-label="Previous slide">← Previous</button><span class="count" id="count" aria-live="polite">1 / 18</span><button class="button main" id="next" type="button" aria-label="Next slide">Next →</button></div><div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="18" aria-valuenow="1"><span id="fill"></span></div><div class="hint">← / → navigate · N notes · F full screen · Esc exit</div></footer>
+<footer class="controls"><div class="actions"><button class="button" id="prev" type="button" aria-label="Previous slide">← Previous</button><span class="count" id="count" aria-live="polite">1 / 21</span><button class="button main" id="next" type="button" aria-label="Next slide">Next →</button></div><div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="1" aria-valuemax="21" aria-valuenow="1"><span id="fill"></span></div><div class="hint">← / → navigate · N notes · F full screen · Esc exit</div></footer>
 </div>
 <script>
 (() => {
@@ -187,6 +215,14 @@
  const jump=document.getElementById('jump');
  slides.forEach((s,i)=>{const title=(i+1)+' · '+s.dataset.name;s.setAttribute('aria-label',title);jump.add(new Option(title,i))});
  jump.onchange=()=>show(+jump.value);
+ const alpha=document.getElementById('alpha');
+ alpha.oninput=()=>{
+   const a=Number(alpha.value),r=Math.sqrt(.5+.5/a);
+   document.getElementById('outer').setAttribute('r',40*r);
+   document.getElementById('alphaValue').value=a.toFixed(2);
+   document.getElementById('radiusValue').value=r.toFixed(3);
+ };
+ alpha.oninput();
  const load=document.getElementById('load');
  load.oninput=()=>{
    const fig=load.closest('section').querySelector('figure');

@@ -11,7 +11,7 @@
 | 理解自旋玻璃与神经系统的建模联系 | [五篇论文导读](docs/spin_spectrum/neural_models.html) |
 | 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 查看圆律与 E/I 参数扫描动画 | [八张谱动画与三参数交互扫描](experiments/spectrum_animations/index.html) |
-| 从随机谱到记忆的进展报告 | [QBCS5003 · 18 页演示](<Biological motivation — QBCS5003 Progress.html>) |
+| 从随机谱到记忆的进展报告 | [QBCS5003 · 21 页演示](<Biological motivation — QBCS5003 Progress.html>) |
 | 写入多幅图后谱与记忆数能否对应 | [逐幅写入与回忆测试](experiments/hopfield_load/index.html) |
 | 特征值怎样让受损图像恢复并保持 | [一颗心的两次修复](experiments/hopfield_picture/index.html) |
 | 超出单位圆的特征值能预测图案记忆吗 | [Hopfield 回忆与同谱对照](experiments/hopfield_spectrum/index.html) |
