@@ -139,12 +139,16 @@
 <section class="slide" data-name="Hopfield · Multiple patterns" tabindex="-1">
  <div class="heading"><div class="eyebrow">Hopfield · Multiple patterns</div><h2>What changes when we store another pattern?</h2></div>
  <div class="content study">
- <figure class="visual"><a href="experiments/hopfield_load/load.gif" target="_blank"><img src="experiments/hopfield_load/load.gif" alt="Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors"></a><figcaption>Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure>
+ <div><label>View <select aria-label="Slide 13 view" style="font:inherit;margin-bottom:8px" onchange="document.getElementById('overview').hidden=this.selectedIndex===1;document.getElementById('recallMovie').hidden=this.selectedIndex===0">
+<option>Spectrum across loads</option><option>Recall animation</option></select></label>
+<figure class="visual" id="overview"><a href="experiments/hopfield_load/load-spectrum.png" target="_blank"><img src="experiments/hopfield_load/load-spectrum.png" alt="Each column shows one load. Independent eigenvalues spread while orthogonal eigenvalues stay at 1.5."></a>
+<figcaption>Bank 1 · each vertical column shows one spectrum · click to enlarge</figcaption></figure>
+<figure class="visual" id="recallMovie" hidden><a href="experiments/hopfield_load/load.gif" target="_blank"><img src="experiments/hopfield_load/load.gif" alt="Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors"></a><figcaption>Bank 1 · top, independent patterns · bottom, orthogonal patterns · orange pixels are errors · <a href="experiments/hopfield_load/index.html" target="_blank">Explore all 10 banks ↗</a></figcaption></figure></div>
  <div class="copy"><p>Stack P binary patterns as rows of X. Each new row adds its outer product to the same network.</p>
 <div class="equation">W = 1.5 XᵀX / 128</div>
 <p>K counts eigenvalues above 1. R counts patterns recovered from at least 3 of 4 corrupted cues. The animation tracks pattern 1 with the same cue as P grows.</p></div></div>
  <div class="take"><span>Each frame adds one pattern. The final image is shown after settling at each load.</span><span>13 / 21</span></div>
- <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>逐幅把 128 格图案写入网络。独立随机图案之间通常有非零重叠；正交组没有重叠。每条线索随机翻转 16 格。每次必须收敛、局部稳定、所有像素符号正确且重叠度超过 0.5。每幅至少三次通过才计入 R。这里每帧是一个新网络负载。</p></aside>
+ <aside class="notes" lang="zh-CN"><h3>讲解备注</h3><p>总览图每一竖列是一个写入数 P 的非零谱。细线连接同一排名，无法据此追踪同一特征向量。右图 ×P 表示 P 个点完全重合。切换到 Recall animation 后，横轴变成排名。逐幅把 128 格图案写入网络。独立随机图案之间通常有非零重叠；正交组没有重叠。每条线索随机翻转 16 格。每次必须收敛、局部稳定、所有像素符号正确且重叠度超过 0.5。每幅至少三次通过才计入 R。这里每帧是一个新网络负载。</p></aside>
 </section>
 <section class="slide" data-name="Hopfield · Spectral animation" tabindex="-1">
  <div class="heading"><div class="eyebrow">Hopfield · Spectral animation</div><h2>How do stored patterns share growing directions?</h2></div>

@@ -42,3 +42,5 @@ python experiments/hopfield_load/check.py
 ## 连接谱与终态谱
 
 运行 `python experiments/hopfield_load/spectra.py`（另需 Matplotlib）重建 [逐幅谱图](spectra.gif)。固定独立随机第 1 组、第 1 幅图的第 1 条线索，使用未量化的终态。A 和 B 分别为 W 和 τJ 的降序特征值，省略的 128−P 个重根分别为 0 和 −1。C 的每格是 (xᵢᵀvⱼ)²/128，vⱼ 为 W 的单位特征向量。脚本验证这组没有非零重根，每行和为 1。重根情形下单个特征向量的选择不唯一，故不绘制正交组的投影图。
+
+运行 `python experiments/hopfield_load/load_spectrum.py` 生成 [P13 谱变化总览](load-spectrum.png)。细线连接相同排名。
