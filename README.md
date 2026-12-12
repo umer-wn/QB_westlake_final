@@ -7,6 +7,7 @@
 | 想解决的问题 | 去哪里 |
 |---|---|
 | 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
+| 方框消失一秒后还能猜出位置吗 | [实验 1 · 25 场猴前额叶记录的解码与预测](experiments/pfc_dynamics/01_delay/README.md) |
 | 上一试次的记忆还能读出吗 | [实验 0 · 已发表解码结果复算](experiments/pfc_dynamics/00_previous_trial/README.md) |
 | 原来的可视化和教学模型在哪里 | [离线导航](docs/index.html) · [用户原始笔记](notes/tbd.md) |
 
