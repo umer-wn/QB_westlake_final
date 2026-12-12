@@ -1,14 +1,23 @@
-﻿# E/I 神经网络与定量生物学
+﻿# 工作记忆中的神经群体动力学
 
-从 [项目导航](docs/index.html) 开始阅读。项目包含 E/I 网络、谱与记忆模拟，以及猴前额叶公开解码数据的预分析。用户原有问题保存在 notes。
+**[从这里开始 · 项目计划与实验进度](experiments/pfc_dynamics/README.md)**
+
+一个位置只亮了 50 毫秒，猴子在一秒多以后还能准确指出它。我们从前额叶脉冲记录出发，先检验哪段活动携带位置信息，再检验用早期状态能否预测晚期表征。只有通过预测对照的模型才用于解释放大与维持。
+
+| 想解决的问题 | 去哪里 |
+|---|---|
+| 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
+| 上一试次的记忆还能读出吗 | [实验 0 · 已发表解码结果复算](experiments/pfc_dynamics/00_previous_trial/README.md) |
+| 原来的可视化和教学模型在哪里 | [离线导航](docs/index.html) · [用户原始笔记](notes/tbd.md) |
+
+## 理论与模拟资料
 
 运行 `python docs/progress/export.py` 可生成单文件演示版 `QBCS5003-offline.html`。图片、GIF 和谱图滑块均可离线使用。跳转其他实验页仍需项目目录。
 
-## 常用入口
+### 谱、E/I 与联想记忆
 
 | 目的 | 入口 |
 |---|---|
-| 前额叶如何把选中的信息写入工作记忆 | [方向三文献、真实数据预分析与转移矩阵实验计划](experiments/pfc_dynamics/README.md) |
 | 理解自旋玻璃与神经系统的建模联系 | [五篇论文导读](docs/spin_spectrum/neural_models.html) |
 | 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 查看圆律与 E/I 参数扫描动画 | [八张谱动画与三参数交互扫描](experiments/spectrum_animations/index.html) |
@@ -16,6 +25,11 @@
 | 写入多幅图后谱与记忆数能否对应 | [逐幅写入与回忆测试](experiments/hopfield_load/index.html) |
 | 特征值怎样让受损图像恢复并保持 | [一颗心的两次修复](experiments/hopfield_picture/index.html) |
 | 超出单位圆的特征值能预测图案记忆吗 | [Hopfield 回忆与同谱对照](experiments/hopfield_spectrum/index.html) |
+
+### 视觉教学模型与早期选题
+
+| 目的 | 入口 |
+|---|---|
 | 不同 E/I 参数下扰动会放大还是衰减 | [最大李雅普诺夫指数与 PCA 轨迹](experiments/visual_lyapunov/README.md) |
 | 检验固定输出符号的群体调控作用 | [定向招募实验](experiments/ei_population_control/index.html) |
 | 从图像像素到 V1 的 E/I 网络 | [交互讲解与文献](experiments/visual_pathway/index.html) |
@@ -38,6 +52,12 @@ HTML 页面可直接离线打开。Python 依赖见 requirements.txt：`python -
 
 ```text
 experiments/
+  pfc_dynamics/            当前主计划，编号子目录按实验保存代码、数据摘要与图
+  spectrum_animations/     圆律、E/I 和平衡条件
+  hopfield_*/              谱对照、单图恢复、多记忆容量
+  visual_*/                视觉通路、局部稳定性与轨迹
+  ei_population_control/   定向招募
+  grating_*/               光栅教学模型及动画
   spectrum_demo/           最小随机矩阵和两群体实验，run.py 与输出图
   dynamics_noise_memory/   四组完整实验，run.py、results.json、figures/
   overview/               最初选题计算，含 D-SPIN 和 Bonsai 示意
@@ -46,7 +66,10 @@ docs/
   index.html              统一阅读导航
   deep_dive/              深入讲解、报告源和构建脚本
   selected_topics/        原始三个选题报告
-  research_plan/          后续研究问题、来源与离线报告构建
+  research_plan/          早期视觉选题及离线报告构建
+  progress/               汇报图与单文件导出
+  spin_spectrum/          自旋玻璃与谱的背景材料
+  grating_report/         光栅模拟讲义
 literature/               来源索引、获取脚本及本地全文
 notes/                    用户笔记和未实施问题
 validation/               验证脚本与记录，完整截图放 artifacts/

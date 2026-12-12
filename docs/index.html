@@ -1,8 +1,10 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E/I 神经网络项目导航</title><style>
 :root{color-scheme:light dark}body{font:18px/1.8 system-ui,"Microsoft YaHei",sans-serif;max-width:900px;margin:40px auto;padding:0 24px}h1{font-size:30px}h2{font-size:22px;margin-top:36px}li{margin:12px 0}a{color:light-dark(#3d59a1,#a4bbff)}small{opacity:.8}code{font-size:15px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px;border-bottom:1px solid #8886}
-</style></head><body><h1>E/I 神经网络与定量生物学</h1><p>从最小模型理解谱、状态变化、噪声和记忆，再发展由真实视觉皮层数据约束的研究问题。</p>
-<h2>理解已有结果</h2><ul>
-<li><a href="../experiments/pfc_dynamics/README.md">前额叶如何把选中的信息写入工作记忆？</a> · 方向三文献、猴前额叶解码数据预分析与转移矩阵实验计划（Markdown）。</li>
+</style></head><body><h1>E/I 神经网络与定量生物学</h1><p>主问题是猴前额叶的早期神经活动能否预测一秒后的记忆表征。</p>
+<h2>当前研究 · 工作记忆</h2><ul>
+<li><a href="../experiments/pfc_dynamics/README.md">项目计划与进度</a> · 从脉冲、解码到转移矩阵及其预测检验。</li>
+<li><a href="../experiments/pfc_dynamics/00_previous_trial/README.md">实验 0 · 已发表的前额叶解码结果复算</a></li>
+</ul><h2>理论与教学模拟 · 谱和记忆</h2><ul>
 <li><a href="spin_spectrum/neural_models.html">自旋玻璃怎样成为神经网络模型？五篇原论文的建模导读</a></li>
 <li><a href="spin_spectrum/index.html">从自旋玻璃到 E/I 网络的特征值谱</a> · 圆律、方差实验与真实皮层重建。</li>
 <li><a href="../experiments/spectrum_animations/index.html">圆律与 E/I 随机矩阵谱动画</a> · 固定与独立抽样、有限规模、内外尺度比、总体均值与逐行平衡。交互扫描 f（64 帧）、α 和 μE（各 128 帧）。</li>
@@ -10,6 +12,7 @@
 <li><a href="../experiments/hopfield_load/index.html">多记忆 Hopfield 网络</a> · 逐幅写入、特征值谱与回忆测试。</li>
 <li><a href="../experiments/hopfield_picture/index.html">一颗心的两次修复</a> · 从特征值到稳定不动点，调节反馈和像素损坏程度。</li>
 <li><a href="../experiments/hopfield_spectrum/index.html">特征值与图案记忆</a> · 同谱对照、吸引子分岔、圆律背景与二值 Hopfield 回忆。</li>
+</ul><h2>视觉模型与早期实验</h2><ul>
 <li><a href="../experiments/visual_lyapunov/exponents.png">E/I 与随机网络的最大李雅普诺夫指数热图</a> · <a href="../experiments/visual_lyapunov/trajectories.png">共享 PCA 时间轨迹</a></li>
 <li><a href="../experiments/ei_population_control/index.html">固定输出符号与群体调控实验</a></li>
 <li><a href="../experiments/visual_pathway/index.html">从视网膜到 V1 · 图像输入交互讲解</a></li>
@@ -20,7 +23,7 @@
 <li><a href="deep_dive/neural-deep-dive.html">深入讲解</a><br><small>雅可比与矩阵指数、暂态放大、原论文谱半径、持续噪声和双稳态记忆。</small></li>
 <li><a href="../apps/ei_explorer.html">E/I 交互模型</a><br><small>调节神经元数、连接强度和归一化方式，同时查看活动、矩阵和特征值。</small></li>
 <li><a href="selected_topics/index.html">最初的选题材料</a><br><small>D-SPIN、随机矩阵神经网络与 Bonsai。</small></li></ul>
-<h2>下一步研究什么</h2><p><a href="research_plan/index.html">视觉表征、E/I 反馈、Hebb 学习与状态切换</a>：四个可检验问题、真实数据路线、关键对照及首选的最小课题。</p>
+<h2>早期选题方案</h2><p><a href="research_plan/index.html">视觉表征、E/I 反馈、Hebb 学习与状态切换</a>：四个可检验问题、真实数据路线、关键对照及首选的最小课题。</p>
 <h2>运行与继续研究</h2><table><tr><th>内容</th><th>位置</th></tr>
 <tr><td>最小实验</td><td><a href="../experiments/spectrum_demo/run.py">experiments/spectrum_demo/run.py</a></td></tr>
 <tr><td>四组完整实验</td><td><a href="../experiments/dynamics_noise_memory/run.py">experiments/dynamics_noise_memory/run.py</a></td></tr>
