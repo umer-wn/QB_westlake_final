@@ -1,0 +1,61 @@
+{
+  "ensembles": 94,
+  "score": "negative z of angular error",
+  "windows": [
+    {
+      "center_ms": -4250,
+      "mean": 1.9363674541059879,
+      "median": 2.027609846808014
+    },
+    {
+      "center_ms": -1750,
+      "mean": 0.13609189347625994,
+      "median": 0.11070931502443089
+    },
+    {
+      "center_ms": -1250,
+      "mean": 0.11552783446676329,
+      "median": 0.05832298699045764
+    },
+    {
+      "center_ms": -750,
+      "mean": 0.0016653077623088736,
+      "median": -0.16770767238384848
+    },
+    {
+      "center_ms": -250,
+      "mean": 0.19112263030917642,
+      "median": 0.18949735865715933
+    }
+  ],
+  "paired_differences": [
+    {
+      "first_ms": -4250,
+      "second_ms": -1750,
+      "mean_difference": 1.800275560629728,
+      "median_difference": 1.7606592439404458,
+      "positive": 76
+    },
+    {
+      "first_ms": -250,
+      "second_ms": -1750,
+      "mean_difference": 0.05503073683291649,
+      "median_difference": 0.14855052693658877,
+      "positive": 50
+    },
+    {
+      "first_ms": -250,
+      "second_ms": -1250,
+      "mean_difference": 0.07559479584241313,
+      "median_difference": 0.13798415838491424,
+      "positive": 51
+    },
+    {
+      "first_ms": -250,
+      "second_ms": -750,
+      "mean_difference": 0.18945732254686756,
+      "median_difference": 0.23284287917109858,
+      "positive": 54
+    }
+  ]
+}

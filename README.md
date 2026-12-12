@@ -1,6 +1,6 @@
 ﻿# E/I 神经网络与定量生物学
 
-从 [项目导航](docs/index.html) 开始阅读。当前包含选题报告、最小 E/I 网络、交互演示，以及谱、噪声和记忆的四组实验。已有实验使用合成数据；真实数据研究尚未实施。用户原有问题保存在 notes。
+从 [项目导航](docs/index.html) 开始阅读。项目包含 E/I 网络、谱与记忆模拟，以及猴前额叶公开解码数据的预分析。用户原有问题保存在 notes。
 
 运行 `python docs/progress/export.py` 可生成单文件演示版 `QBCS5003-offline.html`。图片、GIF 和谱图滑块均可离线使用。跳转其他实验页仍需项目目录。
 
@@ -8,6 +8,7 @@
 
 | 目的 | 入口 |
 |---|---|
+| 前额叶如何把选中的信息写入工作记忆 | [方向三文献、真实数据预分析与转移矩阵实验计划](experiments/pfc_dynamics/README.md) |
 | 理解自旋玻璃与神经系统的建模联系 | [五篇论文导读](docs/spin_spectrum/neural_models.html) |
 | 从自旋玻璃理解圆律与生物网络 | [特征值谱汇报](docs/spin_spectrum/index.html) |
 | 查看圆律与 E/I 参数扫描动画 | [八张谱动画与三参数交互扫描](experiments/spectrum_animations/index.html) |
