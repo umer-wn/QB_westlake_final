@@ -8,6 +8,7 @@
 |---|---|
 | 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
 | 方框消失一秒后还能猜出位置吗 | [实验 1 · 25 场猴前额叶记录的解码与预测](experiments/pfc_dynamics/01_delay/README.md) |
+| 谱峰能预测记忆恢复吗 | [实验 1F · 真实低秩谱、EI 抗噪与动态谱](experiments/pfc_dynamics/01_function/README.md) |
 | 逐帧换矩阵能传递记忆吗 | [实验 1E · 逐帧谱、Hopfield 与低秩结构](experiments/pfc_dynamics/01_time/README.md) |
 | 转移矩阵能放大哪些方向 | [实验 1D · 10 与 20 维谱和增益](experiments/pfc_dynamics/01_modes/README.md) |
 | 上一试次的记忆还能读出吗 | [实验 0 · 已发表解码结果复算](experiments/pfc_dynamics/00_previous_trial/README.md) |
