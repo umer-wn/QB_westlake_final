@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线虫 · 连接和输入响应</title>
+<style>
+*{box-sizing:border-box}body{max-width:1220px;margin:auto;padding:22px;color:#20384a;background:#f7f9fa;font:15px/1.6 system-ui,sans-serif}
+section{background:white;border:1px solid #dfe6e9;border-radius:12px;padding:18px;margin:12px 0}
+h1,h2,p{margin:0 0 10px}h1{font-size:25px}h2{font-size:18px}button,select{background:white;border:1px solid #bdcdd5;border-radius:7px;padding:7px 11px;font:inherit;color:inherit;cursor:pointer}
+button:hover,select:hover{background:#e8f4f3}button.primary{color:white;background:#236d70}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:40% 1fr;gap:16px}
+canvas{width:100%;display:block;cursor:pointer}small,p{color:#526a79}input{accent-color:#287774;flex:1}
+#tip{min-height:26px;font-variant-numeric:tabular-nums}a{color:#216e70}#scope{font-size:13px}
+@media(max-width:770px){.grid{grid-template-columns:1fr}body{padding:10px}section{padding:10px}}
+</style>
+<h1>线虫神经图谱 · 从一个细胞出发</h1>
+<p>Randi 等的光刺激响应 × Witvliet 等的电镜连接　|　178 个功能节点 · 145 个名称可匹配</p>
+<section>
+<div class="row"><label>图层 <select id="layer"><option>化学突触</option><option>电突触</option><option>显著钙响应</option></select></label>
+<label>中心细胞 <select id="source"></select></label><span id="counts"></span></div>
+<div class="grid"><div><canvas id="matrix" width="900" height="900"></canvas><div id="tip">移动鼠标查看细胞对，点击选择来源列。</div></div>
+<div><canvas id="graph" width="1260" height="850"></canvas><p id="scope"></p></div></div>
+<small>矩阵横轴为来源，纵轴为目标，按名称排序。浅灰带表示缺少解剖配对。点击右侧细胞可沿连接继续查看。空白仅表示此图层未列出连接。</small>
+</section>
+<section>
+<h2>虚拟扰动 · 让来源细胞的活动升高 1 秒</h2>
+<p>按实验拟合的传播核预测下游响应。多源模式假设线性叠加，刺激列表与电镜图层分开计算。</p>
+<div class="row"><button id="solo">用当前细胞</button><button id="random">随机选四个</button><b id="stim"></b></div>
+<div class="row"><button class="primary" id="play">播放</button><input id="time" type="range" min="0" max="120" value="4"><output id="sec"></output></div>
+<div class="grid"><div><canvas id="bars" width="840" height="520"></canvas></div><div><canvas id="curve" width="1120" height="520"></canvas></div></div>
+<p id="info"></p>
+<small>条形图显示峰值最大的 8 个目标在当前时刻的方向和幅度，蓝绿为正，橙为负。右图是下游响应向量长度相对自身峰值的百分比。无可用核的通路不参与预测。时间为模型中的秒数。</small>
+</section>
+<p><a href="retention.png">保留实验汇总</a> · <a href="network.png">全图统计</a> · <a href="README.md">实验记录</a></p>
+<script>
+const data=/*PAYLOAD*/;
+const $=id=>document.getElementById(id);
+const {names,matched,edges,eligible}=data;
+const size=names.length;
+const ink='#233f52',teal='#227e7d',orange='#c67549',blue='#4c7396';
+let focus=names.indexOf('ASER'),layer=0,labels=[],series=[],lengths=[],targets=[],timer;
+names.forEach((s,i)=>$('source').add(new Option(s,i)));
+function ctx(id){const c=$(id).getContext('2d');c.clearRect(0,0,c.canvas.width,c.canvas.height);return c}
+function text(c,s,x,y,align='center',color=ink,fs=26){
+ c.fillStyle=color;c.font=fs+'px system-ui';c.textAlign=align;c.fillText(s,x,y)
+}
+function line(c,x,y,u,v,col,w=2){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function color(v){return layer===2?(v>0?teal:orange):blue}
+function draw(){
+ $('source').value=focus;layer=$('layer').selectedIndex;
+ const c=ctx('matrix'),g=ctx('graph'),d=890/size;
+ if(layer!==2)matched.forEach((ok,i)=>{if(!ok){c.fillStyle='#edf1f3';c.fillRect(5+i*d,5,d,890);c.fillRect(5,5+i*d,890,d)}});
+ const selected=edges.filter(e=>e[layer+2]!==0);
+ for(const e of selected){c.fillStyle=color(e[layer+2]);c.fillRect(5+e[0]*d,5+e[1]*d,d,d)}
+ let p=5+(focus+.5)*d;line(c,p,5,p,895,'#ba8144',2);line(c,5,p,895,p,'#ba8144',2);
+ const electrical=layer===1;
+ const sides=[1,0].map(side=>selected.filter(e=>e[side]===focus).sort((a,b)=>Math.abs(b[layer+2])-Math.abs(a[layer+2])));
+ const unavailable=!matched[focus]&&layer!==2;
+ $('counts').textContent=unavailable?'未匹配电镜记录':electrical?'电连接邻居 '+sides[0].length:'上游 '+sides[0].length+'   /   下游 '+sides[1].length;
+ labels=[];
+ sides.forEach((list,k)=>{
+  if(electrical)list=list.filter((_,idx)=>idx%2===k);
+  const x=k?1050:210;
+  text(g,electrical?'双向电连接':k?'下游目标':'上游来源',x,48);
+  list.slice(0,10).forEach((e,i)=>{
+   const y=95+(i+.5)*710/Math.min(10,list.length),id=e[k],value=e[layer+2],col=color(value);
+   let from=k?[744,435]:[384,y],to=k?[876,y]:[516,435];
+   line(g,...from,...to,col,3);
+   if(!electrical){
+    const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);
+    for(const delta of [-.5,.5])line(g,...to,to[0]-16*Math.cos(ang+delta),to[1]-16*Math.sin(ang+delta),col,3)
+   }
+   g.fillStyle='#f0f5f6';g.fillRect(x-165,y-29,330,58);
+   text(g,names[id],x-142,y+9,'left');text(g,layer===2?value.toFixed(3)+(e[5].length?'':' *'):value,x+143,y+9,'right',col);
+   labels.push({x,y,id});
+  });
+ });
+ g.fillStyle=ink;g.fillRect(520,396,220,78);text(g,names[focus],630,447,'center','white',33);
+ $('scope').textContent=unavailable?'该名称没有一一对应的电镜记录，可切换至钙响应。':
+ '每侧最多显示 10 个，按绝对值排序。'+(layer===2?'数字为实测平均 ΔF/F，可能通过多步传播。* 表示没有可用时间核。':'数字为两套电镜表计数之和。');
+}
+function point(e){let r=e.target.getBoundingClientRect();return [(e.clientX-r.left)*e.target.width/r.width,(e.clientY-r.top)*e.target.height/r.height]}
+function choose(i){focus=i;draw();probe([i])}
+$('source').onchange=e=>choose(+e.target.value);
+$('layer').onchange=draw;
+$('graph').onclick=e=>{const [x,y]=point(e);let hit=labels.find(a=>Math.abs(a.x-x)<165&&Math.abs(a.y-y)<30);if(hit)choose(hit.id)};
+function cell(e){return point(e).map(x=>Math.max(0,Math.min(size-1,Math.floor((x-5)*size/890))))}
+$('matrix').onclick=e=>choose(cell(e)[0]);
+$('matrix').onmousemove=e=>{
+ const [j,i]=cell(e),edge=edges.find(a=>a[0]===j&&a[1]===i);
+ $('tip').textContent=names[j]+(layer===1?' ↔ ':' → ')+names[i]+'   '+(edge?.[layer+2]||'未列出')
+};
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function probe(ids){
+ stop();$('time').value=4;$('stim').textContent=ids.map(i=>names[i]).join(' + ');
+ series=names.map(()=>Array(121).fill(0));
+ let n=0;
+ for(const [j,i,,,v,k] of edges)if(ids.includes(j)&&k.length){
+  n++;k.forEach((value,t)=>series[i][t]+=value/Math.sqrt(ids.length))
+ }
+ lengths=series[0].map((_,t)=>Math.hypot(...series.map(a=>a[t])));
+ targets=series.map((a,i)=>({i,peak:Math.max(...a.map(Math.abs))})).filter(x=>x.peak>0).sort((a,b)=>b.peak-a.peak);
+ $('info').textContent=n?'使用 '+n+' 条可用传播核，共 '+targets.length+' 个目标。':'没有可用的显著传播核，请更换来源。';
+ render()
+}
+function render(){
+ const t=+$('time').value,b=ctx('bars'),c=ctx('curve'),peak=Math.max(...lengths);
+ $('sec').textContent=(t/4).toFixed(2)+' s';
+ if(!peak)return;
+ text(b,'下游响应  ·  模型单位',390,38);line(b,450,60,450,513,ink);
+ targets.slice(0,8).forEach(({i},k)=>{
+  let v=series[i][t],y=95+k*55;
+  text(b,names[i],10,y,'left');b.fillStyle=v<0?orange:teal;b.fillRect(450,y-23,v/targets[0].peak*255,24);
+  text(b,v.toFixed(4),830,y,'right')
+ });
+ text(c,'相对峰值   '+(100*lengths[t]/peak).toFixed(1)+'%',560,38);
+ for(let y of [0,50,100]){line(c,86,456-y*3.8,1070,456-y*3.8,'#dbe3e7');text(c,y+'%',80,465-y*3.8,'right')}
+ for(let s=0;s<=30;s+=5)text(c,s+' s',86+s*32.8,503);
+ c.fillStyle='#d3e6ee';c.fillRect(86,76,32.8,380);
+ for(let k=1;k<=120;k++)line(c,86+(k-1)*8.2,456-380*lengths[k-1]/peak,86+k*8.2,456-380*lengths[k]/peak,teal,5);
+ line(c,86+t*8.2,76,86+t*8.2,456,orange,3)
+}
+$('random').onclick=()=>{let pool=eligible.slice();probe(Array.from({length:4},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]))};
+$('solo').onclick=()=>probe([focus]);
+$('time').oninput=render;
+$('play').onclick=()=>{
+ if(timer)return stop();
+ $('time').value=0;render();$('play').textContent='暂停';
+ timer=setInterval(()=>{$('time').value=+$('time').value+1;render();if(+$('time').value===120)stop()},100)
+};
+choose(focus);
+</script></html>

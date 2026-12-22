@@ -1,0 +1,64 @@
+{
+  "chemical": {
+    "directed": 1792,
+    "reciprocal": 294,
+    "largest_scc": 128
+  },
+  "functional": {
+    "directed": 1150,
+    "reciprocal": 132,
+    "largest_scc": 147
+  },
+  "electrical_pairs": 307,
+  "matched": 145,
+  "paired_effects": 836,
+  "direct_effects": 178,
+  "kernels": 978,
+  "direct": [
+    178,
+    1723
+  ],
+  "other": [
+    658,
+    13261
+  ],
+  "eligible": 111,
+  "common_sources": 87,
+  "peak_cap": 2.360612596340917,
+  "fast": [
+    "ASKR",
+    "SMDVR",
+    "I2L",
+    "VA1",
+    "RMEL"
+  ],
+  "slow": [
+    "ADFL",
+    "SMBDL",
+    "RIPL",
+    "SMBVR",
+    "AIYR"
+  ],
+  "late_fraction": [
+    0.00020283379566745063,
+    0.004044844104135361,
+    0.05207111367893735
+  ],
+  "mean_curve_peak": 1.0,
+  "overlap": 0.543610647025589,
+  "top5early": [
+    "OLLR",
+    "MCL",
+    "MCR",
+    "URYDL",
+    "RIAR"
+  ],
+  "top5late": [
+    "AVAR",
+    "URYDL",
+    "RIAR",
+    "MCL",
+    "M3R"
+  ],
+  "overlap_capped": 0.21883364623816554
+}

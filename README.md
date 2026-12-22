@@ -8,6 +8,7 @@
 |---|---|
 | 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
 | 方框消失一秒后还能猜出位置吗 | [实验 1 · 25 场猴前额叶记录的解码与预测](experiments/pfc_dynamics/01_delay/README.md) |
+| 沿神经回路追踪一次扰动 | [线虫交互图谱](experiments/worm_trace/index.html) · [输入保留实验](experiments/worm_trace/README.md) |
 | EI 列结构能在实测响应中找到吗 | [线虫光遗传实验与置换检验](experiments/worm_response/README.md) |
 | 谱峰能预测记忆恢复吗 | [实验 1F · 真实低秩谱、EI 抗噪与动态谱](experiments/pfc_dynamics/01_function/README.md) |
 | 逐帧换矩阵能传递记忆吗 | [实验 1E · 逐帧谱、Hopfield 与低秩结构](experiments/pfc_dynamics/01_time/README.md) |
