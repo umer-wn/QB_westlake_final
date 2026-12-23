@@ -8,6 +8,7 @@
 |---|---|
 | 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
 | 方框消失一秒后还能猜出位置吗 | [实验 1 · 25 场猴前额叶记录的解码与预测](experiments/pfc_dynamics/01_delay/README.md) |
+| 加噪后能否返回稳态？急转时机有什么作用？ | [全维扰动与闭环趋化](experiments/worm_loop/README.md) · [动图](experiments/worm_loop/navigation.gif) |
 | 从脉冲能否估计转移矩阵？ | [实验 3 · 全网与 ASER 动力学](experiments/worm_dynamics/README.md) · [谱与预测](experiments/worm_dynamics/dynamics.png) |
 | 谱方向能否保持输入？ | [方向检验与 ASER 脉冲](experiments/worm_probe/README.md) · [结果图](experiments/worm_probe/probe.png) |
 | 主特征向量指向哪些细胞？ | [稳定性与 ASER 行为](experiments/worm_modes/README.md) · [结果图](experiments/worm_modes/modes.png) |
