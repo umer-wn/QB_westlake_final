@@ -1,0 +1,9 @@
+template,initial,final,A,B,minusA,minusB
+both+,A,A,300,0,0,0
+both+,B,B,189,111,0,0
+both+,-A,B,135,127,25,13
+both+,-B,A,289,0,0,11
+gap+,A,A,300,0,0,0
+gap+,B,B,159,141,0,0
+gap+,-A,B,119,115,50,16
+gap+,-B,A,273,0,0,27
