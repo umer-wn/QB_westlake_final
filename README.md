@@ -8,6 +8,7 @@
 |---|---|
 | 怎么理解实验、公式和判断标准 | [主计划](experiments/pfc_dynamics/README.md) |
 | 方框消失一秒后还能猜出位置吗 | [实验 1 · 25 场猴前额叶记录的解码与预测](experiments/pfc_dynamics/01_delay/README.md) |
+| 不同初态怎样影响趋化？ | [五种起点与动画](experiments/worm_starts/README.md) |
 | AIA 能切换吸引子吗？ | [Ji 回路对照](experiments/worm_switch/README.md) |
 | EI 能否产生相似吸引子？ | [实验](experiments/worm_compare/README.md) · [快慢模式](experiments/worm_compare/modes.gif) · [网络导航](experiments/worm_compare/navigation.gif) |
 | 哪些模式影响网络控制的转向？ | [删模与闭环](experiments/worm_feedback/README.md) · [图](experiments/worm_feedback/results.png) |
