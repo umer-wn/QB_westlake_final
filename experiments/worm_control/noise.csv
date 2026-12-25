@@ -1,0 +1,28 @@
+cells,hold_NSM,sigma,to_A_of_200
+I2L I2R M1,False,0,200
+I2L I2R M1,False,0.05,200
+I2L I2R M1,False,0.15,200
+I2L I2R M1,True,0,200
+I2L I2R M1,True,0.05,200
+I2L I2R M1,True,0.15,174
+I2L I2R,False,0,0
+I2L I2R,False,0.05,0
+I2L I2R,False,0.15,11
+I2L M1,False,0,0
+I2L M1,False,0.05,0
+I2L M1,False,0.15,0
+I2R M1,False,0,0
+I2R M1,False,0.05,65
+I2R M1,False,0.15,107
+I2R,False,0,0
+I2R,False,0.05,0
+I2R,False,0.15,0
+M1,False,0,0
+M1,False,0.05,0
+M1,False,0.15,0
+NSML NSMR,False,0,0
+NSML NSMR,False,0.05,0
+NSML NSMR,False,0.15,0
+none,False,0,0
+none,False,0.05,0
+none,False,0.15,0
